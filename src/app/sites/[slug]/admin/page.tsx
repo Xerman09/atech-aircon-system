@@ -9,6 +9,7 @@ import {
   Settings,
   Snowflake,
   Users,
+  Wrench,
 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -36,9 +37,15 @@ const UPCOMING_MODULES = [
   },
   {
     title: "Customer CRM & AC Units",
-    description: "Geotagged customer pins, aircon unit registry, and preventive maintenance history.",
-    phase: "Phase 9–11",
+    description: "Geotagged customer pins and individual aircon unit registry.",
+    phase: "Phase 9–10",
     icon: Users,
+  },
+  {
+    title: "Service History & PMS Due",
+    description: "Technician service logs, parts/freon tracking, and automated PMS due reminders.",
+    phase: "Phase 11",
+    icon: Wrench,
   },
   {
     title: "Sales, Invoicing & AR",
@@ -60,6 +67,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const settingsUrl = tenantHref(slug, mode, "/admin/settings");
   const inquiriesUrl = tenantHref(slug, mode, "/admin/inquiries");
   const customersUrl = tenantHref(slug, mode, "/admin/customers");
+  const servicesUrl = tenantHref(slug, mode, "/admin/services");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -166,7 +174,9 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
                     ? inquiriesUrl
                     : mod.title === "Customer CRM & AC Units"
                       ? customersUrl
-                      : null;
+                      : mod.title === "Service History & PMS Due"
+                        ? servicesUrl
+                        : null;
 
               if (linkHref) {
                 return (
