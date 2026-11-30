@@ -18,11 +18,13 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
+import { TenantDashboardView } from "@/components/TenantDashboardView";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { fetchTenantDashboard } from "@/lib/dashboard";
 import { formatDateTime } from "@/lib/format";
 import { isValidSlug, tenantHref } from "@/lib/routing";
-import { getRoutingMode, requireTenantSession } from "@/lib/session";
+import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
 const UPCOMING_MODULES = [
   {
@@ -76,7 +78,8 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   }
 
   const mode = await getRoutingMode();
-  const user = await requireTenantSession(slug, mode);
+  const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const dashboardResult = await fetchTenantDashboard(token ?? "");
   const storefrontUrl = tenantHref(slug, mode, "");
   const settingsUrl = tenantHref(slug, mode, "/admin/settings");
   const inquiriesUrl = tenantHref(slug, mode, "/admin/inquiries");
@@ -178,6 +181,21 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
             <p className="mt-1 caption-5 text-fg-muted">Session stored in httpOnly cookie</p>
           </div>
         </section>
+
+        <TenantDashboardView
+          data={dashboardResult.data}
+          error={dashboardResult.error}
+          timezone={user.timezone}
+          currency={business?.currency ?? "PHP"}
+          links={{
+            inquiries: inquiriesUrl,
+            customers: customersUrl,
+            services: servicesUrl,
+            invoices: invoicesUrl,
+            payments: paymentsUrl,
+            expenses: expensesUrl,
+          }}
+        />
 
         <section aria-label="Workspace modules" className="flex flex-col gap-4">
           <h2 className="title-1 text-fg">Operations Modules</h2>
