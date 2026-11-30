@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.11.0] - 2026-11-30
+### Added
+- Phase 14 (`tenant-app`): Categorized Expense Tracker & Supplier Receipt Uploads (`/sites/[slug]/admin/expenses`, `src/components/ExpenseTrackerView.tsx`, `src/lib/expenses.ts`, `src/lib/expense-actions.ts`):
+  - Category KPI cards (`Total Expenses`, `COGS & Parts`, `Fuel & Field Ops`, `Overhead`), debounced search (`300ms`), searchable Category `Combobox`, and `From`/`To` date filters.
+  - Create / Edit Expense modal with validated supplier receipt image upload (`JPEG`/`PNG`/`WebP <= 5MB`), full-size receipt image preview modal, and `business_admin` soft delete.
+- 1 new Vitest component test (`ExpenseTrackerView.test.tsx`; 41 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/expense-tracker.spec.ts`, 36 total E2E tests).
+
 ## [0.10.0] - 2026-11-30
 ### Added
 - Phase 13 (`tenant-app`): AR Payment Ledger & Transactional Payment Posting (`/sites/[slug]/admin/payments`, `src/components/ArPaymentLedgerView.tsx`, `src/components/PostPaymentModal.tsx`, `src/lib/payments.ts`, `src/lib/payment-actions.ts`):
