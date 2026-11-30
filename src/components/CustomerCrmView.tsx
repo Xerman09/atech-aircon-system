@@ -15,10 +15,12 @@ import {
   Plus,
   RefreshCw,
   Search,
+  Snowflake,
   Users,
   X,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
@@ -455,6 +457,13 @@ export function CustomerCrmView({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2">
+                  <Link
+                    href={`${basePath}/${c.id}`}
+                    className={buttonClasses("primary", "sm")}
+                  >
+                    <Snowflake aria-hidden="true" className="size-4" />
+                    <span>Manage AC Units ({c.unit_count})</span>
+                  </Link>
                   {hasGeo && c.latitude !== null && c.longitude !== null && (
                     <a
                       href={buildNavigationUrl(c.latitude, c.longitude)}

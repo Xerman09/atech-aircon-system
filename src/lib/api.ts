@@ -1,4 +1,3 @@
-import { headers } from "next/headers";
 import { getBffSharedSecret, getServerApiUrl } from "@/lib/config";
 
 export interface ApiEnvelope<T> {
@@ -109,6 +108,7 @@ export interface LoginPayload {
 /** Extract the visitor's IP from incoming proxy headers for BFF rate-limit forwarding. */
 async function resolveVisitorIp(): Promise<string | null> {
   try {
+    const { headers } = await import("next/headers");
     const h = await headers();
     const forwarded = h.get("x-forwarded-for");
     if (forwarded) {
