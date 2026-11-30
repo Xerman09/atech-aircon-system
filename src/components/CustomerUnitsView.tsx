@@ -14,10 +14,12 @@ import {
   Snowflake,
   Sparkles,
   Trash2,
+  Wrench,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { UnitServiceLogModal } from "@/components/UnitServiceLogModal";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import { formatDate } from "@/lib/format";
@@ -115,6 +117,7 @@ export function CustomerUnitsView({
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [serviceTarget, setServiceTarget] = useState<CustomerUnit | null>(null);
 
   function buildUrl(next: Partial<UnitFilters>): string {
     const merged: UnitFilters = {
@@ -465,10 +468,26 @@ export function CustomerUnitsView({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                  <span className="caption-5 text-fg-muted tabular-nums">
-                    {u.service_count} logged {u.service_count === 1 ? "service" : "services"}
-                  </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-col caption-5 text-fg-muted tabular-nums">
+                    <span>
+                      {u.service_count} logged {u.service_count === 1 ? "service" : "services"}
+                    </span>
+                    {u.next_pms_date && (
+                      <span className="font-semibold text-accent-strong">
+                        Next PMS: {formatDate(u.next_pms_date, timeZone)}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={rowBusy}
+                      onClick={() => setServiceTarget(u)}
+                      className={buttonClasses("primary", "sm")}
+                    >
+                      <Wrench aria-hidden="true" className="size-4" />
+                      <span>Log Service</span>
+                    </button>
                     <button
                       type="button"
                       disabled={rowBusy}
@@ -715,6 +734,21 @@ export function CustomerUnitsView({
             </form>
           </div>
         </div>
+      )}
+
+      {serviceTarget && (
+        <UnitServiceLogModal
+          slug={slug}
+          customerId={customerId}
+          unit={serviceTarget}
+          timeZone={timeZone}
+          onClose={() => setServiceTarget(null)}
+          onSaved={(message) => {
+            setServiceTarget(null);
+            setFeedback({ type: "success", message });
+            startTransition(() => router.refresh());
+          }}
+        />
       )}
     </div>
   );

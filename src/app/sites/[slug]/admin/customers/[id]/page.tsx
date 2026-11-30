@@ -1,4 +1,4 @@
-import { ArrowLeft, Mail, MapPin, Navigation, Phone, Snowflake } from "lucide-react";
+import { ArrowLeft, Mail, MapPin, Navigation, Phone, Snowflake, Wrench } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CustomerUnitsView } from "@/components/CustomerUnitsView";
@@ -44,6 +44,7 @@ async function CustomerUnitsContent({
 
   const customer = custRes.customer;
   const customersUrl = tenantHref(slug, mode, "/admin/customers");
+  const servicesUrl = tenantHref(slug, mode, "/admin/services");
   const detailUrl = tenantHref(slug, mode, `/admin/customers/${customerId}`);
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const loc = [customer.address_line, customer.barangay, customer.city, customer.province]
@@ -66,6 +67,10 @@ async function CustomerUnitsContent({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <ButtonLink href={servicesUrl} variant="secondary" size="sm">
+              <Wrench aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">PMS &amp; Service Logs</span>
+            </ButtonLink>
             <ButtonLink href={customersUrl} variant="ghost" size="sm">
               <ArrowLeft aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">All Customers</span>

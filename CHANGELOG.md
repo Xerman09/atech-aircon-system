@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.8.0] - 2026-11-30
+### Added
+- Phase 11 (`tenant-app`): Service History per AC Unit & Automated PMS Due Filter (`/sites/[slug]/admin/services`, `src/components/ServiceHistoryView.tsx`, `src/components/UnitServiceLogModal.tsx`, `src/lib/services.ts`, `src/lib/service-actions.ts`):
+  - Per-unit **Log Service & Historical Service Timeline** modal on `/sites/[slug]/admin/customers/[id]` supporting service date, searchable service type and status `Combobox` controls, assigned technician, parts used, freon type and weight (kg), remarks, and next PMS due date (`+3 Months` / `+6 Months` quick buttons).
+  - Dedicated `/sites/[slug]/admin/services` page with **Automated PMS Due Filter** tabs (`All Service Logs`, `PMS Due / Overdue (30 Days)`, `Overdue Only`, `Upcoming Scheduled PMS`), debounced search, searchable `Combobox` filters, and color+icon PMS Due status badges.
+- 1 new Vitest component test (`ServiceHistoryView.test.tsx`; 38 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/service-history.spec.ts`, 27 total E2E tests).
+
 ## [0.7.0] - 2026-11-30
 ### Added
 - Phase 10 (`tenant-app`): Customer AC Unit Registry (`/sites/[slug]/admin/customers/[id]`, `src/components/CustomerUnitsView.tsx`, `src/lib/units.ts`, `src/lib/unit-actions.ts`):
