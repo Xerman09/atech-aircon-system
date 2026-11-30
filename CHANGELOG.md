@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.0] - 2026-11-30
+### Added
+- Phase 17 (`tenant-app`): Financial Reports — Sales, Expense & Net Income (`/sites/[slug]/admin/reports/financials`, `src/components/FinancialReportsView.tsx`, `src/lib/reports.ts`):
+  - Date-filtered (`From` / `To`) Sales Report (AC Unit Sales vs. Servicing & Labor vs. Parts & Freon vs. Other) and Expense Report (by category: COGS & Parts, Fuel & Field Ops, Overhead) with visual proportion bars.
+  - Profit & Loss summary KPIs and statement table (`Gross Sales - Total Expenses = Net Income` + profit margin %) with an interactive **Accrual Basis (Billed) vs. Cash Basis (Collected)** toggle and cross-basis comparison card.
+- 1 new Vitest component test (`FinancialReportsView.test.tsx`; 44 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/financial-reports.spec.ts`, 45 total E2E tests).
+
 ## [0.13.0] - 2026-11-30
 ### Added
 - Phase 16 (`tenant-app`): Financial Report — Accounts Receivable Aging (`/sites/[slug]/admin/reports/ar-aging`, `src/components/ArAgingReportView.tsx`, `src/lib/reports.ts`):
