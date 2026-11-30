@@ -58,6 +58,8 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const user = await requireTenantSession(slug, mode);
   const storefrontUrl = tenantHref(slug, mode, "");
   const settingsUrl = tenantHref(slug, mode, "/admin/settings");
+  const inquiriesUrl = tenantHref(slug, mode, "/admin/inquiries");
+  const customersUrl = tenantHref(slug, mode, "/admin/customers");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -157,11 +159,20 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
           <div className="grid gap-4 md:grid-cols-2">
             {UPCOMING_MODULES.map((mod) => {
               const Icon = mod.icon;
-              if (mod.title === "Storefront Customizer" && user.role === "business_admin") {
+              const linkHref =
+                mod.title === "Storefront Customizer" && user.role === "business_admin"
+                  ? settingsUrl
+                  : mod.title === "Web Inquiries"
+                    ? inquiriesUrl
+                    : mod.title === "Customer CRM & AC Units"
+                      ? customersUrl
+                      : null;
+
+              if (linkHref) {
                 return (
                   <Link
                     key={mod.title}
-                    href={settingsUrl}
+                    href={linkHref}
                     className="flex items-start gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm transition-colors duration-200 hover:bg-surface-muted dark:shadow-none"
                   >
                     <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">

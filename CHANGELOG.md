@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.6.0] - 2026-11-30
+### Added
+- Phase 9 (`tenant-app`): Customer CRM, Web Inquiry Queue, and React-Leaflet + OpenStreetMap Geotagging:
+  - `/sites/[slug]/admin/inquiries` (`src/components/InquiryQueueView.tsx`): debounced search, searchable `Combobox` filters (status, service type), status actions (`Mark Contacted`, `Close`), and 1-click **Convert to Customer**.
+  - `/sites/[slug]/admin/customers` (`src/components/CustomerCrmView.tsx`, `src/components/CustomerLocationMap.tsx`): debounced search, Geotag filter `Combobox`, manual customer registration & edit modal with `dynamic(..., { ssr: false })` React-Leaflet OpenStreetMap pin picker (with `© OpenStreetMap contributors` attribution), **"Get Current Location"** GPS button, latitude/longitude inputs, and external Google Maps turn-by-turn navigation link.
+- 2 new Vitest component test files (`InquiryQueueView.test.tsx`, `CustomerCrmView.test.tsx`; 36 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/crm-geotagging.spec.ts`, 21 total E2E tests).
+
 ## [0.5.0] - 2026-11-30
 ### Added
 - Phase 8 (`tenant-app`): Public Inquiry / Booking Form on each tenant storefront (`src/components/PublicInquiryForm.tsx`, `src/lib/inquiry-actions.ts`):
