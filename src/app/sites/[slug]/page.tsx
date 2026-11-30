@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  CalendarCheck,
   Clock,
   Lock,
   Mail,
@@ -13,6 +14,7 @@ import {
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { PublicInquiryForm } from "@/components/PublicInquiryForm";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchPublicBusiness } from "@/lib/api";
@@ -138,11 +140,19 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
           </p>
 
           <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href="#inquire"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 button-md transition-opacity duration-200 hover:opacity-90"
+              style={{ backgroundColor: accentBg, color: accentFg }}
+            >
+              <CalendarCheck aria-hidden="true" className="size-4" />
+              <span>Book a Service</span>
+            </a>
             {business.phone && (
               <a
                 href={`tel:${business.phone}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 button-md transition-opacity duration-200 hover:opacity-90"
-                style={{ backgroundColor: accentBg, color: accentFg }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 py-2 button-md transition-opacity duration-200 hover:opacity-85"
+                style={{ borderColor: `${heroFg}44`, color: heroFg }}
               >
                 <Phone aria-hidden="true" className="size-4" />
                 <span>{business.phone}</span>
@@ -275,6 +285,15 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
               Coverage areas will appear here once configured in storefront settings.
             </p>
           )}
+        </section>
+
+        {/* Public Inquiry & Booking Form */}
+        <section id="inquire" aria-label="Book a service" className="scroll-mt-24">
+          <PublicInquiryForm
+            slug={business.slug}
+            businessName={business.name}
+            timeZone={business.timezone}
+          />
         </section>
       </div>
 

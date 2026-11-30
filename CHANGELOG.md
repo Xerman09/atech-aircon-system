@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.5.0] - 2026-11-30
+### Added
+- Phase 8 (`tenant-app`): Public Inquiry / Booking Form on each tenant storefront (`src/components/PublicInquiryForm.tsx`, `src/lib/inquiry-actions.ts`):
+  - Searchable `Combobox` for Service Needed (`Aircon Cleaning`, `Aircon Installation`, `Repair / Troubleshooting`, `Preventive Maintenance (PMS)`, `Freon Charging`, `Inspection / Diagnostics`, `Aircon Unit Purchase`, `Other Request`).
+  - `onBlur` field validation, preferred date picker, location fields, and mandatory RA 10173 explicit opt-in consent checkbox (never pre-checked, links to Privacy Policy).
+  - Confirmation state (`role="status"`) displaying inquiry reference `INQ-#id` and preferred date formatted in the tenant's timezone.
+- 2 new Vitest component tests (`PublicInquiryForm.test.tsx`; 34 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/public-inquiry.spec.ts`, 18 total E2E tests).
+
 ## [0.4.0] - 2026-11-30
 ### Added
 - Phase 7 (`tenant-app`): Dynamic Tenant Storefront (`/sites/[slug]`) and Admin Storefront Customizer (`/sites/[slug]/admin/settings`):
