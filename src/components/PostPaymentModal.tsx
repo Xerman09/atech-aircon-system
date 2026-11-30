@@ -3,7 +3,7 @@
 import { AlertCircle, CheckCircle2, CreditCard, Loader2, X } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import { Combobox } from "@/components/ui/Combobox";
-import { formatMoney } from "@/lib/format";
+import { formatMoney, todayInTimeZone } from "@/lib/format";
 import type { TenantInvoice } from "@/lib/invoices";
 import { postInvoicePaymentAction } from "@/lib/payment-actions";
 import { PAYMENT_METHOD_LABELS, type PaymentMethod, type TenantPayment } from "@/lib/payments";
@@ -58,7 +58,7 @@ export function PostPaymentModal({
     payableInvoices.find((inv) => inv.id === selectedInvoiceId) ??
     activeInitial;
 
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayInTimeZone();
   const [paymentDate, setPaymentDate] = useState(todayIso);
   const [amount, setAmount] = useState<string>(
     selectedInvoice ? String(selectedInvoice.balance_due) : "",

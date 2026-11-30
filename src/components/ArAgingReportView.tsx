@@ -12,7 +12,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Combobox } from "@/components/ui/Combobox";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
 import {
   AR_BRACKET_LABELS,
   type ArAgingBracket,
@@ -85,7 +85,7 @@ export function ArAgingReportView({
   const baseId = useId();
   const [, startTransition] = useTransition();
 
-  const [asOf, setAsOf] = useState(filters.as_of ?? data?.as_of ?? new Date().toISOString().slice(0, 10));
+  const [asOf, setAsOf] = useState(filters.as_of ?? data?.as_of ?? todayInTimeZone(timezone));
   const [bracketFilter, setBracketFilter] = useState(filters.bracket ?? "");
   const [query, setQuery] = useState(filters.q ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

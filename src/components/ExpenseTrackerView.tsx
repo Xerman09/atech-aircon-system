@@ -36,7 +36,7 @@ import {
   type ExpenseSummary,
   type TenantExpense,
 } from "@/lib/expenses";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
 
 const CATEGORY_ENTRIES: [ExpenseCategory, string][] = [
   ["cogs_parts", "COGS & Parts / Freon"],
@@ -106,7 +106,7 @@ export function ExpenseTrackerView({
   // Create / Edit Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<TenantExpense | null>(null);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayInTimeZone(timezone);
   const [expenseDate, setExpenseDate] = useState(todayIso);
   const [category, setCategory] = useState<ExpenseCategory>("cogs_parts");
   const [subcategory, setSubcategory] = useState("");

@@ -22,7 +22,7 @@ import { useEffect, useId, useMemo, useRef, useState, useTransition } from "reac
 import { PostPaymentModal } from "@/components/PostPaymentModal";
 import { Combobox } from "@/components/ui/Combobox";
 import type { PaginationMeta, TenantCustomer } from "@/lib/crm";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
 import { PAYMENT_METHOD_LABELS } from "@/lib/payments";
 import {
   createInvoiceAction,
@@ -189,7 +189,7 @@ export function SalesInvoicingView({
 
   // Create Invoice Modal State
   const [createOpen, setCreateOpen] = useState(false);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayInTimeZone(timezone);
   const [customerId, setCustomerId] = useState<number>(customers[0]?.id ?? 0);
   const [documentType, setDocumentType] = useState<InvoiceDocumentType>("invoice");
   const [initialStatus, setInitialStatus] = useState<"issued" | "draft">("issued");

@@ -17,6 +17,25 @@ export function formatDateTime(value: string | Date, timeZone: string = DEFAULT_
   return `${formatDate(date, timeZone)} • ${time}`;
 }
 
+/** Today's calendar date as YYYY-MM-DD in the given timezone (defaults to Asia/Manila). */
+export function todayInTimeZone(timeZone: string = DEFAULT_TIMEZONE, now: Date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone,
+    }).format(now);
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: DEFAULT_TIMEZONE,
+    }).format(now);
+  }
+}
+
 /** Locale money formatting, e.g. formatMoney(1250.5) -> "₱1,250.50". */
 export function formatMoney(amount: number | string, currency: string = DEFAULT_CURRENCY): string {
   const value = typeof amount === "string" ? Number(amount) : amount;
