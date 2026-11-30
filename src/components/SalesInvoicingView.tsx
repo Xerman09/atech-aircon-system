@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Ban,
   CheckCircle2,
+  CreditCard,
   Eye,
   FileSpreadsheet,
   FileText,
@@ -18,9 +19,11 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { PostPaymentModal } from "@/components/PostPaymentModal";
 import { Combobox } from "@/components/ui/Combobox";
 import type { PaginationMeta, TenantCustomer } from "@/lib/crm";
 import { formatDate, formatMoney } from "@/lib/format";
+import { PAYMENT_METHOD_LABELS } from "@/lib/payments";
 import {
   createInvoiceAction,
   fetchInvoiceDetailAction,
@@ -209,6 +212,9 @@ export function SalesInvoicingView({
   // Detail Modal State
   const [detailInvoice, setDetailInvoice] = useState<TenantInvoice | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+
+  // Payment Modal State
+  const [paymentTarget, setPaymentTarget] = useState<TenantInvoice | null>(null);
 
   const computedTotals = useMemo(() => {
     let subtotal = 0;
@@ -630,6 +636,17 @@ export function SalesInvoicingView({
                     </td>
                     <td className="px-4 py-3.5 text-right align-top">
                       <div className="flex items-center justify-end gap-2">
+                        {(inv.status === "issued" || inv.status === "partially_paid") &&
+                          inv.balance_due > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setPaymentTarget(inv)}
+                              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 caption-5 font-semibold text-on-primary hover:bg-primary-hover"
+                            >
+                              <CreditCard aria-hidden="true" className="size-3.5" />
+                              <span>Post Payment</span>
+                            </button>
+                          )}
                         <button
                           type="button"
                           onClick={() => openInvoiceDetail(inv)}
@@ -1204,10 +1221,57 @@ export function SalesInvoicingView({
                   </div>
                 </dl>
               </div>
+
+              {(detailInvoice.payments ?? []).length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <h3 className="title-4 font-semibold text-fg">Posted AR Payments</h3>
+                  <div className="overflow-hidden rounded-xl border border-border">
+                    <table className="w-full border-collapse text-left body-6">
+                      <thead>
+                        <tr className="border-b border-border bg-surface-muted/60 caption-1 text-fg-muted">
+                          <th className="px-4 py-2">Date</th>
+                          <th className="px-4 py-2">Method</th>
+                          <th className="px-4 py-2">OR / AR #</th>
+                          <th className="px-4 py-2">Reference #</th>
+                          <th className="px-4 py-2 text-right">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {(detailInvoice.payments ?? []).map((pay) => (
+                          <tr key={pay.id}>
+                            <td className="px-4 py-2 tabular-nums text-fg">
+                              {formatDate(pay.payment_date, timezone)}
+                            </td>
+                            <td className="px-4 py-2 font-medium text-fg">
+                              {PAYMENT_METHOD_LABELS[pay.method]}
+                            </td>
+                            <td className="px-4 py-2 text-fg">{pay.or_number || "—"}</td>
+                            <td className="px-4 py-2 text-fg">{pay.reference_number || "—"}</td>
+                            <td className="px-4 py-2 text-right font-semibold tabular-nums text-success">
+                              {formatMoney(pay.amount, pay.currency || currency)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-4">
               <div className="flex items-center gap-2">
+                {(detailInvoice.status === "issued" || detailInvoice.status === "partially_paid") &&
+                  detailInvoice.balance_due > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setPaymentTarget(detailInvoice)}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-4 py-2 body-6 font-semibold text-on-primary hover:bg-primary-hover"
+                    >
+                      <CreditCard aria-hidden="true" className="size-4" />
+                      <span>Post Payment</span>
+                    </button>
+                  )}
                 {detailInvoice.status === "draft" && (
                   <button
                     type="button"
@@ -1244,6 +1308,27 @@ export function SalesInvoicingView({
             </div>
           </div>
         </div>
+      )}
+
+      {paymentTarget && (
+        <PostPaymentModal
+          slug={slug}
+          currency={currency}
+          invoices={invoices}
+          initialInvoice={paymentTarget}
+          onClose={() => setPaymentTarget(null)}
+          onSuccess={({ payment, invoice }) => {
+            setPaymentTarget(null);
+            if (detailInvoice && detailInvoice.id === invoice.id) {
+              setDetailInvoice(invoice);
+            }
+            setFeedback({
+              type: "success",
+              message: `Posted ${PAYMENT_METHOD_LABELS[payment.method]} payment of ${formatMoney(payment.amount, payment.currency || currency)} to ${invoice.invoice_number}. Remaining AR balance: ${formatMoney(invoice.balance_due, invoice.currency || currency)}.`,
+            });
+            router.refresh();
+          }}
+        />
       )}
     </div>
   );

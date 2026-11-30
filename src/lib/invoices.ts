@@ -18,6 +18,19 @@ export interface InvoiceItem {
   sort_order: number;
 }
 
+export interface InvoicePostedPayment {
+  id: number;
+  payment_date: string;
+  amount: number;
+  currency: string;
+  method: "cash" | "gcash" | "bank_transfer" | "other";
+  reference_number: string | null;
+  or_number: string | null;
+  status: "posted" | "voided";
+  notes: string | null;
+  created_at: string | null;
+}
+
 export interface TenantInvoice {
   id: number;
   business_id: number;
@@ -46,6 +59,7 @@ export interface TenantInvoice {
   customer_address?: string | null;
   item_count: number;
   items?: InvoiceItem[];
+  payments?: InvoicePostedPayment[];
 }
 
 export interface InvoiceSummary {
