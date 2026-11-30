@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.4.0
+**Version:** 0.5.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -38,7 +38,7 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - Server-side session guards (`requireTenantSession`, `requireSuperAdminSession`) verify `/v1/auth/me` and enforce tenant slug & role isolation.
 - **Pages (`v0.2.0`):**
   - `/` portal home
-  - `/sites/[slug]` dynamic public tenant storefront (`v0.4.0`): custom logo, WCAG-verified tenant brand colors (`src/lib/color.ts`), tagline, about, business hours, formatted Service Rates (`formatMoney`), AC Unit Catalog with Inverter badges, coverage areas, pending notice, loading skeleton, error retry, and 404.
+  - `/sites/[slug]` dynamic public tenant storefront (`v0.4.0`–`v0.5.0`): custom logo, WCAG-verified tenant brand colors (`src/lib/color.ts`), tagline, about, business hours, formatted Service Rates (`formatMoney`), AC Unit Catalog with Inverter badges, coverage areas, and the embedded **Public Inquiry / Booking Form** (`src/components/PublicInquiryForm.tsx`, `src/lib/inquiry-actions.ts`) with searchable Service Needed `Combobox`, `onBlur` validation, RA 10173 explicit opt-in consent checkbox (never pre-checked), and `INQ-#id` confirmation reference.
   - `/sites/[slug]/admin/settings` Tenant Storefront Customizer (`v0.4.0`, `business_admin` only): logo upload (`JPEG/PNG/WebP <= 5MB`), hex color pickers with live WCAG contrast ratio, contact/address fields, searchable `Combobox` for timezone & currency, and dynamic editors for coverage areas, service rates, and AC unit catalog.
   - `/sites/[slug]/admin/login` tenant admin login (with `?registered=1` banner, show/hide password, email preservation on failure)
   - `/sites/[slug]/admin` protected tenant admin home
