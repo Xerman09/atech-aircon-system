@@ -1,14 +1,47 @@
-import { Activity, Building2, CreditCard, ShieldCheck } from "lucide-react";
 import { Suspense } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
+import { SuperAdminDashboard } from "@/components/SuperAdminDashboard";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatDateTime } from "@/lib/format";
-import { requireSuperAdminSession } from "@/lib/session";
+import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
+import {
+  fetchPlatformMetrics,
+  fetchSuperAdminBusinesses,
+  type BusinessFilters,
+} from "@/lib/super-admin";
 
-async function SuperAdminContent() {
-  const user = await requireSuperAdminSession();
+async function SuperAdminContent({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    plan?: string;
+    subscription_status?: string;
+    page?: string;
+  }>;
+}) {
+  const [user, token, query] = await Promise.all([
+    requireSuperAdminSession(),
+    getSessionToken(),
+    searchParams,
+  ]);
+
+  const parsedPage = Number.parseInt(query.page ?? "1", 10);
+  const filters: BusinessFilters = {
+    q: query.q?.trim() || undefined,
+    status: query.status?.trim() || undefined,
+    plan: query.plan?.trim() || undefined,
+    subscription_status: query.subscription_status?.trim() || undefined,
+    page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
+  };
+
+  const [metricsRes, bizRes] = await Promise.all([
+    fetchPlatformMetrics(token ?? ""),
+    fetchSuperAdminBusinesses(token ?? "", filters),
+  ]);
 
   return (
     <div className="flex flex-1 flex-col">
@@ -25,60 +58,41 @@ async function SuperAdminContent() {
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-10 md:px-6">
         <section className="flex flex-col gap-2">
           <p className="caption-3 text-accent-strong">Platform Command Center</p>
-          <h1 className="heading-4 text-fg">Welcome, {user.full_name}</h1>
+          <h1 className="heading-4 text-fg">Registered Businesses &amp; Platform Metrics</h1>
           <p className="body-3 text-fg-muted">
-            Signed in as <span className="font-medium text-fg">{user.email}</span>
+            Signed in as <span className="font-medium text-fg">{user.full_name}</span> ({user.email})
             {user.last_login_at ? ` • Last sign in: ${formatDateTime(user.last_login_at, user.timezone)}` : ""}
           </p>
         </section>
 
-        <section aria-label="Phase 6 upcoming capabilities" className="grid gap-6 md:grid-cols-3">
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-sm dark:shadow-none">
-            <span className="inline-flex size-10 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
-              <Building2 aria-hidden="true" className="size-5" />
-            </span>
-            <h2 className="title-2 text-fg">Tenant Approvals</h2>
-            <p className="body-6 text-fg-muted">
-              Review pending business registrations, activate storefronts, or suspend accounts.
-              Scheduled for Phase 6.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-sm dark:shadow-none">
-            <span className="inline-flex size-10 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
-              <CreditCard aria-hidden="true" className="size-5" />
-            </span>
-            <h2 className="title-2 text-fg">Subscriptions</h2>
-            <p className="body-6 text-fg-muted">
-              Manage trial periods, active plans, and billing statuses per tenant. Scheduled for
-              Phase 6.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-sm dark:shadow-none">
-            <span className="inline-flex size-10 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
-              <Activity aria-hidden="true" className="size-5" />
-            </span>
-            <h2 className="title-2 text-fg">Platform Metrics</h2>
-            <p className="body-6 text-fg-muted">
-              Monitor total active tenants, registrations, and system health. Scheduled for Phase 6.
-            </p>
-          </div>
-        </section>
-
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-surface-muted p-4 body-6 text-fg-muted">
-          <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-accent-strong" />
-          <span>Super Admin session is verified server-side via httpOnly cookie authentication.</span>
-        </div>
+        <SuperAdminDashboard
+          metrics={metricsRes.data}
+          metricsError={metricsRes.error}
+          businesses={bizRes.items}
+          meta={bizRes.meta}
+          businessesError={bizRes.error}
+          filters={filters}
+          timeZone={user.timezone}
+        />
       </div>
     </div>
   );
 }
 
-export default function SuperAdminPage() {
+export default function SuperAdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    q?: string;
+    status?: string;
+    plan?: string;
+    subscription_status?: string;
+    page?: string;
+  }>;
+}) {
   return (
     <Suspense fallback={<PageSkeleton />}>
-      <SuperAdminContent />
+      <SuperAdminContent searchParams={searchParams} />
     </Suspense>
   );
 }

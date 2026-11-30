@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.2.0
+**Version:** 0.3.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -41,4 +41,4 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - `/sites/[slug]` public tenant storefront (handles pending notice, location, contacts, coverage areas, loading skeleton, error retry, and 404)
   - `/sites/[slug]/admin/login` tenant admin login (with `?registered=1` banner, show/hide password, email preservation on failure)
   - `/sites/[slug]/admin` protected tenant admin home
-  - `/super-admin/login` and `/super-admin` protected super-admin placeholder (expanded in Phase 6)
+  - `/super-admin/login` and `/super-admin` — ATech Super Admin Portal (`v0.3.0`): platform KPI metric cards (total businesses, 30-day registrations, pending approval queue quick-filter, active storefronts, tenant users), debounced search + searchable `Combobox` filters (status, plan, billing status), responsive desktop table / mobile card list, 1-click approve/reactivate, suspension modal with reason (immediately revokes tenant sessions), subscription plan/status/expiry modal, and pagination.

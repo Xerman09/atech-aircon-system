@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.3.0] - 2026-11-30
+### Added
+- Phase 6 (`tenant-app`): ATech Super Admin Portal (`/super-admin`) with platform KPI cards, debounced search, searchable `Combobox` filters (account status, subscription plan, billing status), responsive table/card business list, pagination, 1-click approve/reactivate, suspension modal with reason, and subscription management modal (`src/lib/super-admin.ts`, `src/lib/super-admin-actions.ts`, `src/components/SuperAdminDashboard.tsx`).
+- 3 new Vitest component tests (28 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/super-admin.spec.ts`, 12 total E2E tests).
+
 ## [0.2.0] - 2026-11-30
 ### Added
 - Synced `design-system/aircon/MASTER.md`, Dark Blue light/dark semantic tokens (`globals.css`), `icon.svg`, and shared UI/utilities (`ThemeToggle`, `ButtonLink`, `Combobox`, `format.ts`) from `marketing-site/`.

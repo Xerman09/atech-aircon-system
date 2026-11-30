@@ -1,0 +1,180 @@
+import { apiFetch } from "@/lib/api";
+
+export type BusinessStatus = "pending" | "active" | "suspended" | "closed";
+export type SubscriptionPlan = "free" | "starter" | "pro" | "enterprise";
+export type SubscriptionStatus = "trialing" | "active" | "past_due" | "cancelled" | "expired";
+
+export interface PlatformMetrics {
+  businesses: {
+    total: number;
+    pending: number;
+    active: number;
+    suspended: number;
+    closed: number;
+  };
+  subscriptions: {
+    trialing: number;
+    active: number;
+    past_due: number;
+    cancelled: number;
+    expired: number;
+  };
+  plans: {
+    free: number;
+    starter: number;
+    pro: number;
+    enterprise: number;
+  };
+  users: {
+    total: number;
+    business_admins: number;
+    staff: number;
+  };
+  recent_registrations_30d: number;
+}
+
+export interface SuperAdminBusiness {
+  id: number;
+  slug: string;
+  name: string;
+  status: BusinessStatus;
+  subscription_plan: SubscriptionPlan;
+  subscription_status: SubscriptionStatus;
+  subscription_expires_at: string | null;
+  email: string | null;
+  phone: string | null;
+  barangay: string | null;
+  city: string | null;
+  province: string | null;
+  timezone: string;
+  currency: string;
+  approved_at: string | null;
+  suspended_at: string | null;
+  suspension_reason: string | null;
+  created_at: string | null;
+  user_count: number;
+  owner_name: string | null;
+  owner_email: string | null;
+}
+
+export interface BusinessesMeta {
+  page: number;
+  per_page: number;
+  total: number;
+  total_pages: number;
+}
+
+export interface BusinessFilters {
+  q?: string;
+  status?: string;
+  plan?: string;
+  subscription_status?: string;
+  page?: number;
+}
+
+export async function fetchPlatformMetrics(token: string): Promise<{
+  data: PlatformMetrics | null;
+  error: string | null;
+}> {
+  const res = await apiFetch<PlatformMetrics>("/super-admin/metrics", { token });
+  if (!res.ok || !res.data) {
+    return { data: null, error: res.errorMessage ?? "Unable to load platform metrics." };
+  }
+  return { data: res.data, error: null };
+}
+
+export async function fetchSuperAdminBusinesses(
+  token: string,
+  filters: BusinessFilters,
+): Promise<{
+  items: SuperAdminBusiness[];
+  meta: BusinessesMeta;
+  error: string | null;
+}> {
+  const qs = new URLSearchParams();
+  if (filters.q) qs.set("q", filters.q);
+  if (filters.status) qs.set("status", filters.status);
+  if (filters.plan) qs.set("plan", filters.plan);
+  if (filters.subscription_status) qs.set("subscription_status", filters.subscription_status);
+  if (filters.page && filters.page > 1) qs.set("page", String(filters.page));
+  qs.set("per_page", "20");
+
+  const query = qs.toString();
+  const path = `/super-admin/businesses${query ? `?${query}` : ""}`;
+
+  // Fetch raw envelope so we preserve pagination meta.
+  const res = await apiFetchWithMeta<SuperAdminBusiness[]>(path, token);
+  if (!res.ok) {
+    return {
+      items: [],
+      meta: { page: 1, per_page: 20, total: 0, total_pages: 1 },
+      error: res.errorMessage ?? "Unable to load registered businesses.",
+    };
+  }
+
+  return {
+    items: res.data ?? [],
+    meta: {
+      page: Number(res.meta?.page ?? 1),
+      per_page: Number(res.meta?.per_page ?? 20),
+      total: Number(res.meta?.total ?? 0),
+      total_pages: Number(res.meta?.total_pages ?? 1),
+    },
+    error: null,
+  };
+}
+
+async function apiFetchWithMeta<T>(
+  path: string,
+  token: string,
+): Promise<{
+  ok: boolean;
+  data: T | null;
+  meta: Record<string, unknown> | null;
+  errorMessage: string | null;
+}> {
+  const { getBffSharedSecret, getServerApiUrl } = await import("@/lib/config");
+  const base = getServerApiUrl();
+  const reqHeaders = new Headers({
+    Accept: "application/json",
+    Authorization: `Bearer ${token}`,
+  });
+  const secret = getBffSharedSecret();
+  if (secret.length >= 32) {
+    reqHeaders.set("X-BFF-Secret", secret);
+  }
+  try {
+    const res = await fetch(`${base}${path}`, {
+      method: "GET",
+      headers: reqHeaders,
+      cache: "no-store",
+    });
+    const json = (await res.json().catch(() => null)) as {
+      success?: boolean;
+      data?: T;
+      meta?: Record<string, unknown>;
+      error?: { message?: string };
+    } | null;
+    if (res.ok && json?.success) {
+      return {
+        ok: true,
+        data: (json.data ?? null) as T | null,
+        meta: json.meta ?? null,
+        errorMessage: null,
+      };
+    }
+    return {
+      ok: false,
+      data: null,
+      meta: null,
+      errorMessage: json?.error?.message ?? "Something went wrong. Please try again.",
+    };
+  } catch {
+    return {
+      ok: false,
+      data: null,
+      meta: null,
+      errorMessage: "Unable to reach the server right now. Please try again.",
+    };
+  }
+}
