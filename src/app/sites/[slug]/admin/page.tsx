@@ -11,6 +11,7 @@ import {
   Receipt,
   Settings,
   Snowflake,
+  TrendingUp,
   Users,
   Wrench,
 } from "lucide-react";
@@ -76,6 +77,12 @@ const UPCOMING_MODULES = [
     phase: "Phase 16",
     icon: BarChart3,
   },
+  {
+    title: "Sales, Expense & Net Income",
+    description: "Profit & Loss statement with Cash Basis vs. Accrual Basis toggle, unit sales vs. servicing, and expense categories.",
+    phase: "Phase 17",
+    icon: TrendingUp,
+  },
 ] as const;
 
 async function TenantAdminContent({ params }: { params: Promise<{ slug: string }> }) {
@@ -96,6 +103,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const paymentsUrl = tenantHref(slug, mode, "/admin/payments");
   const expensesUrl = tenantHref(slug, mode, "/admin/expenses");
   const arAgingUrl = tenantHref(slug, mode, "/admin/reports/ar-aging");
+  const financialsUrl = tenantHref(slug, mode, "/admin/reports/financials");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -227,7 +235,9 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
                               ? expensesUrl
                               : mod.title === "AR Aging Report"
                                 ? arAgingUrl
-                                : null;
+                                : mod.title === "Sales, Expense & Net Income"
+                                  ? financialsUrl
+                                  : null;
 
               if (linkHref) {
                 return (
