@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.11.0
+**Version:** 0.12.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -48,5 +48,5 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - `/sites/[slug]/admin/payments` AR Payment Ledger & Posting (`v0.10.0`): collection summary KPI cards (`Total Posted Collections`, `Cash`, `GCash`, `Bank Transfer`), debounced search across OR/AR #, reference #, invoice #, and customer, searchable Payment Method `Combobox` filter, and transactional **Post AR Payment** modal (`src/components/PostPaymentModal.tsx`, `src/components/ArPaymentLedgerView.tsx`, `src/lib/payments.ts`, `src/lib/payment-actions.ts`) sending `Idempotency-Key` headers to record partial or full payments and auto-update AR balances.
   - `/sites/[slug]/admin/expenses` Expense Tracker & Supplier Receipts (`v0.11.0`): category summary KPI cards (`Total Expenses`, `COGS & Parts`, `Fuel & Field Ops`, `Overhead`), debounced search, searchable Category `Combobox` and date-range filters, Create/Edit Expense modal with validated JPEG/PNG/WebP (`<= 5MB`) supplier receipt uploads, receipt preview modal, and admin-only soft delete (`src/components/ExpenseTrackerView.tsx`, `src/lib/expenses.ts`, `src/lib/expense-actions.ts`).
   - `/sites/[slug]/admin/login` tenant admin login (with `?registered=1` banner, show/hide password, email preservation on failure)
-  - `/sites/[slug]/admin` protected tenant admin home
+  - `/sites/[slug]/admin` protected tenant admin command center dashboard (`v0.12.0`): operational & financial KPI cards (`Today's Scheduled Jobs`, `Pending Web Inquiries`, `Due / Overdue PMS (30d)`, `Outstanding AR Balance`, `Month Sales Billed`, `Month Collections`, `Month Expenses`, `Customers & AC Units`), live queues for today's jobs, pending web inquiries, and 30-day due PMS reminders, plus an interactive React-Leaflet + OpenStreetMap multi-pin map of geotagged customers (`src/components/TenantDashboardView.tsx`, `src/components/CustomerPinsMap.tsx`, `src/lib/dashboard.ts`).
   - `/super-admin/login` and `/super-admin` — ATech Super Admin Portal (`v0.3.0`): platform KPI metric cards (total businesses, 30-day registrations, pending approval queue quick-filter, active storefronts, tenant users), debounced search + searchable `Combobox` filters (status, plan, billing status), responsive desktop table / mobile card list, 1-click approve/reactivate, suspension modal with reason (immediately revokes tenant sessions), subscription plan/status/expiry modal, and pagination.

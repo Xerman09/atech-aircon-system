@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.12.0] - 2026-11-30
+### Added
+- Phase 15 (`tenant-app`): Tenant Admin Command Center Dashboard (`/sites/[slug]/admin`, `src/components/TenantDashboardView.tsx`, `src/components/CustomerPinsMap.tsx`, `src/components/CustomerPinsMapInner.tsx`, `src/lib/dashboard.ts`):
+  - 8 clickable operational & financial KPI cards (`Today's Scheduled Jobs`, `Pending Web Inquiries`, `Due / Overdue PMS (30d)`, `Outstanding AR Balance`, `Month Sales Billed`, `Month Collections`, `Month Expenses`, `Customers & AC Units`).
+  - Live operational panels for Today's Scheduled Jobs, Pending Web Inquiries, and Due/Overdue PMS Reminders.
+  - Dynamic (`ssr: false`) React-Leaflet + OpenStreetMap multi-pin view of geotagged customer locations with popups and external Google Maps routing links.
+- 1 new Vitest component test (`TenantDashboardView.test.tsx`; 42 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/tenant-dashboard.spec.ts`, 39 total E2E tests).
+
 ## [0.11.0] - 2026-11-30
 ### Added
 - Phase 14 (`tenant-app`): Categorized Expense Tracker & Supplier Receipt Uploads (`/sites/[slug]/admin/expenses`, `src/components/ExpenseTrackerView.tsx`, `src/lib/expenses.ts`, `src/lib/expense-actions.ts`):
