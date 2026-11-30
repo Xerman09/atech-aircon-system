@@ -6,7 +6,7 @@ import { SalesInvoicingView } from "@/components/SalesInvoicingView";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { fetchTenantCustomers } from "@/lib/crm";
+import { fetchAllTenantCustomers } from "@/lib/crm";
 import { fetchTenantInvoices, type InvoiceFilters } from "@/lib/invoices";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
@@ -44,7 +44,7 @@ async function InvoicesContent({
 
   const [invoiceResult, customerResult] = await Promise.all([
     fetchTenantInvoices(token ?? "", filters),
-    fetchTenantCustomers(token ?? "", { page: 1 }),
+    fetchAllTenantCustomers(token ?? ""),
   ]);
 
   const adminUrl = tenantHref(slug, mode, "/admin");
