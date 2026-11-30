@@ -121,6 +121,20 @@ export function ExpenseTrackerView({
   // Receipt Preview Modal
   const [previewExpense, setPreviewExpense] = useState<TenantExpense | null>(null);
 
+  useEffect(() => {
+    if (!modalOpen && !previewExpense) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (previewExpense) {
+        setPreviewExpense(null);
+      } else if (modalOpen) {
+        setModalOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen, previewExpense]);
+
   function applyFilters(next: {
     q?: string;
     category?: string;

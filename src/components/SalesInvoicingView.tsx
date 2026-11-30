@@ -216,6 +216,20 @@ export function SalesInvoicingView({
   // Payment Modal State
   const [paymentTarget, setPaymentTarget] = useState<TenantInvoice | null>(null);
 
+  useEffect(() => {
+    if (!createOpen && !detailInvoice) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || paymentTarget) return;
+      if (detailInvoice) {
+        setDetailInvoice(null);
+      } else if (createOpen) {
+        setCreateOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [createOpen, detailInvoice, paymentTarget]);
+
   const computedTotals = useMemo(() => {
     let subtotal = 0;
     let discountTotal = 0;
