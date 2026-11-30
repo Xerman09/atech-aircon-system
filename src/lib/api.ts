@@ -132,11 +132,18 @@ export async function apiFetch<T>(
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     body?: unknown;
     token?: string | null;
+    headers?: Record<string, string>;
   } = {},
 ): Promise<ApiResult<T>> {
   const base = getServerApiUrl();
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const reqHeaders = new Headers({ Accept: "application/json" });
+
+  if (options.headers) {
+    for (const [k, v] of Object.entries(options.headers)) {
+      reqHeaders.set(k, v);
+    }
+  }
 
   if (options.body !== undefined) {
     reqHeaders.set("Content-Type", "application/json");

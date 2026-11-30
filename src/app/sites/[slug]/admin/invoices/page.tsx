@@ -1,4 +1,4 @@
-import { ArrowLeft, Snowflake, Users, Wrench } from "lucide-react";
+import { ArrowLeft, CreditCard, Snowflake, Users, Wrench } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
@@ -51,6 +51,7 @@ async function InvoicesContent({
   const customersUrl = tenantHref(slug, mode, "/admin/customers");
   const servicesUrl = tenantHref(slug, mode, "/admin/services");
   const invoicesUrl = tenantHref(slug, mode, "/admin/invoices");
+  const paymentsUrl = tenantHref(slug, mode, "/admin/payments");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const currency = user.business?.currency ?? "PHP";
 
@@ -69,6 +70,10 @@ async function InvoicesContent({
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <ButtonLink href={paymentsUrl} variant="secondary" size="sm">
+              <CreditCard aria-hidden="true" className="size-4" />
+              <span className="hidden sm:inline">AR Ledger</span>
+            </ButtonLink>
             <ButtonLink href={customersUrl} variant="secondary" size="sm">
               <Users aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">Customers</span>

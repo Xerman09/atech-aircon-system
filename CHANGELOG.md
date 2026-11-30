@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.10.0] - 2026-11-30
+### Added
+- Phase 13 (`tenant-app`): AR Payment Ledger & Transactional Payment Posting (`/sites/[slug]/admin/payments`, `src/components/ArPaymentLedgerView.tsx`, `src/components/PostPaymentModal.tsx`, `src/lib/payments.ts`, `src/lib/payment-actions.ts`):
+  - Collection summary KPI cards (`Total Posted Collections`, `Cash`, `GCash`, `Bank Transfer`), debounced search (`300ms`), and searchable Payment Method `Combobox` filter.
+  - Reusable **Post AR Payment** modal supporting Cash, GCash, Bank Transfer, and Other methods, OR/AR number, reference number, `Pay Full` quick-fill, projected remaining AR balance preview, and auto-generated `Idempotency-Key` forwarded via header and body (`apiFetch` custom header support).
+  - Integrated **Post Payment** action directly into `/sites/[slug]/admin/invoices` table rows and the Invoice Detail modal alongside the posted payments history table.
+- 1 new Vitest component test (`ArPaymentLedgerView.test.tsx`; 40 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/ar-payment-posting.spec.ts`, 33 total E2E tests).
+
 ## [0.9.0] - 2026-11-30
 ### Added
 - Phase 12 (`tenant-app`): Sales, Job Orders & Invoicing (`/sites/[slug]/admin/invoices`, `src/components/SalesInvoicingView.tsx`, `src/lib/invoices.ts`, `src/lib/invoice-actions.ts`):

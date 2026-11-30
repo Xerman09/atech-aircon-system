@@ -3,6 +3,7 @@ import {
   Building2,
   CalendarClock,
   Clock,
+  CreditCard,
   ExternalLink,
   FileSpreadsheet,
   Inbox,
@@ -49,9 +50,15 @@ const UPCOMING_MODULES = [
   },
   {
     title: "Sales, Invoicing & AR",
-    description: "Job order invoicing, payment posting, expense tracking, and financial reports.",
-    phase: "Phase 12–17",
+    description: "Create transactional job orders and invoices combining AC unit sales, servicing, and parts.",
+    phase: "Phase 12",
     icon: FileSpreadsheet,
+  },
+  {
+    title: "AR Payment Ledger",
+    description: "Post partial or full customer payments (Cash, GCash, Bank Transfer) and auto-reconcile balances.",
+    phase: "Phase 13",
+    icon: CreditCard,
   },
 ] as const;
 
@@ -69,6 +76,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const customersUrl = tenantHref(slug, mode, "/admin/customers");
   const servicesUrl = tenantHref(slug, mode, "/admin/services");
   const invoicesUrl = tenantHref(slug, mode, "/admin/invoices");
+  const paymentsUrl = tenantHref(slug, mode, "/admin/payments");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -179,7 +187,9 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
                         ? servicesUrl
                         : mod.title === "Sales, Invoicing & AR"
                           ? invoicesUrl
-                          : null;
+                          : mod.title === "AR Payment Ledger"
+                            ? paymentsUrl
+                            : null;
 
               if (linkHref) {
                 return (
