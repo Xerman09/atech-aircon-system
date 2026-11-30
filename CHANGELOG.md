@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.7.0] - 2026-11-30
+### Added
+- Phase 10 (`tenant-app`): Customer AC Unit Registry (`/sites/[slug]/admin/customers/[id]`, `src/components/CustomerUnitsView.tsx`, `src/lib/units.ts`, `src/lib/unit-actions.ts`):
+  - Linked from every customer card in `/sites/[slug]/admin/customers` via **"Manage AC Units (N)"**.
+  - Debounced search across brand, model, serial number, and room location; searchable `Combobox` filters for Unit Type and Operational Status.
+  - Accessible Register / Edit AC Unit modal supporting brand, model, searchable unit type `Combobox`, horsepower (HP), inverter toggle, serial number, room location, install date, warranty date, operational status, and technician notes, plus soft-delete for `business_admin`.
+- 1 new Vitest component test (`CustomerUnitsView.test.tsx`; 37 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/unit-registry.spec.ts`, 24 total E2E tests).
+
 ## [0.6.0] - 2026-11-30
 ### Added
 - Phase 9 (`tenant-app`): Customer CRM, Web Inquiry Queue, and React-Leaflet + OpenStreetMap Geotagging:
