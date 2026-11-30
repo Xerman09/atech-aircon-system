@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.4.0] - 2026-11-30
+### Added
+- Phase 7 (`tenant-app`): Dynamic Tenant Storefront (`/sites/[slug]`) and Admin Storefront Customizer (`/sites/[slug]/admin/settings`):
+  - WCAG 2.1 contrast & asset URL helpers (`src/lib/color.ts`) ensuring readable foreground text on tenant-overridden brand colors.
+  - Dynamic storefront displaying uploaded logo, brand colors, tagline, about, business hours, formatted Service Rates, AC Unit Catalog (with Inverter badges), and Coverage Areas.
+  - Storefront Customizer (`src/components/StorefrontSettingsForm.tsx`, `src/lib/storefront-actions.ts`) with logo upload, color pickers with live contrast check, searchable timezone/currency/unit-type `Combobox` controls, and dynamic editors for coverage areas, service rates, and AC catalog.
+- 4 new Vitest tests (`color.test.ts`, `StorefrontSettingsForm.test.tsx`; 32 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/storefront-customizer.spec.ts`, 15 total E2E tests).
+
 ## [0.3.0] - 2026-11-30
 ### Added
 - Phase 6 (`tenant-app`): ATech Super Admin Portal (`/super-admin`) with platform KPI cards, debounced search, searchable `Combobox` filters (account status, subscription plan, billing status), responsive table/card business list, pagination, 1-click approve/reactivate, suspension modal with reason, and subscription management modal (`src/lib/super-admin.ts`, `src/lib/super-admin-actions.ts`, `src/components/SuperAdminDashboard.tsx`).

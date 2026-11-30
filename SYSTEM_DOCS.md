@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.3.0
+**Version:** 0.4.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -38,7 +38,8 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - Server-side session guards (`requireTenantSession`, `requireSuperAdminSession`) verify `/v1/auth/me` and enforce tenant slug & role isolation.
 - **Pages (`v0.2.0`):**
   - `/` portal home
-  - `/sites/[slug]` public tenant storefront (handles pending notice, location, contacts, coverage areas, loading skeleton, error retry, and 404)
+  - `/sites/[slug]` dynamic public tenant storefront (`v0.4.0`): custom logo, WCAG-verified tenant brand colors (`src/lib/color.ts`), tagline, about, business hours, formatted Service Rates (`formatMoney`), AC Unit Catalog with Inverter badges, coverage areas, pending notice, loading skeleton, error retry, and 404.
+  - `/sites/[slug]/admin/settings` Tenant Storefront Customizer (`v0.4.0`, `business_admin` only): logo upload (`JPEG/PNG/WebP <= 5MB`), hex color pickers with live WCAG contrast ratio, contact/address fields, searchable `Combobox` for timezone & currency, and dynamic editors for coverage areas, service rates, and AC unit catalog.
   - `/sites/[slug]/admin/login` tenant admin login (with `?registered=1` banner, show/hide password, email preservation on failure)
   - `/sites/[slug]/admin` protected tenant admin home
   - `/super-admin/login` and `/super-admin` — ATech Super Admin Portal (`v0.3.0`): platform KPI metric cards (total businesses, 30-day registrations, pending approval queue quick-filter, active storefronts, tenant users), debounced search + searchable `Combobox` filters (status, plan, billing status), responsive desktop table / mobile card list, 1-click approve/reactivate, suspension modal with reason (immediately revokes tenant sessions), subscription plan/status/expiry modal, and pagination.
