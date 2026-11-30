@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BarChart3,
   Building2,
   CalendarClock,
   Clock,
@@ -69,6 +70,12 @@ const UPCOMING_MODULES = [
     phase: "Phase 14",
     icon: Receipt,
   },
+  {
+    title: "AR Aging Report",
+    description: "Date-filtered unpaid receivables categorized by Current, 1–30, 31–60, and 60+ days overdue.",
+    phase: "Phase 16",
+    icon: BarChart3,
+  },
 ] as const;
 
 async function TenantAdminContent({ params }: { params: Promise<{ slug: string }> }) {
@@ -88,6 +95,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const invoicesUrl = tenantHref(slug, mode, "/admin/invoices");
   const paymentsUrl = tenantHref(slug, mode, "/admin/payments");
   const expensesUrl = tenantHref(slug, mode, "/admin/expenses");
+  const arAgingUrl = tenantHref(slug, mode, "/admin/reports/ar-aging");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -217,7 +225,9 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
                             ? paymentsUrl
                             : mod.title === "Expense Tracker"
                               ? expensesUrl
-                              : null;
+                              : mod.title === "AR Aging Report"
+                                ? arAgingUrl
+                                : null;
 
               if (linkHref) {
                 return (
