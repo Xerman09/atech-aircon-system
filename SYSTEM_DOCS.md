@@ -1,26 +1,44 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 
 ## Overview
-Multi-tenant application: tenant storefronts (/sites/[slug]), tenant admin (/sites/[slug]/admin), and ATech super admin (/super-admin). Deployed to Vercel (https://aircon-atech-app.vercel.app, later https://*.aircon.atech.com).
+Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
 
 Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `marketing-site/`, `tenant-app/`).
 
 ## Stack
-- Next.js 16 (App Router, TypeScript, `src/` directory)
-- Tailwind CSS 4
-- ESLint 9 (`eslint-config-next`)
+- Next.js 16 (App Router, TypeScript, `src/` directory, Cache Components, `src/proxy.ts`)
+- Tailwind CSS 4 + Dark Blue semantic design tokens (`design-system/aircon/MASTER.md`)
+- Lucide Icons (`lucide-react`)
+- Vitest + Testing Library (unit/component tests), Playwright (E2E across 1440px, 768px, 375px)
 
 ## Environment Setup
 1. `npm install`
-2. Copy `.env.example` to `.env.local` and adjust values.
+2. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_API_URL`, `API_URL`, `NEXT_PUBLIC_ROOT_DOMAIN`, `NEXT_PUBLIC_MARKETING_URL`, and `BFF_SHARED_SECRET` (32+ chars matching `api/.env`).
 3. `npm run dev` (port 3001)
 
 ## Checks
-- `npm run lint`
-- `npx tsc --noEmit`
-- `npm run build`
+- `npm test` (Vitest)
+- `npm run typecheck` (`tsc --noEmit`)
+- `npm run lint` (`eslint`)
+- `npm run build` (`next build`)
+- `npm run test:e2e` (Playwright — runs on port 3002 by default against PHP API on port 8000)
 
-## Features
-- Scaffold only (no features yet).
+## Architecture & Features
+- **Design System & Theme (`v0.2.0`):** Synced `design-system/aircon/MASTER.md`, Dark Blue light/dark semantic tokens, Plus Jakarta Sans font, `ThemeToggle`, `ButtonLink`, `Combobox`, and `formatDate`/`formatDateTime`/`formatMoney`.
+- **Dual Path & Wildcard Subdomain Routing (`src/proxy.ts`, `src/lib/routing.ts`):**
+  - Path routing on `.vercel.app` and `localhost`: `/sites/[slug]`, `/sites/[slug]/admin`, `/sites/[slug]/admin/login`, `/super-admin`, `/super-admin/login`.
+  - Wildcard subdomain routing on `*.aircon.atech.com` (and `*.localhost` / `*.lvh.me` locally): rewrites `/` -> `/sites/[slug]`, `/admin` -> `/sites/[slug]/admin`, etc., and sets `x-tenant-routing-mode: subdomain` so internal links stay clean.
+  - Blocks `/super-admin` on tenant subdomains (404) and enforces the same reserved slug policy as `api/`.
+  - Applies `X-Content-Type-Options`, `X-Frame-Options`, and `Referrer-Policy` headers.
+- **BFF API Client & HttpOnly Cookie Auth (`src/lib/api.ts`, `src/lib/session.ts`, `src/lib/auth-actions.ts`):**
+  - Server Actions (`loginTenantAction`, `loginSuperAdminAction`, `logoutAction`) call the PHP API and store the Bearer token in an `httpOnly`, `sameSite: lax` cookie (`atech_session`) inaccessible to browser JavaScript.
+  - Forwards `X-BFF-Secret` and `X-Client-IP` when `BFF_SHARED_SECRET` is configured.
+  - Server-side session guards (`requireTenantSession`, `requireSuperAdminSession`) verify `/v1/auth/me` and enforce tenant slug & role isolation.
+- **Pages (`v0.2.0`):**
+  - `/` portal home
+  - `/sites/[slug]` public tenant storefront (handles pending notice, location, contacts, coverage areas, loading skeleton, error retry, and 404)
+  - `/sites/[slug]/admin/login` tenant admin login (with `?registered=1` banner, show/hide password, email preservation on failure)
+  - `/sites/[slug]/admin` protected tenant admin home
+  - `/super-admin/login` and `/super-admin` protected super-admin placeholder (expanded in Phase 6)

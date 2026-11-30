@@ -1,69 +1,102 @@
-import Image from "next/image";
+import { ArrowRight, Building2, ShieldCheck, Store } from "lucide-react";
+import { BrandMark } from "@/components/BrandMark";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { ButtonLink, buttonClasses } from "@/components/ui/ButtonLink";
+import { appConfig } from "@/lib/config";
 
-export default function Home() {
+export default function PortalHomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div className="flex flex-1 flex-col">
+      <header className="sticky top-0 z-20 border-b border-border bg-surface/90 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
+          <BrandMark />
+          <div className="flex items-center gap-2">
+            <ButtonLink href="/super-admin" variant="ghost" size="sm">
+              Super Admin
+            </ButtonLink>
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10 px-4 py-14 md:px-6">
+        <section className="max-w-2xl">
+          <p className="caption-3 text-accent-strong">ATech Aircon Workspace Portal</p>
+          <h1 className="mt-3 heading-3 text-fg">
+            Multi-tenant storefronts and admin workspaces for aircon businesses
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-4 body-lead text-fg-muted">
+            Every registered aircon sales and servicing company gets its own public storefront and
+            protected operations workspace on this portal.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href={`${appConfig.marketingUrl}/register`}
+              className={buttonClasses("primary", "md")}
+            >
+              <span>Register your business</span>
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </a>
+            <a
+              href={`${appConfig.marketingUrl}/providers`}
+              className={buttonClasses("secondary", "md")}
+            >
+              <span>Browse provider directory</span>
+            </a>
+          </div>
+        </section>
+
+        <section aria-label="Portal entry points" className="grid gap-6 md:grid-cols-3">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-sm dark:shadow-none">
+            <span className="inline-flex size-10 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
+              <Store aria-hidden="true" className="size-5" />
+            </span>
+            <h2 className="title-2 text-fg">Tenant Storefronts</h2>
+            <p className="body-6 text-fg-muted">
+              Accessible via <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs text-fg">/sites/[slug]</code>{" "}
+              or custom subdomains <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs text-fg">{`{slug}.${appConfig.rootDomain}`}</code>.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-sm dark:shadow-none">
+            <span className="inline-flex size-10 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
+              <Building2 aria-hidden="true" className="size-5" />
+            </span>
+            <h2 className="title-2 text-fg">Tenant Admin Portal</h2>
+            <p className="body-6 text-fg-muted">
+              Business owners and technicians sign in at{" "}
+              <code className="rounded bg-surface-muted px-1.5 py-0.5 text-xs text-fg">/sites/[slug]/admin/login</code>{" "}
+              to manage inquiries, customers, units, and invoices.
+            </p>
+          </div>
+
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-sm dark:shadow-none">
+            <span className="inline-flex size-10 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
+              <ShieldCheck aria-hidden="true" className="size-5" />
+            </span>
+            <h2 className="title-2 text-fg">ATech Super Admin</h2>
+            <p className="body-6 text-fg-muted">
+              Platform administrators review new business registrations, manage subscriptions, and
+              monitor platform health.
+            </p>
+            <div className="mt-auto pt-2">
+              <ButtonLink href="/super-admin/login" variant="ghost" size="sm" className="px-0">
+                <span>Go to Super Admin</span>
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer className="border-t border-border bg-surface py-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 body-6 text-fg-muted md:px-6">
+          <span>ATech Aircon Platform</span>
+          <a href={appConfig.marketingUrl} className="text-accent-strong hover:underline">
+            Return to ATech Aircon main site
           </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
         </div>
-      </main>
+      </footer>
     </div>
   );
 }
