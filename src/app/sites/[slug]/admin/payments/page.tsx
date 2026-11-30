@@ -6,7 +6,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { fetchTenantInvoices } from "@/lib/invoices";
+import { fetchAllPayableInvoices } from "@/lib/invoices";
 import { fetchTenantPayments, type PaymentFilters } from "@/lib/payments";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
@@ -39,7 +39,7 @@ async function PaymentsContent({
 
   const [paymentResult, openInvoicesResult] = await Promise.all([
     fetchTenantPayments(token ?? "", filters),
-    fetchTenantInvoices(token ?? "", { page: 1 }),
+    fetchAllPayableInvoices(token ?? ""),
   ]);
 
   const adminUrl = tenantHref(slug, mode, "/admin");

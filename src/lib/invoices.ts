@@ -72,8 +72,10 @@ export interface InvoiceFilters {
   q?: string;
   document_type?: string;
   status?: string;
+  payable?: boolean;
   customer_id?: number;
   page?: number;
+  per_page?: number;
 }
 
 export const DOCUMENT_TYPE_LABELS: Record<InvoiceDocumentType, string> = {
@@ -109,9 +111,11 @@ export async function fetchTenantInvoices(
   if (filters.q) qs.set("q", filters.q);
   if (filters.document_type) qs.set("document_type", filters.document_type);
   if (filters.status) qs.set("status", filters.status);
+  if (filters.payable) qs.set("payable", "1");
   if (filters.customer_id && filters.customer_id > 0) qs.set("customer_id", String(filters.customer_id));
   if (filters.page && filters.page > 1) qs.set("page", String(filters.page));
-  qs.set("per_page", "20");
+  const perPage = filters.per_page && filters.per_page > 0 ? Math.min(filters.per_page, 50) : 20;
+  qs.set("per_page", String(perPage));
   const str = qs.toString();
 
   const reqHeaders = new Headers({
@@ -175,4 +179,33 @@ export async function fetchTenantInvoices(
       error: "Unable to reach the server right now.",
     };
   }
+}
+
+/**
+ * Fetch all payable (issued / partially_paid with balance_due > 0) invoices
+ * across pages (50 per page, capped at maxPages) for the AR Payment posting picker.
+ */
+export async function fetchAllPayableInvoices(token: string, maxPages = 10) {
+  const first = await fetchTenantInvoices(token, { payable: true, page: 1, per_page: 50 });
+  if (first.error || first.meta.total_pages <= 1) {
+    return first;
+  }
+  const pagesToFetch = Math.min(first.meta.total_pages, maxPages);
+  const rest = await Promise.all(
+    Array.from({ length: pagesToFetch - 1 }, (_, i) =>
+      fetchTenantInvoices(token, { payable: true, page: i + 2, per_page: 50 }),
+    ),
+  );
+  const items = [...first.items];
+  for (const pageResult of rest) {
+    if (!pageResult.error) {
+      items.push(...pageResult.items);
+    }
+  }
+  return {
+    items,
+    meta: first.meta,
+    summary: first.summary,
+    error: null,
+  };
 }
