@@ -27,6 +27,25 @@ export interface CoverageArea {
   barangays: string[];
 }
 
+export interface ServiceRateItem {
+  id: string;
+  name: string;
+  price: number;
+  unit: string | null;
+  description: string | null;
+}
+
+export interface AcCatalogItem {
+  id: string;
+  brand: string;
+  model: string;
+  type: string;
+  hp: string;
+  inverter: boolean;
+  price: number;
+  description: string | null;
+}
+
 export interface PublicBusiness {
   slug: string;
   name: string;
@@ -42,7 +61,21 @@ export interface PublicBusiness {
   accent_color: string | null;
   timezone: string;
   currency: string;
+  tagline: string | null;
+  about: string | null;
+  business_hours: string | null;
   coverage_areas: CoverageArea[];
+  service_rates: ServiceRateItem[];
+  ac_catalog: AcCatalogItem[];
+}
+
+export interface TenantBusiness extends PublicBusiness {
+  id: number;
+  postal_code: string | null;
+  subscription_plan: string;
+  subscription_status: string;
+  subscription_expires_at: string | null;
+  created_at: string | null;
 }
 
 export interface UserBusinessSummary {
@@ -174,4 +207,15 @@ export async function fetchPublicBusiness(slug: string): Promise<{
     return { business: null, error: null, notFound: true };
   }
   return { business: null, error: res.errorMessage ?? "Unable to load business profile.", notFound: false };
+}
+
+export async function fetchCurrentBusiness(token: string): Promise<{
+  business: TenantBusiness | null;
+  error: string | null;
+}> {
+  const res = await apiFetch<TenantBusiness>("/business", { token });
+  if (res.ok && res.data) {
+    return { business: res.data, error: null };
+  }
+  return { business: null, error: res.errorMessage ?? "Unable to load workspace settings." };
 }

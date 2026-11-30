@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Building2,
   CalendarClock,
   Clock,
@@ -9,6 +10,7 @@ import {
   Snowflake,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
@@ -55,6 +57,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const mode = await getRoutingMode();
   const user = await requireTenantSession(slug, mode);
   const storefrontUrl = tenantHref(slug, mode, "");
+  const settingsUrl = tenantHref(slug, mode, "/admin/settings");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -73,6 +76,12 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            {user.role === "business_admin" && (
+              <ButtonLink href={settingsUrl} variant="secondary" size="sm">
+                <Settings aria-hidden="true" className="size-4" />
+                <span className="hidden sm:inline">Storefront Settings</span>
+              </ButtonLink>
+            )}
             <ButtonLink href={storefrontUrl} variant="ghost" size="sm">
               <ExternalLink aria-hidden="true" className="size-4" />
               <span className="hidden sm:inline">View Storefront</span>
@@ -148,6 +157,29 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
           <div className="grid gap-4 md:grid-cols-2">
             {UPCOMING_MODULES.map((mod) => {
               const Icon = mod.icon;
+              if (mod.title === "Storefront Customizer" && user.role === "business_admin") {
+                return (
+                  <Link
+                    key={mod.title}
+                    href={settingsUrl}
+                    className="flex items-start gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm transition-colors duration-200 hover:bg-surface-muted dark:shadow-none"
+                  >
+                    <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">
+                      <Icon aria-hidden="true" className="size-5 text-accent" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="title-3 font-semibold text-fg">{mod.title}</h3>
+                        <span className="inline-flex items-center gap-1 caption-5 font-semibold text-accent-strong">
+                          <span>Open</span>
+                          <ArrowRight aria-hidden="true" className="size-3.5" />
+                        </span>
+                      </div>
+                      <p className="mt-1 body-6 text-fg-muted">{mod.description}</p>
+                    </div>
+                  </Link>
+                );
+              }
               return (
                 <div
                   key={mod.title}
