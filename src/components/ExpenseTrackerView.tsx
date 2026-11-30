@@ -20,7 +20,6 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Combobox } from "@/components/ui/Combobox";
-import { resolveAssetUrl } from "@/lib/color";
 import type { PaginationMeta } from "@/lib/crm";
 import {
   createExpenseAction,
@@ -800,7 +799,7 @@ export function ExpenseTrackerView({
             <div className="flex flex-1 items-center justify-center overflow-auto bg-surface-muted/40 p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={resolveAssetUrl(previewExpense.receipt_path) ?? ""}
+                src={`/api/expenses/${previewExpense.id}/receipt`}
                 alt={`Supplier receipt for ${previewExpense.description}`}
                 className="max-h-[65vh] w-auto rounded-lg border border-border object-contain"
               />
