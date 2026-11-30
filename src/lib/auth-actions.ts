@@ -98,6 +98,7 @@ export async function loginSuperAdminAction(
   }
 
   if (res.data.user.role !== "super_admin") {
+    await apiFetch("/auth/logout", { method: "POST", token: res.data.token });
     return {
       error: "This portal is restricted to ATech platform administrators.",
       fieldErrors: {},
