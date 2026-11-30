@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.9.0] - 2026-11-30
+### Added
+- Phase 12 (`tenant-app`): Sales, Job Orders & Invoicing (`/sites/[slug]/admin/invoices`, `src/components/SalesInvoicingView.tsx`, `src/lib/invoices.ts`, `src/lib/invoice-actions.ts`):
+  - Accounts Receivable & billing summary KPI cards (`Total Billed`, `Total Collected`, `Accounts Receivable Balance`).
+  - Debounced search (`300ms`) and searchable `Combobox` filters for Document Type (`Invoice`, `Job Order`) and Payment/Issue Status (`Issued`, `Partially Paid`, `Paid`, `Draft`, `Void`).
+  - Transactional **Create Job Order / Invoice** modal with searchable `Combobox` controls for Customer, Document Type, Initial Status, and per-line Category (`AC Unit Sale`, `Servicing / Labor`, `Parts / Freon`, `Other Charge`), plus live formatted subtotal, discount, tax, total, and initial AR balance calculations.
+  - Invoice Detail modal displaying itemized line items and status transition buttons (`Issue Document` for drafts, `Void Document` for `business_admin` on unpaid bills).
+- 1 new Vitest component test (`SalesInvoicingView.test.tsx`; 39 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/sales-invoicing.spec.ts`, 30 total E2E tests).
+
 ## [0.8.0] - 2026-11-30
 ### Added
 - Phase 11 (`tenant-app`): Service History per AC Unit & Automated PMS Due Filter (`/sites/[slug]/admin/services`, `src/components/ServiceHistoryView.tsx`, `src/components/UnitServiceLogModal.tsx`, `src/lib/services.ts`, `src/lib/service-actions.ts`):
