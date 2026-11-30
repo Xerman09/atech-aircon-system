@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.13.0] - 2026-11-30
+### Added
+- Phase 16 (`tenant-app`): Financial Report — Accounts Receivable Aging (`/sites/[slug]/admin/reports/ar-aging`, `src/components/ArAgingReportView.tsx`, `src/lib/reports.ts`):
+  - Date-filtered (`As of Date`) AR Aging summary cards (`Total Unpaid AR`, `Current`, `1–30 Days`, `31–60 Days`, `60+ Days`) with clickable bracket filtering and proportional aging bar.
+  - Searchable Overdue Bracket `Combobox`, debounced customer/invoice search, and detailed unpaid receivables table with days overdue badges.
+- 1 new Vitest component test (`ArAgingReportView.test.tsx`; 43 total) and 3 Playwright E2E tests across 1440px, 768px, and 375px (`e2e/ar-aging-report.spec.ts`, 42 total E2E tests).
+
 ## [0.12.0] - 2026-11-30
 ### Added
 - Phase 15 (`tenant-app`): Tenant Admin Command Center Dashboard (`/sites/[slug]/admin`, `src/components/TenantDashboardView.tsx`, `src/components/CustomerPinsMap.tsx`, `src/components/CustomerPinsMapInner.tsx`, `src/lib/dashboard.ts`):
