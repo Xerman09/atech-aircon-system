@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.1] - 2026-11-30
+### Security & Fixes
+- `BUG-001`: Added authenticated BFF proxy route `GET /api/expenses/[id]/receipt` and updated `ExpenseTrackerView` receipt preview modal to fetch through it (`Cache-Control: private, no-store`).
+- `BUG-004`: Added `Content-Security-Policy`, `Strict-Transport-Security` (production), and `Permissions-Policy` headers in `src/proxy.ts`.
+- `BUG-005`: Disambiguated `Web Inquiries` link locator in `e2e/crm-geotagging.spec.ts`.
+- `BUG-006`: Configured elevated dev rate limits for the Playwright API webServer in `playwright.config.ts`.
+- `BUG-007`: Added `fetchAllTenantCustomers()` (paginated `per_page=50`) so the Invoice Creator customer picker includes all active customers beyond the first 20.
+- `BUG-008`: Added `fetchAllPayableInvoices()` using `payable=1` so the AR Payment Ledger never drops unpaid invoices behind paid/draft/void bills.
+- `BUG-011`: Added timezone-aware `todayInTimeZone()` helper (`Asia/Manila` default) for default form dates across Invoices, Payments, Expenses, and AR Aging reports.
+- `BUG-014`: Added `Escape`-key dismissal to modals in `SalesInvoicingView`, `PostPaymentModal`, and `ExpenseTrackerView`.
+- `BUG-015`: Revoked issued Bearer token via `/auth/logout` when a non-super-admin attempts to sign in to `/super-admin/login`.
+
 ## [0.14.0] - 2026-11-30
 ### Added
 - Phase 17 (`tenant-app`): Financial Reports — Sales, Expense & Net Income (`/sites/[slug]/admin/reports/financials`, `src/components/FinancialReportsView.tsx`, `src/lib/reports.ts`):
