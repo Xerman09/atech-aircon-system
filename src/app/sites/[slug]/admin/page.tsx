@@ -68,6 +68,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const inquiriesUrl = tenantHref(slug, mode, "/admin/inquiries");
   const customersUrl = tenantHref(slug, mode, "/admin/customers");
   const servicesUrl = tenantHref(slug, mode, "/admin/services");
+  const invoicesUrl = tenantHref(slug, mode, "/admin/invoices");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -176,7 +177,9 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
                       ? customersUrl
                       : mod.title === "Service History & PMS Due"
                         ? servicesUrl
-                        : null;
+                        : mod.title === "Sales, Invoicing & AR"
+                          ? invoicesUrl
+                          : null;
 
               if (linkHref) {
                 return (
