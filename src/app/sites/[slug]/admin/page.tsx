@@ -7,6 +7,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Inbox,
+  Receipt,
   Settings,
   Snowflake,
   Users,
@@ -60,6 +61,12 @@ const UPCOMING_MODULES = [
     phase: "Phase 13",
     icon: CreditCard,
   },
+  {
+    title: "Expense Tracker",
+    description: "Track categorized parts, fuel, and overhead expenses with supplier receipt uploads.",
+    phase: "Phase 14",
+    icon: Receipt,
+  },
 ] as const;
 
 async function TenantAdminContent({ params }: { params: Promise<{ slug: string }> }) {
@@ -77,6 +84,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const servicesUrl = tenantHref(slug, mode, "/admin/services");
   const invoicesUrl = tenantHref(slug, mode, "/admin/invoices");
   const paymentsUrl = tenantHref(slug, mode, "/admin/payments");
+  const expensesUrl = tenantHref(slug, mode, "/admin/expenses");
   const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
@@ -189,7 +197,9 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
                           ? invoicesUrl
                           : mod.title === "AR Payment Ledger"
                             ? paymentsUrl
-                            : null;
+                            : mod.title === "Expense Tracker"
+                              ? expensesUrl
+                              : null;
 
               if (linkHref) {
                 return (
