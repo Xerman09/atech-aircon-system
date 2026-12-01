@@ -54,20 +54,24 @@ test.describe("Phase 5 — Dual Path & Subdomain Routing + httpOnly Auth", () =>
       page.getByRole("alert").filter({ hasText: /Invalid email, password or business/i }),
     ).toBeVisible();
 
-    // 4. Valid login sets httpOnly cookie and lands on protected admin home
+    // 4. Valid login with Remember me sets persistent 30-day httpOnly cookie
+    const rememberBox = page.getByRole("checkbox", { name: /Remember me for 30 days/i });
+    await expect(rememberBox).not.toBeChecked();
+    await rememberBox.check();
     await page.getByLabel("Password", { exact: true }).fill(ownerPassword);
     await page.getByRole("button", { name: /Sign in to workspace/i }).click();
     await expect(page).toHaveURL(new RegExp(`/sites/${tenantSlug}/admin$`));
     await expect(page.getByRole("heading", { name: "Maria Santos" })).toBeVisible();
     await expect(page.getByText("Routing mode: path")).toBeVisible();
 
-    // Verify token cookie is httpOnly (invisible to document.cookie, present in browser cookie jar)
+    // Verify token cookie is httpOnly and persistent when Remember me is checked
     const jsCookies = await page.evaluate(() => document.cookie);
     expect(jsCookies).not.toContain("atech_session");
     const allCookies = await page.context().cookies();
     const sessionCookie = allCookies.find((c) => c.name === "atech_session");
     expect(sessionCookie).toBeTruthy();
     expect(sessionCookie?.httpOnly).toBe(true);
+    expect(sessionCookie?.expires ?? -1).toBeGreaterThan(Date.now() / 1000 + 25 * 86400);
 
     // 5. Sign out clears session and re-protects /admin
     await page.getByRole("button", { name: /Sign out/i }).click();

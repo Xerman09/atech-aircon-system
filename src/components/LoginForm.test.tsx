@@ -20,6 +20,11 @@ describe("LoginForm", () => {
     await user.click(toggle);
     expect(passwordInput).toHaveAttribute("type", "text");
     expect(screen.getByRole("button", { name: /hide password/i })).toBeInTheDocument();
+
+    const rememberCheckbox = screen.getByRole("checkbox", { name: /remember me for 30 days/i });
+    expect(rememberCheckbox).not.toBeChecked();
+    await user.click(rememberCheckbox);
+    expect(rememberCheckbox).toBeChecked();
   });
 
   it("displays server validation and error alert when action returns errors", async () => {

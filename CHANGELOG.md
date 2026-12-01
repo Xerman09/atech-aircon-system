@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.15.1] - 2026-12-01
+### Added
+- Accessible **Remember me for 30 days** option across `/super-admin/login` and `/sites/[slug]/admin/login` (`src/components/LoginForm.tsx`, `src/lib/auth-actions.ts`, `src/lib/session.ts`):
+  - Leaves checkbox unticked by default; when unchecked, issues a browser-session `httpOnly` cookie paired with a 12-hour API token; when checked, forwards `remember_me: true` and stores a persistent 30-day `httpOnly` cookie.
+  - Added unit and E2E verification in `src/components/LoginForm.test.tsx` and `e2e/routing-auth.spec.ts`.
+
 ## [0.15.0] - 2026-12-01
 ### Added
 - **Phase S6 — Platform Audit Logs & System Health Modules (`/super-admin/audit-logs`, `/super-admin/settings`):**
