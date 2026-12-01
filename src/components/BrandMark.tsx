@@ -1,35 +1,35 @@
+const NAVY_UPPER_PATH =
+  "M 27 10 L 37 10 L 42.56 23.27 C 40.17 24.46, 37.73 25.49, 35.32 26.43 L 34.86 25.2 C 35.21 23.7, 36.1 23.05, 37.2 22.8 C 34 22.65, 32.25 20, 32 17 C 31.75 20, 30 22.65, 26.8 22.8 C 27.9 23.05, 28.79 23.7, 29.14 25.2 L 27.63 29.24 C 23.82 30.6, 20.24 31.89, 17.19 33.43 Z";
+const NAVY_LEFT_FOOT_PATH =
+  "M 10.66 49.03 C 13.86 47.8, 17.55 46.86, 21.46 45.84 L 18.8 53 L 9 53 Z";
+const NAVY_RIGHT_FOOT_PATH =
+  "M 40.06 39.18 C 42.53 37.82, 44.91 36.19, 47.14 34.21 L 55 53 L 45.2 53 Z";
+const RIBBON_PRIMARY_PATH =
+  "M 10 42.6 C 15.2 30.8, 39.6 31.8, 55.2 16.8 C 41.2 36.6, 18.4 35.6, 10 42.6 Z";
+const RIBBON_ACCENT_PATH =
+  "M 9.4 48.2 C 17.8 38, 41.6 39, 53.8 22.8 C 43.2 43.2, 20.6 42.2, 9.4 48.2 Z";
+
+/**
+ * Custom geometric ATech Aircon brand emblem:
+ * bold navy "A" monogram with a negative-space 4-point frost spark
+ * intersected by twin aerodynamic ice-cyan cooling airflow ribbons.
+ */
 export function BrandMarkIcon({ className = "size-9" }: { className?: string }) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 40 40"
+      viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
       className={className}
     >
-      <rect width="40" height="40" rx="10" fill="#0F294A" />
-      <rect
-        x="0.75"
-        y="0.75"
-        width="38.5"
-        height="38.5"
-        rx="9.25"
-        stroke="#38BDF8"
-        strokeOpacity="0.28"
-        strokeWidth="1.5"
-      />
-      <path d="M17.4 8.5H22.6L32 31.5H26.9L20 13.8L13.1 31.5H8L17.4 8.5Z" fill="#FFFFFF" />
-      <g stroke="#38BDF8" strokeWidth="1.5" strokeLinecap="round">
-        <path d="M20 15.5V19.9" />
-        <path d="M18.1 16.6L21.9 18.8" />
-        <path d="M21.9 16.6L18.1 18.8" />
-      </g>
-      <path d="M16.9 21.8H20V23.7H16.1L16.9 21.8Z" fill="#0284C7" />
-      <path d="M20 21.8H23.1L23.9 23.7H20V21.8Z" fill="#38BDF8" />
-      <path d="M15.6 25.1H20V27H14.9L15.6 25.1Z" fill="#0284C7" />
-      <path d="M20 25.1H24.4L25.1 27H20V25.1Z" fill="#38BDF8" />
-      <path d="M14.3 28.4H20V30.3H13.6L14.3 28.4Z" fill="#0284C7" />
-      <path d="M20 28.4H25.7L26.4 30.3H20V28.4Z" fill="#38BDF8" />
+      <rect width="64" height="64" rx="16" fill="#FFFFFF" />
+      <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#DCE6F2" strokeWidth="1.5" />
+      <path d={NAVY_UPPER_PATH} fill="#0F294A" />
+      <path d={NAVY_LEFT_FOOT_PATH} fill="#0F294A" />
+      <path d={NAVY_RIGHT_FOOT_PATH} fill="#0F294A" />
+      <path d={RIBBON_PRIMARY_PATH} fill="#0284C7" />
+      <path d={RIBBON_ACCENT_PATH} fill="#38BDF8" />
     </svg>
   );
 }

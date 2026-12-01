@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.3] - 2026-12-01
+### Changed
+- Upgraded `BrandMark` (`src/components/BrandMark.tsx`) and app favicon (`src/app/icon.svg`) to the selected Concept A ATech Aircon geometric `"A"` + twin airflow ribbon emblem, removed boilerplate `src/app/favicon.ico`, and added unit test coverage in `src/components/BrandMark.test.tsx`.
+
 ## [0.14.2] - 2026-12-01
 ### Changed
 - Updated `BrandMark` (`src/components/BrandMark.tsx`) and app favicon (`src/app/icon.svg`) to the custom geometric ATech Aircon vector brand emblem ("A" monogram with ice-cyan airflow louvers and frost crystal).
