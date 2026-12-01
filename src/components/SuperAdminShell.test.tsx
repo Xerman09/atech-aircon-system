@@ -45,6 +45,14 @@ describe("SuperAdminShell", () => {
       "href",
       "/super-admin/plans",
     );
+    expect(screen.getByRole("link", { name: /Audit Logs/i })).toHaveAttribute(
+      "href",
+      "/super-admin/audit-logs",
+    );
+    expect(screen.getByRole("link", { name: /System Health/i })).toHaveAttribute(
+      "href",
+      "/super-admin/settings",
+    );
     const pendingLink = screen.getByRole("link", { name: /Pending Approvals/i });
     expect(pendingLink).toHaveAttribute("href", "/super-admin/businesses?status=pending");
     expect(pendingLink).toHaveTextContent("4");

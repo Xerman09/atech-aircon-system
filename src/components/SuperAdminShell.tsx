@@ -31,11 +31,6 @@ export interface SuperAdminShellProps {
   children: ReactNode;
 }
 
-const PLANNED_MODULES = [
-  { label: "Audit Logs", phase: "S6", icon: ScrollText },
-  { label: "System Health", phase: "S6", icon: Activity },
-] as const;
-
 export function SuperAdminShell({
   userName,
   userEmail,
@@ -60,7 +55,7 @@ export function SuperAdminShell({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [drawerOpen]);
 
-  const navItems = [
+  const operationsItems = [
     {
       label: "Overview",
       href: "/super-admin",
@@ -100,9 +95,72 @@ export function SuperAdminShell({
     },
   ];
 
+  const platformItems = [
+    {
+      label: "Audit Logs",
+      href: "/super-admin/audit-logs",
+      icon: ScrollText,
+      active: pathname === "/super-admin/audit-logs",
+      badge: null as number | null,
+    },
+    {
+      label: "System Health",
+      href: "/super-admin/settings",
+      icon: Activity,
+      active: pathname === "/super-admin/settings",
+      badge: null as number | null,
+    },
+  ];
+
   const activeTitle =
-    navItems.find((item) => item.active)?.label ??
+    [...operationsItems, ...platformItems].find((item) => item.active)?.label ??
     (statusFilter ? `Businesses (${statusFilter})` : "Overview");
+
+  function renderNavGroup(
+    heading: string,
+    items: typeof operationsItems,
+  ) {
+    return (
+      <div>
+        <p className="px-3 caption-5 font-semibold tracking-wider text-fg-muted uppercase">
+          {heading}
+        </p>
+        <ul className="mt-2 flex flex-col gap-1">
+          {items.map(({ label, href, icon: Icon, active, badge }) => (
+            <li key={label}>
+              <Link
+                href={href}
+                aria-current={active ? "page" : undefined}
+                onClick={() => setDrawerOpen(false)}
+                className={`flex min-h-11 items-center justify-between gap-2.5 rounded-lg px-3 py-2 body-6 font-medium transition-colors duration-200 ${
+                  active
+                    ? "bg-primary text-on-primary shadow-sm"
+                    : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Icon
+                    aria-hidden="true"
+                    className={`size-4 shrink-0 ${active ? "text-sky-300" : "text-accent-strong"}`}
+                  />
+                  <span className="truncate">{label}</span>
+                </span>
+                {badge !== null && (
+                  <span
+                    className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                      active ? "bg-white/20 text-white" : "bg-warning/15 text-warning"
+                    }`}
+                  >
+                    {badge}
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   function renderSidebarContent(isMobile: boolean) {
     return (
@@ -129,68 +187,8 @@ export function SuperAdminShell({
           </div>
 
           <nav aria-label={isMobile ? "Super admin mobile navigation" : "Super admin navigation"} className="flex flex-col gap-6 p-4">
-            <div>
-              <p className="px-3 caption-5 font-semibold tracking-wider text-fg-muted uppercase">
-                Operations
-              </p>
-              <ul className="mt-2 flex flex-col gap-1">
-                {navItems.map(({ label, href, icon: Icon, active, badge }) => (
-                  <li key={label}>
-                    <Link
-                      href={href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setDrawerOpen(false)}
-                      className={`flex min-h-11 items-center justify-between gap-2.5 rounded-lg px-3 py-2 body-6 font-medium transition-colors duration-200 ${
-                        active
-                          ? "bg-primary text-on-primary shadow-sm"
-                          : "text-fg-muted hover:bg-surface-muted hover:text-fg"
-                      }`}
-                    >
-                      <span className="flex min-w-0 items-center gap-2.5">
-                        <Icon
-                          aria-hidden="true"
-                          className={`size-4 shrink-0 ${active ? "text-sky-300" : "text-accent-strong"}`}
-                        />
-                        <span className="truncate">{label}</span>
-                      </span>
-                      {badge !== null && (
-                        <span
-                          className={`inline-flex min-w-5 items-center justify-center rounded-full px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
-                            active
-                              ? "bg-white/20 text-white"
-                              : "bg-warning/15 text-warning"
-                          }`}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div>
-              <p className="px-3 caption-5 font-semibold tracking-wider text-fg-muted uppercase">
-                Modules Roadmap
-              </p>
-              <ul className="mt-2 flex flex-col gap-1">
-                {PLANNED_MODULES.map(({ label, phase, icon: Icon }) => (
-                  <li
-                    key={label}
-                    className="flex min-h-10 items-center justify-between gap-2 rounded-lg px-3 py-1.5 caption-5 text-fg-muted opacity-80"
-                  >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Icon aria-hidden="true" className="size-4 shrink-0" />
-                      <span className="truncate">{label}</span>
-                    </span>
-                    <span className="shrink-0 rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[10px] font-semibold">
-                      Phase {phase}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {renderNavGroup("Operations", operationsItems)}
+            {renderNavGroup("Platform & Security", platformItems)}
 
             <div>
               <p className="px-3 caption-5 font-semibold tracking-wider text-fg-muted uppercase">

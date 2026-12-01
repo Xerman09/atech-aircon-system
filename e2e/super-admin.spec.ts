@@ -86,5 +86,17 @@ test.describe("Phase 6 — ATech Super Admin Portal", () => {
     await suspendDialog.getByRole("button", { name: /Confirm suspend/i }).click();
     await expect(page.getByRole("status")).toContainText(/has been suspended/i);
     await expect(container.getByText("Suspended")).toBeVisible();
+
+    // 4. Traverse live sidebar routes (Plans & Modules, Audit Logs, System Health)
+    await page.goto("/super-admin/plans");
+    await expect(page.getByRole("heading", { name: /Plans & Module Entitlements/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Edit Free$/i })).toBeVisible();
+
+    await page.goto("/super-admin/audit-logs");
+    await expect(page.getByRole("heading", { name: /Platform Audit Logs/i })).toBeVisible();
+
+    await page.goto("/super-admin/settings");
+    await expect(page.getByRole("heading", { name: /System Health & Controls/i })).toBeVisible();
+    await expect(page.getByText("Database Engine")).toBeVisible();
   });
 });

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.15.0] - 2026-12-01
+### Added
+- **Phase S6 — Platform Audit Logs & System Health Modules (`/super-admin/audit-logs`, `/super-admin/settings`):**
+  - Added `/super-admin/audit-logs` (`src/components/SuperAdminAuditLogsView.tsx`, `SuperAdminAuditLogsView.test.tsx`) featuring debounced event search, searchable `Combobox` action filter, correlation request IDs, and timezone-aware timestamps (`formatDateTime`).
+  - Added `/super-admin/settings` displaying live API runtime checks (`Database Engine`, `Storage & Uploads`, `PHP` & `API` versions), operational counters, and current `super_admin` session telemetry.
+  - Promoted **Audit Logs** and **System Health** to live routes under **Platform & Security** in `SuperAdminShell.tsx` and extended `e2e/super-admin.spec.ts` across all new routes.
+
 ## [0.14.8] - 2026-12-01
 ### Added
 - **Phase S5 — Plans & Module Entitlements Manager (`/super-admin/plans`, `src/components/SuperAdminPlansView.tsx`):**
