@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.2] - 2026-12-01
+### Changed
+- Updated `BrandMark` (`src/components/BrandMark.tsx`) and app favicon (`src/app/icon.svg`) to the custom geometric ATech Aircon vector brand emblem ("A" monogram with ice-cyan airflow louvers and frost crystal).
+
 ## [0.14.1] - 2026-11-30
 ### Security & Fixes
 - `BUG-001`: Added authenticated BFF proxy route `GET /api/expenses/[id]/receipt` and updated `ExpenseTrackerView` receipt preview modal to fetch through it (`Cache-Control: private, no-store`).
