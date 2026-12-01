@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.16.0] - 2026-12-02
+### Added
+- **Super Admin Subscription Fee Profit Logs & Unpaid Clients (`/super-admin/revenue`):**
+  - Added `src/app/super-admin/(portal)/revenue/page.tsx` and `src/components/SuperAdminRevenueView.tsx` with Profit Collected, Unpaid Client Balances, Overdue Past-Due Balances, and MRR KPI summary cards.
+  - Added date-range filters (`Date From`, `Date To`), searchable `Combobox` status filter, debounced search, **Unpaid & Overdue Clients** ranking tab, **Subscription Bills** tab, chronological **Payment Profit Logs** tab, and **Monthly Profit** breakdown bars.
+  - Added **Issue Subscription Bill** and idempotent **Record Subscription Payment** (`GCash`, `Bank Transfer`, `Cash`, `Card`, `Other`) modals backed by `createSubscriptionInvoiceAction` and `postSubscriptionPaymentAction`.
+  - Wired **Revenue & Unpaid** link into `SuperAdminShell.tsx`, added unit tests (`SuperAdminRevenueView.test.tsx`, `SuperAdminShell.test.tsx`), and extended `e2e/super-admin.spec.ts`.
+
 ## [0.15.1] - 2026-12-01
 ### Added
 - Accessible **Remember me for 30 days** option across `/super-admin/login` and `/sites/[slug]/admin/login` (`src/components/LoginForm.tsx`, `src/lib/auth-actions.ts`, `src/lib/session.ts`):

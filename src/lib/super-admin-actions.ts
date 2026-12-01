@@ -6,6 +6,9 @@ import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
 import type {
   BusinessStatus,
   PlanDefinition,
+  SubscriptionInvoiceItem,
+  SubscriptionPaymentItem,
+  SubscriptionPaymentMethod,
   SubscriptionPlan,
   SubscriptionStatus,
   SuperAdminBusiness,
@@ -135,4 +138,117 @@ export async function updatePlanDefinitionAction(input: {
   revalidatePath("/super-admin/subscriptions");
   revalidatePath("/super-admin");
   return { ok: true, plan: res.data, error: null };
+}
+
+export interface CreateSubscriptionInvoiceResult {
+  ok: boolean;
+  invoice: SubscriptionInvoiceItem | null;
+  error: string | null;
+}
+
+export async function createSubscriptionInvoiceAction(input: {
+  business_id: number;
+  plan_key: SubscriptionPlan;
+  billing_period_start: string;
+  billing_period_end: string;
+  issue_date: string;
+  due_date: string;
+  amount_due: number;
+  notes?: string;
+}): Promise<CreateSubscriptionInvoiceResult> {
+  await requireSuperAdminSession();
+  const token = await getSessionToken();
+  if (!token) {
+    return { ok: false, invoice: null, error: "Session expired. Please sign in again." };
+  }
+
+  const res = await apiFetch<SubscriptionInvoiceItem>("/super-admin/subscription-invoices", {
+    method: "POST",
+    token,
+    body: {
+      business_id: input.business_id,
+      plan_key: input.plan_key,
+      billing_period_start: input.billing_period_start,
+      billing_period_end: input.billing_period_end,
+      issue_date: input.issue_date,
+      due_date: input.due_date,
+      amount_due: input.amount_due,
+      ...(input.notes ? { notes: input.notes } : {}),
+    },
+  });
+
+  if (!res.ok || !res.data) {
+    return { ok: false, invoice: null, error: res.errorMessage ?? "Unable to issue subscription invoice." };
+  }
+
+  revalidatePath("/super-admin/revenue");
+  revalidatePath("/super-admin/subscriptions");
+  revalidatePath("/super-admin/businesses");
+  revalidatePath("/super-admin");
+  return { ok: true, invoice: res.data, error: null };
+}
+
+export interface PostSubscriptionPaymentResult {
+  ok: boolean;
+  payment: SubscriptionPaymentItem | null;
+  invoice_status: string | null;
+  balance_due: number | null;
+  error: string | null;
+}
+
+export async function postSubscriptionPaymentAction(input: {
+  invoice_id: number;
+  payment_date: string;
+  amount: number;
+  method: SubscriptionPaymentMethod;
+  reference_number?: string;
+  or_number?: string;
+  notes?: string;
+  idempotency_key: string;
+}): Promise<PostSubscriptionPaymentResult> {
+  await requireSuperAdminSession();
+  const token = await getSessionToken();
+  if (!token) {
+    return { ok: false, payment: null, invoice_status: null, balance_due: null, error: "Session expired. Please sign in again." };
+  }
+
+  const res = await apiFetch<{
+    payment: SubscriptionPaymentItem;
+    invoice_status: string;
+    balance_due: number;
+  }>(`/super-admin/subscription-invoices/${input.invoice_id}/payments`, {
+    method: "POST",
+    token,
+    body: {
+      payment_date: input.payment_date,
+      amount: input.amount,
+      method: input.method,
+      idempotency_key: input.idempotency_key,
+      ...(input.reference_number ? { reference_number: input.reference_number } : {}),
+      ...(input.or_number ? { or_number: input.or_number } : {}),
+      ...(input.notes ? { notes: input.notes } : {}),
+    },
+  });
+
+  if (!res.ok || !res.data) {
+    return {
+      ok: false,
+      payment: null,
+      invoice_status: null,
+      balance_due: null,
+      error: res.errorMessage ?? "Unable to record subscription fee payment.",
+    };
+  }
+
+  revalidatePath("/super-admin/revenue");
+  revalidatePath("/super-admin/subscriptions");
+  revalidatePath("/super-admin/businesses");
+  revalidatePath("/super-admin");
+  return {
+    ok: true,
+    payment: res.data.payment,
+    invoice_status: res.data.invoice_status,
+    balance_due: res.data.balance_due,
+    error: null,
+  };
 }

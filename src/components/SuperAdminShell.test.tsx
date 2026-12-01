@@ -41,6 +41,10 @@ describe("SuperAdminShell", () => {
       "href",
       "/super-admin/subscriptions",
     );
+    expect(screen.getByRole("link", { name: /Revenue & Unpaid/i })).toHaveAttribute(
+      "href",
+      "/super-admin/revenue",
+    );
     expect(screen.getByRole("link", { name: /Plans & Modules/i })).toHaveAttribute(
       "href",
       "/super-admin/plans",

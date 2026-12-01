@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.15.1
+**Version:** 0.16.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -52,3 +52,4 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - `/sites/[slug]/admin/login` tenant admin login (with `?registered=1` banner, show/hide password, email preservation on failure)
   - `/sites/[slug]/admin` protected tenant admin command center dashboard (`v0.12.0`): operational & financial KPI cards (`Today's Scheduled Jobs`, `Pending Web Inquiries`, `Due / Overdue PMS (30d)`, `Outstanding AR Balance`, `Month Sales Billed`, `Month Collections`, `Month Expenses`, `Customers & AC Units`), live queues for today's jobs, pending web inquiries, and 30-day due PMS reminders, plus an interactive React-Leaflet + OpenStreetMap multi-pin map of geotagged customers (`src/components/TenantDashboardView.tsx`, `src/components/CustomerPinsMap.tsx`, `src/lib/dashboard.ts`).
   - `/super-admin/login` and `/super-admin` — ATech Super Admin Portal (`v0.3.0`): platform KPI metric cards (total businesses, 30-day registrations, pending approval queue quick-filter, active storefronts, tenant users), debounced search + searchable `Combobox` filters (status, plan, billing status), responsive desktop table / mobile card list, 1-click approve/reactivate, suspension modal with reason (immediately revokes tenant sessions), subscription plan/status/expiry modal, and pagination.
+  - `/super-admin/revenue` — Super Admin Subscription Fee Profit Logs & Unpaid Client Ranking (`v0.16.0`): date-range and status-filtered subscription billing ledger (`src/components/SuperAdminRevenueView.tsx`), Profit Collected / Unpaid / Overdue / MRR KPI cards, Unpaid & Overdue Clients leaderboard ranked by owed balance and overdue duration, Subscription Fee Invoices with **Issue Subscription Bill** and idempotent **Record Subscription Payment** (`Cash`, `GCash`, `Bank Transfer`, `Card`, `Other`) modals, chronological **Payment Profit Logs**, and **Monthly Profit** breakdown.

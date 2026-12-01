@@ -13,6 +13,7 @@ import {
   Menu,
   ScrollText,
   ShieldCheck,
+  TrendingUp,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -84,6 +85,13 @@ export function SuperAdminShell({
       href: "/super-admin/subscriptions",
       icon: CreditCard,
       active: pathname === "/super-admin/subscriptions" || subStatusFilter === "past_due",
+      badge: null as number | null,
+    },
+    {
+      label: "Revenue & Unpaid",
+      href: "/super-admin/revenue",
+      icon: TrendingUp,
+      active: pathname === "/super-admin/revenue",
       badge: null as number | null,
     },
     {
