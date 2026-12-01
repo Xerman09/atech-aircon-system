@@ -44,6 +44,9 @@ export async function updateBusinessStatusAction(input: {
   }
 
   revalidatePath("/super-admin");
+  revalidatePath("/super-admin/businesses");
+  revalidatePath("/super-admin/subscriptions");
+  revalidatePath("/super-admin/plans");
   return { ok: true, business: res.data, error: null };
 }
 
@@ -81,5 +84,8 @@ export async function updateBusinessSubscriptionAction(input: {
   }
 
   revalidatePath("/super-admin");
+  revalidatePath("/super-admin/businesses");
+  revalidatePath("/super-admin/subscriptions");
+  revalidatePath("/super-admin/plans");
   return { ok: true, business: res.data, error: null };
 }

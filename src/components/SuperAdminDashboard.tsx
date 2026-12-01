@@ -10,6 +10,7 @@ import {
   Clock,
   CreditCard,
   ExternalLink,
+  Eye,
   Loader2,
   RefreshCw,
   Search,
@@ -21,7 +22,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import type {
   BusinessFilters,
   BusinessesMeta,
@@ -107,6 +108,8 @@ export interface SuperAdminDashboardProps {
   businessesError: string | null;
   filters: BusinessFilters;
   timeZone: string;
+  basePath?: string;
+  showMetrics?: boolean;
 }
 
 export function SuperAdminDashboard({
@@ -117,6 +120,8 @@ export function SuperAdminDashboard({
   businessesError,
   filters,
   timeZone,
+  basePath = "/super-admin",
+  showMetrics = true,
 }: SuperAdminDashboardProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -125,6 +130,9 @@ export function SuperAdminDashboard({
     null,
   );
   const [busyId, setBusyId] = useState<number | null>(null);
+
+  // Business detail modal state
+  const [detailTarget, setDetailTarget] = useState<SuperAdminBusiness | null>(null);
 
   // Suspend modal state
   const [suspendTarget, setSuspendTarget] = useState<SuperAdminBusiness | null>(null);
@@ -156,7 +164,7 @@ export function SuperAdminDashboard({
     if (merged.subscription_status) qs.set("subscription_status", merged.subscription_status);
     if (merged.page && merged.page > 1) qs.set("page", String(merged.page));
     const str = qs.toString();
-    return str ? `/super-admin?${str}` : "/super-admin";
+    return str ? `${basePath}?${str}` : basePath;
   }
 
   function applyFilters(next: Partial<BusinessFilters>) {
@@ -182,16 +190,17 @@ export function SuperAdminDashboard({
 
   // Escape closes modals
   useEffect(() => {
-    if (!suspendTarget && !subTarget) return;
+    if (!suspendTarget && !subTarget && !detailTarget) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSuspendTarget(null);
         setSubTarget(null);
+        setDetailTarget(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [suspendTarget, subTarget]);
+  }, [suspendTarget, subTarget, detailTarget]);
 
   async function handleQuickApprove(biz: SuperAdminBusiness) {
     setFeedback(null);
@@ -268,7 +277,7 @@ export function SuperAdminDashboard({
   return (
     <div className="flex flex-col gap-8">
       {/* Platform Metrics */}
-      {metricsError ? (
+      {showMetrics && metricsError ? (
         <div
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-surface p-4 body-6 text-destructive"
@@ -286,7 +295,7 @@ export function SuperAdminDashboard({
             <span>Retry</span>
           </button>
         </div>
-      ) : metrics ? (
+      ) : showMetrics && metrics ? (
         <section aria-label="Platform metrics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-border bg-surface p-5 shadow-sm dark:shadow-none">
             <div className="flex items-center justify-between text-fg-muted">
@@ -598,6 +607,15 @@ export function SuperAdminDashboard({
                               <CreditCard aria-hidden="true" className="size-4" />
                               <span>Plan</span>
                             </button>
+                            <button
+                              type="button"
+                              aria-label={`Inspect ${biz.name}`}
+                              onClick={() => setDetailTarget(biz)}
+                              className={buttonClasses("ghost", "sm")}
+                            >
+                              <Eye aria-hidden="true" className="size-4" />
+                              <span>Details</span>
+                            </button>
                           </div>
                         </td>
                       </tr>
@@ -679,6 +697,15 @@ export function SuperAdminDashboard({
                       >
                         <CreditCard aria-hidden="true" className="size-4" />
                         <span>Plan</span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Inspect ${biz.name}`}
+                        onClick={() => setDetailTarget(biz)}
+                        className={buttonClasses("ghost", "sm")}
+                      >
+                        <Eye aria-hidden="true" className="size-4" />
+                        <span>Details</span>
                       </button>
                     </div>
                   </article>
@@ -870,6 +897,139 @@ export function SuperAdminDashboard({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Business Details Modal */}
+      {detailTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="detail-modal-title"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--overlay)] p-4"
+        >
+          <div className="w-full max-w-xl rounded-2xl border border-border bg-surface p-6 shadow-lg sm:p-8">
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <p className="caption-3 text-accent-strong">Business Profile</p>
+                <h2 id="detail-modal-title" className="mt-1 heading-6 text-fg">
+                  {detailTarget.name}
+                </h2>
+                <p className="mt-0.5 caption-5 text-fg-muted">/sites/{detailTarget.slug}</p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close details modal"
+                onClick={() => setDetailTarget(null)}
+                className="inline-flex size-11 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-muted hover:text-fg"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </button>
+            </div>
+
+            <dl className="mt-5 grid gap-4 body-6 sm:grid-cols-2">
+              <div>
+                <dt className="caption-5 text-fg-muted">Account Status</dt>
+                <dd className="mt-1">
+                  <StatusBadge status={detailTarget.status} />
+                </dd>
+              </div>
+              <div>
+                <dt className="caption-5 text-fg-muted">Subscription</dt>
+                <dd className="mt-1">
+                  <SubscriptionBadge
+                    plan={detailTarget.subscription_plan}
+                    status={detailTarget.subscription_status}
+                  />
+                </dd>
+              </div>
+              <div>
+                <dt className="caption-5 text-fg-muted">Primary Owner</dt>
+                <dd className="mt-0.5 font-medium text-fg">{detailTarget.owner_name ?? "—"}</dd>
+                <dd className="caption-5 text-fg-muted">{detailTarget.owner_email ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="caption-5 text-fg-muted">Shop Contact</dt>
+                <dd className="mt-0.5 font-medium text-fg">{detailTarget.phone ?? "—"}</dd>
+                <dd className="caption-5 text-fg-muted">{detailTarget.email ?? "—"}</dd>
+              </div>
+              <div>
+                <dt className="caption-5 text-fg-muted">Location</dt>
+                <dd className="mt-0.5 text-fg">
+                  {[detailTarget.barangay, detailTarget.city, detailTarget.province]
+                    .filter(Boolean)
+                    .join(", ") || "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="caption-5 text-fg-muted">Locale &amp; Team</dt>
+                <dd className="mt-0.5 text-fg tabular-nums">
+                  {detailTarget.timezone} &middot; {detailTarget.currency} &middot; {detailTarget.user_count}{" "}
+                  {detailTarget.user_count === 1 ? "user" : "users"}
+                </dd>
+              </div>
+              <div>
+                <dt className="caption-5 text-fg-muted">Registered</dt>
+                <dd className="mt-0.5 text-fg tabular-nums">
+                  {detailTarget.created_at ? formatDateTime(detailTarget.created_at, timeZone) : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt className="caption-5 text-fg-muted">Subscription Expiry</dt>
+                <dd className="mt-0.5 text-fg tabular-nums">
+                  {detailTarget.subscription_expires_at
+                    ? formatDate(detailTarget.subscription_expires_at, timeZone)
+                    : "No expiration set"}
+                </dd>
+              </div>
+              {detailTarget.approved_at && (
+                <div>
+                  <dt className="caption-5 text-fg-muted">Approved</dt>
+                  <dd className="mt-0.5 text-fg tabular-nums">
+                    {formatDateTime(detailTarget.approved_at, timeZone)}
+                  </dd>
+                </div>
+              )}
+              {detailTarget.suspension_reason && (
+                <div className="sm:col-span-2">
+                  <dt className="caption-5 text-destructive">Suspension Reason</dt>
+                  <dd className="mt-0.5 text-destructive">{detailTarget.suspension_reason}</dd>
+                </div>
+              )}
+            </dl>
+
+            <div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-border pt-4">
+              <Link
+                href={`/sites/${detailTarget.slug}`}
+                target="_blank"
+                className={buttonClasses("secondary", "sm")}
+              >
+                <ExternalLink aria-hidden="true" className="size-4" />
+                <span>Open Storefront</span>
+              </Link>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const biz = detailTarget;
+                    setDetailTarget(null);
+                    openSubscriptionModal(biz);
+                  }}
+                  className={buttonClasses("secondary", "sm")}
+                >
+                  <CreditCard aria-hidden="true" className="size-4" />
+                  <span>Manage Plan</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDetailTarget(null)}
+                  className={buttonClasses("primary", "sm")}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

@@ -70,24 +70,26 @@ export function SuperAdminShell({
       badge: null as number | null,
     },
     {
-      label: "Pending Approvals",
-      href: "/super-admin?status=pending",
-      icon: Clock,
-      active: pathname === "/super-admin" && statusFilter === "pending",
-      badge: pendingCount > 0 ? pendingCount : null,
-    },
-    {
-      label: "Active Businesses",
-      href: "/super-admin?status=active",
+      label: "Registered Businesses",
+      href: "/super-admin/businesses",
       icon: Building2,
-      active: pathname === "/super-admin" && statusFilter === "active",
+      active: pathname === "/super-admin/businesses" && statusFilter !== "pending",
       badge: null as number | null,
     },
     {
-      label: "Billing Watchlist",
-      href: "/super-admin?subscription_status=past_due",
+      label: "Pending Approvals",
+      href: "/super-admin/businesses?status=pending",
+      icon: Clock,
+      active:
+        (pathname === "/super-admin/businesses" || pathname === "/super-admin") &&
+        statusFilter === "pending",
+      badge: pendingCount > 0 ? pendingCount : null,
+    },
+    {
+      label: "Subscriptions",
+      href: "/super-admin/subscriptions",
       icon: CreditCard,
-      active: pathname === "/super-admin" && subStatusFilter === "past_due",
+      active: pathname === "/super-admin/subscriptions" || subStatusFilter === "past_due",
       badge: null as number | null,
     },
   ];

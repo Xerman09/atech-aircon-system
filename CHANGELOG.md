@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.7] - 2026-12-01
+### Added
+- **Phase S4 — Overview, Registered Businesses Directory & Subscriptions Pages (`src/app/super-admin/(portal)/businesses/page.tsx`, `src/app/super-admin/(portal)/subscriptions/page.tsx`):**
+  - Added dedicated `/super-admin/businesses` directory with account status filter tabs (`All`, `Pending`, `Active`, `Suspended`, `Closed`) and `/super-admin/subscriptions` billing console with tier count cards (`Free`, `Starter`, `Pro`, `Enterprise`) and billing status tabs.
+  - Added `Business Profile` inspection modal (`Details`) and configurable `basePath`/`showMetrics` support inside `SuperAdminDashboard.tsx`.
+  - Wired `Registered Businesses`, `Pending Approvals`, and `Subscriptions` live routes inside `SuperAdminShell.tsx` and cross-route cache revalidation in `super-admin-actions.ts`.
+
 ## [0.14.6] - 2026-12-01
 ### Added
 - **Phase S2 — Super Admin App Shell, Fixed Sidebar & Top Navigation Bar (`src/components/SuperAdminShell.tsx`, `src/app/super-admin/(portal)/layout.tsx`, `src/app/super-admin/(portal)/page.tsx`):**

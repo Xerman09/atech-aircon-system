@@ -33,8 +33,16 @@ describe("SuperAdminShell", () => {
     );
 
     expect(screen.getByRole("link", { name: /^Overview$/i })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /Registered Businesses/i })).toHaveAttribute(
+      "href",
+      "/super-admin/businesses",
+    );
+    expect(screen.getByRole("link", { name: /^Subscriptions$/i })).toHaveAttribute(
+      "href",
+      "/super-admin/subscriptions",
+    );
     const pendingLink = screen.getByRole("link", { name: /Pending Approvals/i });
-    expect(pendingLink).toHaveAttribute("href", "/super-admin?status=pending");
+    expect(pendingLink).toHaveAttribute("href", "/super-admin/businesses?status=pending");
     expect(pendingLink).toHaveTextContent("4");
     expect(screen.getByText("Plans & Modules")).toBeInTheDocument();
     expect(screen.getByText("Audit Logs")).toBeInTheDocument();
