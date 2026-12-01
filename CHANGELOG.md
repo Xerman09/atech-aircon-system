@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.5] - 2026-12-01
+### Changed
+- **Phase S1 — Super Admin Login UI Redesign (`src/app/super-admin/login/page.tsx`):**
+  - Replaced the single-card auth page with an architectural two-column split layout combining a primary governance & security posture panel (role-locked access, HttpOnly audit chain, root-domain isolation, `Asia/Manila` / RA 10173 indicators) and the hardened sign-in form.
+  - Added mobile-first ordering (`order-1 lg:order-2`) so sign-in inputs appear immediately above the fold on narrow screens while preserving desktop left-to-right visual hierarchy, plus header Control Plane badge, redirect notice banner, and CLI provisioning guidance.
+
 ## [0.14.4] - 2026-12-01
 ### Changed
 - Redesigned the customizable client storefront landing page (`/sites/[slug]`, `src/app/sites/[slug]/page.tsx`) with conversion-focused, photography-led HVAC contractor craft styled dynamically via the tenant's `primary_color`, `accent_color`, and `logo_path`:
