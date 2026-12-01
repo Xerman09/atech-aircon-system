@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.6] - 2026-12-01
+### Added
+- **Phase S2 — Super Admin App Shell, Fixed Sidebar & Top Navigation Bar (`src/components/SuperAdminShell.tsx`, `src/app/super-admin/(portal)/layout.tsx`, `src/app/super-admin/(portal)/page.tsx`):**
+  - Added `SuperAdminShell` with a fixed `w-64` desktop sidebar (`Overview`, `Pending Approvals` with live pending badge, `Active Businesses`, `Billing Watchlist`, scheduled `Plans & Modules` / `Audit Logs` / `System Health` roadmap slots, and public directory links), mobile slide-over drawer with `Escape` and backdrop dismissal, and a sticky top navbar showing active route context, user timezone pill, `SignOutButton`, and `ThemeToggle`.
+  - Moved `/super-admin` into the `(portal)` route group layout protected by `requireSuperAdminSession()` inside `<Suspense>` (leaving `/super-admin/login` unnested) and added unit tests in `src/components/SuperAdminShell.test.tsx`.
+
 ## [0.14.5] - 2026-12-01
 ### Changed
 - **Phase S1 — Super Admin Login UI Redesign (`src/app/super-admin/login/page.tsx`):**
