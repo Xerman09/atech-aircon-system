@@ -32,7 +32,6 @@ export interface SuperAdminShellProps {
 }
 
 const PLANNED_MODULES = [
-  { label: "Plans & Modules", phase: "S5", icon: Layers },
   { label: "Audit Logs", phase: "S6", icon: ScrollText },
   { label: "System Health", phase: "S6", icon: Activity },
 ] as const;
@@ -90,6 +89,13 @@ export function SuperAdminShell({
       href: "/super-admin/subscriptions",
       icon: CreditCard,
       active: pathname === "/super-admin/subscriptions" || subStatusFilter === "past_due",
+      badge: null as number | null,
+    },
+    {
+      label: "Plans & Modules",
+      href: "/super-admin/plans",
+      icon: Layers,
+      active: pathname === "/super-admin/plans",
       badge: null as number | null,
     },
   ];

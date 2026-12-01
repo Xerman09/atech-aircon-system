@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.8] - 2026-12-01
+### Added
+- **Phase S5 — Plans & Module Entitlements Manager (`/super-admin/plans`, `src/components/SuperAdminPlansView.tsx`):**
+  - Added interactive `/super-admin/plans` page backed by `GET/PATCH /v1/super-admin/plans`: displays tier summary cards (`Free`, `Starter`, `Pro`, `Enterprise`), live shop counts, unpublished/PHP pricing (`formatMoney`), user seat caps, and branding/subdomain flags.
+  - Added an interactive 11-module entitlement toggle matrix (desktop table + responsive mobile cards) and tier configuration modal (`updatePlanDefinitionAction`), activated **Plans & Modules** in `SuperAdminShell.tsx`, and added Vitest coverage in `src/components/SuperAdminPlansView.test.tsx`.
+
 ## [0.14.7] - 2026-12-01
 ### Added
 - **Phase S4 — Overview, Registered Businesses Directory & Subscriptions Pages (`src/app/super-admin/(portal)/businesses/page.tsx`, `src/app/super-admin/(portal)/subscriptions/page.tsx`):**
