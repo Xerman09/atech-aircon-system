@@ -67,9 +67,10 @@ test.describe("Phase 7 — Tenant Storefront & Customizer", () => {
     await page.goto(`/sites/${tenantSlug}`);
     await expect(page.getByText("24/7 certified aircon cleaning and inverter sales.")).toBeVisible();
     await expect(page.getByText("Split-Type Deep Clean")).toBeVisible();
-    await expect(page.getByText("₱1,450.00")).toBeVisible();
+    await expect(page.getByText("₱1,450.00", { exact: true })).toBeVisible();
+    await expect(page.getByText("Services from ₱1,450.00")).toBeVisible();
     await expect(page.getByText("D-Smart 1.5HP")).toBeVisible();
-    await expect(page.getByText("₱39,500.00")).toBeVisible();
+    await expect(page.getByText("₱39,500.00", { exact: true })).toBeVisible();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);

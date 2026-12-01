@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.14.4] - 2026-12-01
+### Changed
+- Redesigned the customizable client storefront landing page (`/sites/[slug]`, `src/app/sites/[slug]/page.tsx`) with conversion-focused, photography-led HVAC contractor craft styled dynamically via the tenant's `primary_color`, `accent_color`, and `logo_path`:
+  - Added top utility bar (city, hours, click-to-call phone/email) and sticky shop navigation (`Services`, `AC Units`, `Coverage`, `About`, `Book a Service`).
+  - Upgraded the hero to a split daylight layout featuring authentic technician photography (`public/images/hero-ac-service.jpg`), supported unit-type badges, lowest published starting rate pill, and live service/hours readiness strip.
+  - Replaced bare empty-state boxes with a 3-card core service photo showcase (`public/images/service-*.jpg`) for new shops and added one-click `StorefrontActionLink` booking actions (`src/components/StorefrontActionLink.tsx`) that preselect service type and notes inside `PublicInquiryForm.tsx`.
+  - Added per-barangay coverage pill tags, a "What happens next" booking summary rail beside `PublicInquiryForm`, and a live real-time storefront hero preview inside `StorefrontSettingsForm.tsx`.
+- Added unit test coverage in `src/lib/storefront-helpers.test.ts` and `src/components/PublicInquiryForm.test.tsx`.
+
 ## [0.14.3] - 2026-12-01
 ### Changed
 - Upgraded `BrandMark` (`src/components/BrandMark.tsx`) and app favicon (`src/app/icon.svg`) to the selected Concept A ATech Aircon geometric `"A"` + twin airflow ribbon emblem, removed boilerplate `src/app/favicon.ico`, and added unit test coverage in `src/components/BrandMark.test.tsx`.

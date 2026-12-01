@@ -1,7 +1,8 @@
 "use client";
 
 import { AlertCircle, CalendarCheck, CheckCircle2, Loader2, Send, ShieldCheck } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { STOREFRONT_SELECT_EVENT, type StorefrontSelectDetail } from "@/components/StorefrontActionLink";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import { appConfig } from "@/lib/config";
@@ -30,9 +31,11 @@ export interface PublicInquiryFormProps {
   slug: string;
   businessName: string;
   timeZone: string;
+  ctaBg?: string;
+  ctaFg?: string;
 }
 
-export function PublicInquiryForm({ slug, businessName, timeZone }: PublicInquiryFormProps) {
+export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }: PublicInquiryFormProps) {
   const id = useId();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -50,6 +53,22 @@ export function PublicInquiryForm({ slug, businessName, timeZone }: PublicInquir
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<SubmittedInquiry | null>(null);
+
+  useEffect(() => {
+    function handleStorefrontSelect(event: Event) {
+      const detail = (event as CustomEvent<StorefrontSelectDetail>).detail;
+      if (!detail) return;
+      const nextLabel = CODE_TO_LABEL.get(detail.serviceCode);
+      if (nextLabel) {
+        setServiceLabel(nextLabel);
+      }
+      if (detail.note) {
+        setMessage((prev) => (prev.trim() === "" ? detail.note! : prev));
+      }
+    }
+    window.addEventListener(STOREFRONT_SELECT_EVENT, handleStorefrontSelect);
+    return () => window.removeEventListener(STOREFRONT_SELECT_EVENT, handleStorefrontSelect);
+  }, []);
 
   function validateField(field: string, value: string | boolean): string | null {
     if (field === "full_name") {
@@ -418,7 +437,12 @@ export function PublicInquiryForm({ slug, businessName, timeZone }: PublicInquir
           type="submit"
           disabled={submitting}
           aria-busy={submitting}
-          className={buttonClasses("primary", "md", "w-full sm:w-auto disabled:opacity-60")}
+          style={ctaBg && ctaFg ? { backgroundColor: ctaBg, color: ctaFg } : undefined}
+          className={buttonClasses(
+            "primary",
+            "md",
+            "w-full sm:w-auto transition-opacity duration-200 hover:opacity-90 disabled:opacity-60",
+          )}
         >
           {submitting ? (
             <>

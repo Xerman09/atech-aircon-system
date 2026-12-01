@@ -26,6 +26,7 @@ import {
   pickReadableForeground,
   resolveAssetUrl,
 } from "@/lib/color";
+import { businessInitials } from "@/lib/storefront-helpers";
 import { updateStorefrontAction, uploadLogoAction } from "@/lib/storefront-actions";
 
 const TIMEZONE_OPTIONS = [
@@ -107,7 +108,10 @@ export function StorefrontSettingsForm({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const logoUrl = resolveAssetUrl(logoPath);
-  const primaryFg = pickReadableForeground(primaryColor);
+  const previewPrimary = isValidHexColor(primaryColor) ? primaryColor : "#0F294A";
+  const previewAccent = isValidHexColor(accentColor) ? accentColor : "#0284C7";
+  const primaryFg = pickReadableForeground(previewPrimary);
+  const accentFg = pickReadableForeground(previewAccent);
   const primaryRatio = isValidHexColor(primaryColor)
     ? contrastRatio(primaryColor, primaryFg).toFixed(1)
     : null;
@@ -364,6 +368,59 @@ export function StorefrontSettingsForm({
               placeholder="Tell customers about your team, certifications, warranty, and service standards."
               className="w-full rounded-lg border border-border-strong bg-surface px-4 py-3 text-base text-fg"
             />
+          </div>
+        </div>
+
+        {/* Live Storefront Hero Swatch Preview */}
+        <div
+          aria-label="Live storefront hero preview"
+          className="mt-6 overflow-hidden rounded-xl border border-border bg-canvas"
+        >
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 caption-5"
+            style={{ backgroundColor: previewPrimary, color: primaryFg }}
+          >
+            <span className="font-medium">
+              {city.trim() || "Metro Area"}{province.trim() ? `, ${province.trim()}` : ""}
+            </span>
+            <span className="opacity-90">{businessHours.trim() || "Scheduling by inquiry"}</span>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-5">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-white">
+                {logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logoUrl} alt="" className="size-full object-contain p-1" />
+                ) : (
+                  <span
+                    className="flex size-full items-center justify-center text-sm font-bold"
+                    style={{ backgroundColor: previewPrimary, color: primaryFg }}
+                  >
+                    {businessInitials(name || initial.name)}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex items-center rounded px-2 py-0.5 text-[11px] font-semibold"
+                    style={{ backgroundColor: previewAccent, color: accentFg }}
+                  >
+                    Aircon Sales &amp; Servicing
+                  </span>
+                </div>
+                <p className="mt-1 truncate title-3 font-bold text-fg">{name.trim() || initial.name}</p>
+                <p className="truncate caption-5 text-fg-muted">
+                  {tagline.trim() || "Reliable aircon installation, cleaning, preventive maintenance, and diagnostics."}
+                </p>
+              </div>
+            </div>
+            <span
+              className="inline-flex min-h-9 shrink-0 items-center rounded-lg px-3.5 py-1.5 caption-5 font-semibold"
+              style={{ backgroundColor: previewPrimary, color: primaryFg }}
+            >
+              Book a Service
+            </span>
           </div>
         </div>
       </section>
