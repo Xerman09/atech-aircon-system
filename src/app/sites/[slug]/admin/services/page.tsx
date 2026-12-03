@@ -1,11 +1,13 @@
 import { ArrowLeft, Snowflake, Users } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { ServiceHistoryView } from "@/components/ServiceHistoryView";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { fetchTenantServiceLogs, type ServiceLogFilters } from "@/lib/services";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
@@ -30,6 +32,10 @@ async function ServicesContent({
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const modules = await fetchTenantModules(token ?? "");
+  if (!isModuleEnabled(modules, "service_history")) {
+    return <ModuleLockedNotice moduleLabel={MODULE_LABELS.service_history} adminUrl={tenantHref(slug, mode, "/admin")} />;
+  }
 
   const parsedPage = Number.parseInt(query.page ?? "1", 10);
   const filters: ServiceLogFilters = {

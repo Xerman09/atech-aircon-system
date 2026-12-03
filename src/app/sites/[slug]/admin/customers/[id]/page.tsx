@@ -2,11 +2,13 @@ import { ArrowLeft, Mail, MapPin, Navigation, Phone, Snowflake, Wrench } from "l
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CustomerUnitsView } from "@/components/CustomerUnitsView";
+import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink, buttonClasses } from "@/components/ui/ButtonLink";
 import { buildNavigationUrl } from "@/lib/crm";
+import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 import { fetchCustomerDetail, fetchCustomerUnits, type UnitFilters } from "@/lib/units";
@@ -26,6 +28,10 @@ async function CustomerUnitsContent({
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const modules = await fetchTenantModules(token ?? "");
+  if (!isModuleEnabled(modules, "ac_registry")) {
+    return <ModuleLockedNotice moduleLabel={MODULE_LABELS.ac_registry} adminUrl={tenantHref(slug, mode, "/admin")} />;
+  }
 
   const filters: UnitFilters = {
     q: query.q?.trim() || undefined,

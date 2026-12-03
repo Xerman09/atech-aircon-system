@@ -1,6 +1,7 @@
 import { ArrowLeft, CreditCard, Snowflake, Users, Wrench } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SalesInvoicingView } from "@/components/SalesInvoicingView";
 import { SignOutButton } from "@/components/SignOutButton";
@@ -8,6 +9,7 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchAllTenantCustomers } from "@/lib/crm";
 import { fetchTenantInvoices, type InvoiceFilters } from "@/lib/invoices";
+import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
@@ -31,6 +33,10 @@ async function InvoicesContent({
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const modules = await fetchTenantModules(token ?? "");
+  if (!isModuleEnabled(modules, "invoicing")) {
+    return <ModuleLockedNotice moduleLabel={MODULE_LABELS.invoicing} adminUrl={tenantHref(slug, mode, "/admin")} />;
+  }
 
   const parsedPage = Number.parseInt(query.page ?? "1", 10);
   const parsedCustomerId = Number.parseInt(query.customer_id ?? "0", 10);

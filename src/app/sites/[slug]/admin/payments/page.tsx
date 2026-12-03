@@ -2,12 +2,14 @@ import { ArrowLeft, FileSpreadsheet, Snowflake } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArPaymentLedgerView } from "@/components/ArPaymentLedgerView";
+import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchAllPayableInvoices } from "@/lib/invoices";
 import { fetchTenantPayments, type PaymentFilters } from "@/lib/payments";
+import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
@@ -29,6 +31,10 @@ async function PaymentsContent({
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const modules = await fetchTenantModules(token ?? "");
+  if (!isModuleEnabled(modules, "ar_payments")) {
+    return <ModuleLockedNotice moduleLabel={MODULE_LABELS.ar_payments} adminUrl={tenantHref(slug, mode, "/admin")} />;
+  }
 
   const parsedPage = Number.parseInt(query.page ?? "1", 10);
   const filters: PaymentFilters = {

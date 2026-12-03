@@ -75,6 +75,8 @@ export interface TenantBusiness extends PublicBusiness {
   subscription_status: string;
   subscription_expires_at: string | null;
   created_at: string | null;
+  /** Plan module entitlements (key -> enabled). Absent on older API versions. */
+  modules?: Record<string, boolean>;
 }
 
 export interface UserBusinessSummary {

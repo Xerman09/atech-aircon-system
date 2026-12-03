@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.17.0] - 2026-12-03
+### Added
+- Plan module entitlements in the tenant admin: `src/lib/entitlements.ts`, `ModuleLockedNotice`, per-page gating for inquiries, customers, AC units, service history, invoicing, payments, expenses and reports, and "Not in your plan" badges on the admin home (pairs with api 0.23.0 enforcement).
+- `TenantBusiness.modules` type.
+- `entitlements.test.ts` (5 tests; 61 passing).
+
 ## [0.16.0] - 2026-12-02
 ### Added
 - **Super Admin Subscription Fee Profit Logs & Unpaid Clients (`/super-admin/revenue`):**

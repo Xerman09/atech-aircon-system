@@ -2,11 +2,13 @@ import { ArrowLeft, Inbox, Snowflake } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CustomerCrmView } from "@/components/CustomerCrmView";
+import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchTenantCustomers, type CustomerFilters } from "@/lib/crm";
+import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
@@ -24,6 +26,10 @@ async function CustomersContent({
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const modules = await fetchTenantModules(token ?? "");
+  if (!isModuleEnabled(modules, "customer_crm")) {
+    return <ModuleLockedNotice moduleLabel={MODULE_LABELS.customer_crm} adminUrl={tenantHref(slug, mode, "/admin")} />;
+  }
 
   const parsedPage = Number.parseInt(query.page ?? "1", 10);
   const filters: CustomerFilters = {
