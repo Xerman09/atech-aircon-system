@@ -19,7 +19,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { formatMoney } from "@/lib/format";
-import type { PlanDefinition, PlanModuleDefinition } from "@/lib/super-admin";
+import type { PlanDefinition, PlanModuleDefinition } from "@/lib/super-admin/plans";
 import { updatePlanDefinitionAction } from "@/lib/super-admin-actions";
 
 export interface SuperAdminPlansViewProps {

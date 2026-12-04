@@ -11,7 +11,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { formatDateTime } from "@/lib/format";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
-import { fetchSuperAdminSystemHealth } from "@/lib/super-admin";
+import { fetchSuperAdminSystemHealth } from "@/lib/super-admin/health";
 
 async function SystemHealthContent() {
   const [user, token] = await Promise.all([requireSuperAdminSession(), getSessionToken()]);

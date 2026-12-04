@@ -3,11 +3,8 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { SuperAdminDashboard } from "@/components/SuperAdminDashboard";
 import { formatDateTime } from "@/lib/format";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
-import {
-  fetchPlatformMetrics,
-  fetchSuperAdminBusinesses,
-  type BusinessFilters,
-} from "@/lib/super-admin";
+import { fetchSuperAdminBusinesses, type BusinessFilters } from "@/lib/super-admin/businesses";
+import { fetchPlatformMetrics } from "@/lib/super-admin/metrics";
 
 async function SuperAdminContent({
   searchParams,

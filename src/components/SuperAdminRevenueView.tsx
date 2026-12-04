@@ -11,7 +11,6 @@ import {
   CreditCard,
   DollarSign,
   FilePlus2,
-  Loader2,
   Receipt,
   RefreshCw,
   Search,
@@ -20,24 +19,17 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
-import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
-import type {
-  PlanDefinition,
-  SubscriptionBillingData,
-  SubscriptionBillingFilters,
-  SubscriptionInvoiceItem,
-  SubscriptionInvoiceStatus,
-  SubscriptionPaymentMethod,
-  SubscriptionPlan,
-  SuperAdminBusiness,
-} from "@/lib/super-admin";
-import {
-  createSubscriptionInvoiceAction,
-  postSubscriptionPaymentAction,
-} from "@/lib/super-admin-actions";
+import { formatDate, formatMoney } from "@/lib/format";
+import type { SubscriptionBillingData, SubscriptionBillingFilters, SubscriptionInvoiceItem, SubscriptionInvoiceStatus, SubscriptionPaymentItem } from "@/lib/super-admin/billing";
+import type { SuperAdminBusiness } from "@/lib/super-admin/businesses";
+import type { PlanDefinition } from "@/lib/super-admin/plans";
+import type { SubscriptionPlan } from "@/lib/super-admin/shared";
+import { METHOD_LABELS, type BillableBusiness } from "./subscription-billing/labels";
+import { SubscriptionBillModal } from "./subscription-billing/SubscriptionBillModal";
+import { SubscriptionPaymentModal } from "./subscription-billing/SubscriptionPaymentModal";
 
 export interface SuperAdminRevenueViewProps {
   data: SubscriptionBillingData | null;
@@ -73,36 +65,6 @@ const LABEL_TO_STATUS: Record<string, SubscriptionInvoiceStatus> = {
   Void: "void",
 };
 
-const METHOD_LABELS: Record<SubscriptionPaymentMethod, string> = {
-  gcash: "GCash",
-  bank_transfer: "Bank Transfer",
-  cash: "Cash",
-  card: "Card",
-  other: "Other",
-};
-
-const LABEL_TO_METHOD: Record<string, SubscriptionPaymentMethod> = {
-  GCash: "gcash",
-  "Bank Transfer": "bank_transfer",
-  Cash: "cash",
-  Card: "card",
-  Other: "other",
-};
-
-const PLAN_LABELS: Record<SubscriptionPlan, string> = {
-  free: "Free Tier",
-  starter: "Starter Tier",
-  pro: "Pro Tier",
-  enterprise: "Enterprise Tier",
-};
-
-const LABEL_TO_PLAN: Record<string, SubscriptionPlan> = {
-  "Free Tier": "free",
-  "Starter Tier": "starter",
-  "Pro Tier": "pro",
-  "Enterprise Tier": "enterprise",
-};
-
 function invoiceBadgeClasses(status: string): string {
   switch (status) {
     case "paid":
@@ -130,19 +92,6 @@ function formatMonthLabel(monthKey: string, timeZone: string): string {
   return monthKey;
 }
 
-function addDaysIso(baseDate: string, days: number): string {
-  const dt = new Date(`${baseDate}T12:00:00Z`);
-  dt.setUTCDate(dt.getUTCDate() + days);
-  return dt.toISOString().slice(0, 10);
-}
-
-function makeIdempotencyKey(invoiceId: number): string {
-  if (typeof globalThis.crypto !== "undefined" && typeof globalThis.crypto.randomUUID === "function") {
-    return `subpay-${invoiceId}-${globalThis.crypto.randomUUID()}`;
-  }
-  return `subpay-${invoiceId}-${Date.now()}`;
-}
-
 export function SuperAdminRevenueView({
   data,
   meta,
@@ -165,41 +114,9 @@ export function SuperAdminRevenueView({
     null,
   );
 
-  // Issue bill modal state
-  const [billModalOpen, setBillModalOpen] = useState(false);
-  const [billBusinessLabel, setBillBusinessLabel] = useState("");
-  const [billPlanLabel, setBillPlanLabel] = useState("Starter Tier");
-  const [billPeriodStart, setBillPeriodStart] = useState(() => todayInTimeZone(timeZone));
-  const [billPeriodEnd, setBillPeriodEnd] = useState(() => addDaysIso(todayInTimeZone(timeZone), 30));
-  const [billIssueDate, setBillIssueDate] = useState(() => todayInTimeZone(timeZone));
-  const [billDueDate, setBillDueDate] = useState(() => addDaysIso(todayInTimeZone(timeZone), 7));
-  const [billAmount, setBillAmount] = useState("999.00");
-  const [billNotes, setBillNotes] = useState("");
-  const [billError, setBillError] = useState<string | null>(null);
-  const [submittingBill, setSubmittingBill] = useState(false);
-
-  // Payment modal state
+  // Which dialog is open. Each dialog owns its own form state and resets on every open.
+  const [billFor, setBillFor] = useState<{ preselectBusinessId?: number } | null>(null);
   const [payTarget, setPayTarget] = useState<SubscriptionInvoiceItem | null>(null);
-  const [payDate, setPayDate] = useState(() => todayInTimeZone(timeZone));
-  const [payAmount, setPayAmount] = useState("");
-  const [payMethodLabel, setPayMethodLabel] = useState("GCash");
-  const [payRef, setPayRef] = useState("");
-  const [payOrNumber, setPayOrNumber] = useState("");
-  const [payNotes, setPayNotes] = useState("");
-  const [payIdemKey, setPayIdemKey] = useState("");
-  const [payError, setPayError] = useState<string | null>(null);
-  const [submittingPay, setSubmittingPay] = useState(false);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setBillModalOpen(false);
-        setPayTarget(null);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
 
   const planPriceMap = useMemo(() => {
     const map: Record<SubscriptionPlan, number> = {
@@ -216,7 +133,7 @@ export function SuperAdminRevenueView({
     return map;
   }, [plans]);
 
-  const businessOptions = useMemo(() => {
+  const businessOptions = useMemo((): BillableBusiness[] => {
     const byId = new Map<number, { id: number; name: string; slug: string; plan: SubscriptionPlan }>();
     for (const b of businesses) {
       byId.set(b.id, {
@@ -281,122 +198,35 @@ export function SuperAdminRevenueView({
   }, [searchInput]);
 
   function openBillModal(preselectBusinessId?: number) {
-    const today = todayInTimeZone(timeZone);
-    const chosen =
-      businessOptions.find((b) => b.id === preselectBusinessId) ?? businessOptions[0] ?? null;
-    const planKey = chosen?.plan ?? "starter";
-    const suggestedPrice = planPriceMap[planKey] > 0 ? planPriceMap[planKey] : 999;
-
-    setBillBusinessLabel(chosen?.label ?? "");
-    setBillPlanLabel(PLAN_LABELS[planKey]);
-    setBillPeriodStart(today);
-    setBillPeriodEnd(addDaysIso(today, 30));
-    setBillIssueDate(today);
-    setBillDueDate(addDaysIso(today, 7));
-    setBillAmount(suggestedPrice.toFixed(2));
-    setBillNotes("");
-    setBillError(null);
-    setBillModalOpen(true);
+    setBillFor({ preselectBusinessId });
   }
 
   function openPayModal(inv: SubscriptionInvoiceItem) {
-    const today = todayInTimeZone(timeZone);
     setPayTarget(inv);
-    setPayDate(today);
-    setPayAmount(inv.balance_due.toFixed(2));
-    setPayMethodLabel("GCash");
-    setPayRef("");
-    setPayOrNumber("");
-    setPayNotes("");
-    setPayIdemKey(makeIdempotencyKey(inv.id));
-    setPayError(null);
   }
 
-  async function handleCreateBill(e: React.FormEvent) {
-    e.preventDefault();
-    setBillError(null);
+  const closeBillModal = useCallback(() => setBillFor(null), []);
+  const closePayModal = useCallback(() => setPayTarget(null), []);
 
-    const biz = businessOptions.find((b) => b.label === billBusinessLabel);
-    if (!biz) {
-      setBillError("Select a registered aircon business first.");
-      return;
-    }
-    const planKey = LABEL_TO_PLAN[billPlanLabel] ?? "starter";
-    const numericAmount = Number(billAmount);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setBillError("Enter a fee amount greater than 0.00 PHP.");
-      return;
-    }
-
-    setSubmittingBill(true);
-    const res = await createSubscriptionInvoiceAction({
-      business_id: biz.id,
-      plan_key: planKey,
-      billing_period_start: billPeriodStart,
-      billing_period_end: billPeriodEnd,
-      issue_date: billIssueDate,
-      due_date: billDueDate,
-      amount_due: numericAmount,
-      notes: billNotes.trim() || undefined,
-    });
-    setSubmittingBill(false);
-
-    if (!res.ok || !res.invoice) {
-      setBillError(res.error ?? "Unable to issue subscription invoice.");
-      return;
-    }
-
-    setBillModalOpen(false);
+  function handleBillIssued(invoice: SubscriptionInvoiceItem, businessName: string) {
+    setBillFor(null);
     setActiveTab("invoices");
     setFeedback({
       type: "success",
-      message: `Issued ${res.invoice.invoice_number} (${formatMoney(res.invoice.amount_due, "PHP")}) for ${biz.name}.`,
+      message: `Issued ${invoice.invoice_number} (${formatMoney(invoice.amount_due, "PHP")}) for ${businessName}.`,
     });
     startTransition(() => {
       router.refresh();
     });
   }
 
-  async function handlePostPayment(e: React.FormEvent) {
-    e.preventDefault();
-    if (!payTarget) return;
-    setPayError(null);
-
-    const numericAmount = Number(payAmount);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      setPayError("Enter a valid payment amount greater than 0.00.");
-      return;
-    }
-    if (numericAmount - payTarget.balance_due > 0.009) {
-      setPayError(`Amount cannot exceed remaining balance (${formatMoney(payTarget.balance_due, "PHP")}).`);
-      return;
-    }
-
-    const method = LABEL_TO_METHOD[payMethodLabel] ?? "gcash";
-    setSubmittingPay(true);
-    const res = await postSubscriptionPaymentAction({
-      invoice_id: payTarget.id,
-      payment_date: payDate,
-      amount: numericAmount,
-      method,
-      reference_number: payRef.trim() || undefined,
-      or_number: payOrNumber.trim() || undefined,
-      notes: payNotes.trim() || undefined,
-      idempotency_key: payIdemKey,
-    });
-    setSubmittingPay(false);
-
-    if (!res.ok || !res.payment) {
-      setPayError(res.error ?? "Unable to record payment.");
-      return;
-    }
-
-    const paidInvoiceNum = payTarget.invoice_number;
-    const paidBizName = payTarget.business_name;
+  function handlePaymentPosted(payment: SubscriptionPaymentItem) {
+    const paidInvoiceNum = payTarget?.invoice_number ?? payment.invoice_number;
+    const paidBizName = payTarget?.business_name ?? payment.business_name;
     setPayTarget(null);
     setFeedback({
       type: "success",
-      message: `Recorded ${formatMoney(res.payment.amount, "PHP")} profit from ${paidBizName} on ${paidInvoiceNum}.`,
+      message: `Recorded ${formatMoney(payment.amount, "PHP")} profit from ${paidBizName} on ${paidInvoiceNum}.`,
     });
     startTransition(() => {
       router.refresh();
@@ -1207,334 +1037,24 @@ export function SuperAdminRevenueView({
         </section>
       ) : null}
 
-      {/* Modal: Issue Subscription Bill */}
-      {billModalOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="issue-bill-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-        >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="issue-bill-title" className="heading-4 text-fg">
-                  Issue Subscription Bill
-                </h2>
-                <p className="body-4 mt-1 text-fg-muted">
-                  Create a recurring SaaS fee invoice for a registered aircon shop.
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close issue bill dialog"
-                onClick={() => setBillModalOpen(false)}
-                className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-fg-muted hover:bg-surface-muted hover:text-fg"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateBill} className="mt-5 flex flex-col gap-4">
-              {billError ? (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                  {billError}
-                </div>
-              ) : null}
-
-              <Combobox
-                label="Client Business"
-                allLabel="Select client business"
-                options={businessOptions.map((b) => b.label)}
-                value={billBusinessLabel}
-                onChange={(label) => {
-                  setBillBusinessLabel(label);
-                  const found = businessOptions.find((b) => b.label === label);
-                  if (found) {
-                    setBillPlanLabel(PLAN_LABELS[found.plan]);
-                    const pVal = planPriceMap[found.plan];
-                    setBillAmount((pVal > 0 ? pVal : 999).toFixed(2));
-                  }
-                }}
-              />
-
-              <Combobox
-                label="Subscription Tier"
-                allLabel="Select tier"
-                options={Object.values(PLAN_LABELS)}
-                value={billPlanLabel}
-                onChange={(label) => {
-                  if (!label) return;
-                  setBillPlanLabel(label);
-                  const pk = LABEL_TO_PLAN[label] ?? "starter";
-                  const pVal = planPriceMap[pk];
-                  if (pVal > 0) setBillAmount(pVal.toFixed(2));
-                }}
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="bill-period-start" className="title-4 text-fg">
-                    Period Start
-                  </label>
-                  <input
-                    id="bill-period-start"
-                    type="date"
-                    required
-                    value={billPeriodStart}
-                    onChange={(e) => setBillPeriodStart(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="bill-period-end" className="title-4 text-fg">
-                    Period End
-                  </label>
-                  <input
-                    id="bill-period-end"
-                    type="date"
-                    required
-                    value={billPeriodEnd}
-                    onChange={(e) => setBillPeriodEnd(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="bill-issue-date" className="title-4 text-fg">
-                    Issue Date
-                  </label>
-                  <input
-                    id="bill-issue-date"
-                    type="date"
-                    required
-                    value={billIssueDate}
-                    onChange={(e) => setBillIssueDate(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="bill-due-date" className="title-4 text-fg">
-                    Due Date
-                  </label>
-                  <input
-                    id="bill-due-date"
-                    type="date"
-                    required
-                    value={billDueDate}
-                    onChange={(e) => setBillDueDate(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="bill-amount" className="title-4 text-fg">
-                  Fee Amount (PHP)
-                </label>
-                <input
-                  id="bill-amount"
-                  type="number"
-                  min="1"
-                  step="0.01"
-                  required
-                  value={billAmount}
-                  onChange={(e) => setBillAmount(e.target.value)}
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                />
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="bill-notes" className="title-4 text-fg">
-                  Notes (optional)
-                </label>
-                <input
-                  id="bill-notes"
-                  type="text"
-                  maxLength={500}
-                  value={billNotes}
-                  onChange={(e) => setBillNotes(e.target.value)}
-                  placeholder="Monthly SaaS fee billing"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                />
-              </div>
-
-              <div className="mt-2 flex flex-wrap justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setBillModalOpen(false)}
-                  className={buttonClasses("secondary", "md")}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingBill}
-                  className={buttonClasses("primary", "md")}
-                >
-                  {submittingBill ? (
-                    <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                  ) : (
-                    <FilePlus2 aria-hidden="true" className="size-4" />
-                  )}
-                  Issue Invoice
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+      {billFor ? (
+        <SubscriptionBillModal
+          businesses={businessOptions}
+          planPrices={planPriceMap}
+          timeZone={timeZone}
+          preselectBusinessId={billFor.preselectBusinessId}
+          onClose={closeBillModal}
+          onIssued={handleBillIssued}
+        />
       ) : null}
 
-      {/* Modal: Record Subscription Fee Payment */}
       {payTarget ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="record-pay-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
-        >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 id="record-pay-title" className="heading-4 text-fg">
-                  Record Subscription Payment
-                </h2>
-                <p className="body-4 mt-1 text-fg-muted">
-                  {payTarget.invoice_number} • {payTarget.business_name} (Remaining balance:{" "}
-                  <strong className="text-fg">{formatMoney(payTarget.balance_due, "PHP")}</strong>)
-                </p>
-              </div>
-              <button
-                type="button"
-                aria-label="Close record payment dialog"
-                onClick={() => setPayTarget(null)}
-                className="inline-flex size-9 items-center justify-center rounded-lg border border-border text-fg-muted hover:bg-surface-muted hover:text-fg"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handlePostPayment} className="mt-5 flex flex-col gap-4">
-              {payError ? (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
-                  {payError}
-                </div>
-              ) : null}
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="pay-date" className="title-4 text-fg">
-                    Payment Date
-                  </label>
-                  <input
-                    id="pay-date"
-                    type="date"
-                    required
-                    value={payDate}
-                    onChange={(e) => setPayDate(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="pay-amount" className="title-4 text-fg">
-                    Collected Amount (PHP)
-                  </label>
-                  <input
-                    id="pay-amount"
-                    type="number"
-                    min="0.01"
-                    max={payTarget.balance_due}
-                    step="0.01"
-                    required
-                    value={payAmount}
-                    onChange={(e) => setPayAmount(e.target.value)}
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-              </div>
-
-              <Combobox
-                label="Payment Method"
-                allLabel="Choose method"
-                options={Object.values(METHOD_LABELS)}
-                value={payMethodLabel}
-                onChange={(label) => {
-                  if (label) setPayMethodLabel(label);
-                }}
-              />
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="pay-ref" className="title-4 text-fg">
-                    Reference Number
-                  </label>
-                  <input
-                    id="pay-ref"
-                    type="text"
-                    maxLength={100}
-                    value={payRef}
-                    onChange={(e) => setPayRef(e.target.value)}
-                    placeholder="GCash / Bank ref"
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="pay-or" className="title-4 text-fg">
-                    OR / Receipt Number
-                  </label>
-                  <input
-                    id="pay-or"
-                    type="text"
-                    maxLength={60}
-                    value={payOrNumber}
-                    onChange={(e) => setPayOrNumber(e.target.value)}
-                    placeholder="OR-0001"
-                    className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="pay-notes" className="title-4 text-fg">
-                  Notes (optional)
-                </label>
-                <input
-                  id="pay-notes"
-                  type="text"
-                  maxLength={500}
-                  value={payNotes}
-                  onChange={(e) => setPayNotes(e.target.value)}
-                  placeholder="Settled via GCash"
-                  className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
-                />
-              </div>
-
-              <div className="mt-2 flex flex-wrap justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPayTarget(null)}
-                  className={buttonClasses("secondary", "md")}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingPay}
-                  className={buttonClasses("primary", "md")}
-                >
-                  {submittingPay ? (
-                    <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-                  ) : (
-                    <Banknote aria-hidden="true" className="size-4" />
-                  )}
-                  Post Payment
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <SubscriptionPaymentModal
+          invoice={payTarget}
+          timeZone={timeZone}
+          onClose={closePayModal}
+          onPosted={handlePaymentPosted}
+        />
       ) : null}
     </div>
   );

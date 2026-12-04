@@ -3,7 +3,7 @@ import { PageSkeleton } from "@/components/PageSkeleton";
 import { SuperAdminShell } from "@/components/SuperAdminShell";
 import { appConfig } from "@/lib/config";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
-import { fetchPlatformMetrics } from "@/lib/super-admin";
+import { fetchPlatformMetrics } from "@/lib/super-admin/metrics";
 
 async function SuperAdminShellGate({ children }: { children: ReactNode }) {
   const [user, token] = await Promise.all([requireSuperAdminSession(), getSessionToken()]);

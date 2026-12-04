@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SuperAdminPlansView } from "@/components/SuperAdminPlansView";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
-import { fetchSuperAdminPlans } from "@/lib/super-admin";
+import { fetchSuperAdminPlans } from "@/lib/super-admin/plans";
 
 async function PlansContent() {
   const [, token] = await Promise.all([requireSuperAdminSession(), getSessionToken()]);

@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.17.0
+**Version:** 0.18.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -53,6 +53,12 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - `/sites/[slug]/admin` protected tenant admin command center dashboard (`v0.12.0`): operational & financial KPI cards (`Today's Scheduled Jobs`, `Pending Web Inquiries`, `Due / Overdue PMS (30d)`, `Outstanding AR Balance`, `Month Sales Billed`, `Month Collections`, `Month Expenses`, `Customers & AC Units`), live queues for today's jobs, pending web inquiries, and 30-day due PMS reminders, plus an interactive React-Leaflet + OpenStreetMap multi-pin map of geotagged customers (`src/components/TenantDashboardView.tsx`, `src/components/CustomerPinsMap.tsx`, `src/lib/dashboard.ts`).
   - `/super-admin/login` and `/super-admin` — ATech Super Admin Portal (`v0.3.0`): platform KPI metric cards (total businesses, 30-day registrations, pending approval queue quick-filter, active storefronts, tenant users), debounced search + searchable `Combobox` filters (status, plan, billing status), responsive desktop table / mobile card list, 1-click approve/reactivate, suspension modal with reason (immediately revokes tenant sessions), subscription plan/status/expiry modal, and pagination.
   - `/super-admin/revenue` — Super Admin Subscription Fee Profit Logs & Unpaid Client Ranking (`v0.16.0`): date-range and status-filtered subscription billing ledger (`src/components/SuperAdminRevenueView.tsx`), Profit Collected / Unpaid / Overdue / MRR KPI cards, Unpaid & Overdue Clients leaderboard ranked by owed balance and overdue duration, Subscription Fee Invoices with **Issue Subscription Bill** and idempotent **Record Subscription Payment** (`Cash`, `GCash`, `Bank Transfer`, `Card`, `Other`) modals, chronological **Payment Profit Logs**, and **Monthly Profit** breakdown.
+
+## Super admin code layout (0.18.0)
+
+- `src/lib/super-admin/` holds the server-side super admin fetchers, one module per feature: `metrics.ts`, `businesses.ts`, `plans.ts`, `audit.ts`, `health.ts`, `billing.ts`, with shared unions and `apiFetchWithMeta` in `shared.ts`. Import from the feature module; `index.ts` re-exports everything for older callers and tests.
+- Mutations stay in `src/lib/super-admin-actions.ts` (server actions).
+- `src/components/subscription-billing/` holds the revenue page's dialogs: `SubscriptionBillModal` (issue a subscription bill, prefilled from the business's plan price) and `SubscriptionPaymentModal` (post a payment with a per-open Idempotency-Key), plus `labels.ts` (method/plan label maps, `BillableBusiness`, `addDaysIso`, `makeIdempotencyKey`). `SuperAdminRevenueView` only tracks which dialog is open and handles the success feedback and refresh.
 
 ## Plan module entitlements (0.17.0)
 `src/lib/entitlements.ts` reads `modules` from `GET /v1/business`. Each module page (`inquiries`, `customers`, `customers/[id]`, `services`, `invoices`, `payments`, `expenses`, `reports/ar-aging`, `reports/financials`) checks its module right after the session check and renders `ModuleLockedNotice` instead of loading data when the plan excludes it. The admin home marks those modules "Not in your plan". The API is the authority (403 `module_not_in_plan`); missing or unknown entries count as enabled so an older API never hides working features.

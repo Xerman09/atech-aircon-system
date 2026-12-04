@@ -3,16 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
-import type {
-  BusinessStatus,
-  PlanDefinition,
-  SubscriptionInvoiceItem,
-  SubscriptionPaymentItem,
-  SubscriptionPaymentMethod,
-  SubscriptionPlan,
-  SubscriptionStatus,
-  SuperAdminBusiness,
-} from "@/lib/super-admin";
+import type { SubscriptionInvoiceItem, SubscriptionPaymentItem, SubscriptionPaymentMethod } from "@/lib/super-admin/billing";
+import type { SuperAdminBusiness } from "@/lib/super-admin/businesses";
+import type { PlanDefinition } from "@/lib/super-admin/plans";
+import type { BusinessStatus, SubscriptionPlan, SubscriptionStatus } from "@/lib/super-admin/shared";
 
 export interface MutationResult {
   ok: boolean;

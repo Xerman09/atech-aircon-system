@@ -23,15 +23,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import { formatDate, formatDateTime } from "@/lib/format";
-import type {
-  BusinessFilters,
-  BusinessesMeta,
-  BusinessStatus,
-  PlatformMetrics,
-  SubscriptionPlan,
-  SubscriptionStatus,
-  SuperAdminBusiness,
-} from "@/lib/super-admin";
+import type { BusinessFilters, BusinessesMeta, SuperAdminBusiness } from "@/lib/super-admin/businesses";
+import type { PlatformMetrics } from "@/lib/super-admin/metrics";
+import type { BusinessStatus, SubscriptionPlan, SubscriptionStatus } from "@/lib/super-admin/shared";
 import {
   updateBusinessStatusAction,
   updateBusinessSubscriptionAction,

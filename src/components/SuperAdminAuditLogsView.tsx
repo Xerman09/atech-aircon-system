@@ -14,7 +14,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import { formatDateTime } from "@/lib/format";
-import type { AuditLogFilters, AuditLogItem, AuditLogsMeta } from "@/lib/super-admin";
+import type { AuditLogFilters, AuditLogItem, AuditLogsMeta } from "@/lib/super-admin/audit";
 
 export interface SuperAdminAuditLogsViewProps {
   items: AuditLogItem[];

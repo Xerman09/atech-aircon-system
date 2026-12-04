@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SuperAdminAuditLogsView } from "@/components/SuperAdminAuditLogsView";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
-import { fetchSuperAdminAuditLogs, type AuditLogFilters } from "@/lib/super-admin";
+import { fetchSuperAdminAuditLogs, type AuditLogFilters } from "@/lib/super-admin/audit";
 
 async function AuditLogsContent({
   searchParams,

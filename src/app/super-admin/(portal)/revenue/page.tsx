@@ -2,12 +2,9 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SuperAdminRevenueView } from "@/components/SuperAdminRevenueView";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
-import {
-  fetchSubscriptionBilling,
-  fetchSuperAdminBusinesses,
-  fetchSuperAdminPlans,
-  type SubscriptionBillingFilters,
-} from "@/lib/super-admin";
+import { fetchSubscriptionBilling, type SubscriptionBillingFilters } from "@/lib/super-admin/billing";
+import { fetchSuperAdminBusinesses } from "@/lib/super-admin/businesses";
+import { fetchSuperAdminPlans } from "@/lib/super-admin/plans";
 
 async function RevenueContent({
   searchParams,

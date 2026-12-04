@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.18.0] - 2026-12-04
+### Changed
+- Split `src/lib/super-admin.ts` into per-feature modules under `src/lib/super-admin/`: `shared.ts` (status/plan unions, `apiFetchWithMeta`), `metrics.ts`, `businesses.ts`, `plans.ts`, `audit.ts`, `health.ts`, `billing.ts`, plus an `index.ts` barrel that re-exports all 29 public types and fetchers. Pages and components now import the specific module; `@/lib/super-admin` still resolves for existing callers.
+- Split `SuperAdminRevenueView.tsx` (1,541 to ~1,060 lines): the **Issue Subscription Bill** and **Record Subscription Payment** dialogs moved to `src/components/subscription-billing/SubscriptionBillModal.tsx` and `SubscriptionPaymentModal.tsx`, with shared label maps and helpers in `subscription-billing/labels.ts`. Each dialog owns its form state and resets on every open; the payment dialog keeps one Idempotency-Key per open so a retried submit replays instead of double-posting. No visible UI change.
+### Added
+- `subscription-billing/SubscriptionModals.test.tsx` (8 tests: prefill, Escape-to-close, bill submit payload, over-balance guard, idempotency-key reuse on retry); 69 tests passing.
+
 ## [0.17.0] - 2026-12-03
 ### Added
 - Plan module entitlements in the tenant admin: `src/lib/entitlements.ts`, `ModuleLockedNotice`, per-page gating for inquiries, customers, AC units, service history, invoicing, payments, expenses and reports, and "Not in your plan" badges on the admin home (pairs with api 0.23.0 enforcement).
