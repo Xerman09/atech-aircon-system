@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.19.0] - 2026-12-06
+### Added
+- **Due Soon tab on `/super-admin/revenue`:** lists every open subscription bill due from today through a selectable window (next 3, 7, 14 or 30 days; `?due_days=` in the URL opens the tab directly). Each row shows the business, who the reminder goes to (active admins and the business contact email), the bill, a due badge (Due today / Due tomorrow / In N days), balance, and the last reminder sent or a failed attempt.
+- **Payment reminder emails:** "Send reminder" per bill ("Send again" once reminded today) and "Remind all not reminded today" behind a confirmation dialog. Success and failure messages name the bill and recipients; shops without an email on file are flagged and cannot be sent to. A banner explains when the API is in development mail mode (emails saved as files) or has no email configured.
+- `src/lib/super-admin/reminders.ts` (types, `fetchSubscriptionDueSoon`, `parseDueSoonDays`, `remindedToday`) and server actions `sendSubscriptionReminderAction` / `sendDueSoonRemindersAction` (pairs with api 0.24.0).
+- Tests: `SubscriptionDueSoonPanel.test.tsx` (12) and a Due Soon tab test in `SuperAdminRevenueView.test.tsx`; 82 passing.
+
 ## [0.18.0] - 2026-12-04
 ### Changed
 - Split `src/lib/super-admin.ts` into per-feature modules under `src/lib/super-admin/`: `shared.ts` (status/plan unions, `apiFetchWithMeta`), `metrics.ts`, `businesses.ts`, `plans.ts`, `audit.ts`, `health.ts`, `billing.ts`, plus an `index.ts` barrel that re-exports all 29 public types and fetchers. Pages and components now import the specific module; `@/lib/super-admin` still resolves for existing callers.

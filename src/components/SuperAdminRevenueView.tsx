@@ -4,6 +4,7 @@ import {
   AlertCircle,
   AlertTriangle,
   Banknote,
+  BellRing,
   Calendar,
   CheckCircle2,
   ChevronLeft,
@@ -26,9 +27,11 @@ import { formatDate, formatMoney } from "@/lib/format";
 import type { SubscriptionBillingData, SubscriptionBillingFilters, SubscriptionInvoiceItem, SubscriptionInvoiceStatus, SubscriptionPaymentItem } from "@/lib/super-admin/billing";
 import type { SuperAdminBusiness } from "@/lib/super-admin/businesses";
 import type { PlanDefinition } from "@/lib/super-admin/plans";
+import { DEFAULT_DUE_SOON_DAYS, type SubscriptionDueSoonData } from "@/lib/super-admin/reminders";
 import type { SubscriptionPlan } from "@/lib/super-admin/shared";
 import { METHOD_LABELS, type BillableBusiness } from "./subscription-billing/labels";
 import { SubscriptionBillModal } from "./subscription-billing/SubscriptionBillModal";
+import { SubscriptionDueSoonPanel } from "./subscription-billing/SubscriptionDueSoonPanel";
 import { SubscriptionPaymentModal } from "./subscription-billing/SubscriptionPaymentModal";
 
 export interface SuperAdminRevenueViewProps {
@@ -45,9 +48,13 @@ export interface SuperAdminRevenueViewProps {
   businesses: SuperAdminBusiness[];
   plans: PlanDefinition[];
   timeZone: string;
+  /** Bills coming due and their reminder state (Due Soon tab). */
+  dueSoon?: { data: SubscriptionDueSoonData | null; error: string | null };
+  dueDays?: number;
+  initialTab?: RevenueTab;
 }
 
-type RevenueTab = "unpaid" | "invoices" | "payments" | "monthly";
+export type RevenueTab = "unpaid" | "due" | "invoices" | "payments" | "monthly";
 
 const STATUS_LABELS: Record<string, string> = {
   open: "Open",
@@ -100,11 +107,14 @@ export function SuperAdminRevenueView({
   businesses,
   plans,
   timeZone,
+  dueSoon = { data: null, error: null },
+  dueDays = DEFAULT_DUE_SOON_DAYS,
+  initialTab = "unpaid",
 }: SuperAdminRevenueViewProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  const [activeTab, setActiveTab] = useState<RevenueTab>("unpaid");
+  const [activeTab, setActiveTab] = useState<RevenueTab>(initialTab);
   const [searchInput, setSearchInput] = useState(filters.q ?? "");
   const [dateFrom, setDateFrom] = useState(filters.date_from ?? "");
   const [dateTo, setDateTo] = useState(filters.date_to ?? "");
@@ -159,7 +169,7 @@ export function SuperAdminRevenueView({
     }));
   }, [businesses, data?.unpaid_customers]);
 
-  function buildUrl(next: Partial<SubscriptionBillingFilters>): string {
+  function buildUrl(next: Partial<SubscriptionBillingFilters>, nextDueDays: number = dueDays): string {
     const merged: SubscriptionBillingFilters = {
       date_from: next.date_from !== undefined ? next.date_from : filters.date_from,
       date_to: next.date_to !== undefined ? next.date_to : filters.date_to,
@@ -173,6 +183,7 @@ export function SuperAdminRevenueView({
     if (merged.status) qs.set("status", merged.status);
     if (merged.q) qs.set("q", merged.q);
     if (merged.page && merged.page > 1) qs.set("page", String(merged.page));
+    if (nextDueDays !== DEFAULT_DUE_SOON_DAYS) qs.set("due_days", String(nextDueDays));
     const str = qs.toString();
     return str ? `/super-admin/revenue?${str}` : "/super-admin/revenue";
   }
@@ -484,6 +495,7 @@ export function SuperAdminRevenueView({
         {(
           [
             { key: "unpaid", label: `Unpaid Clients (${unpaidCustomers.length})`, icon: AlertTriangle },
+            { key: "due", label: `Due Soon (${dueSoon.data?.summary.invoice_count ?? 0})`, icon: BellRing },
             { key: "invoices", label: `Subscription Bills (${meta.total})`, icon: Receipt },
             { key: "payments", label: `Payment Profit Logs (${payments.length})`, icon: Banknote },
             { key: "monthly", label: `Monthly Profit (${monthlyLogs.length})`, icon: Calendar },
@@ -510,6 +522,27 @@ export function SuperAdminRevenueView({
           );
         })}
       </div>
+
+      {activeTab === "due" ? (
+        <SubscriptionDueSoonPanel
+          data={dueSoon.data}
+          error={dueSoon.error}
+          days={dueDays}
+          timeZone={timeZone}
+          refreshing={isPending}
+          onDaysChange={(d) => {
+            startTransition(() => {
+              router.replace(buildUrl({ page: filters.page }, d), { scroll: false });
+            });
+          }}
+          onFeedback={(type, message) => setFeedback({ type, message })}
+          onRefresh={() => {
+            startTransition(() => {
+              router.refresh();
+            });
+          }}
+        />
+      ) : null}
 
       {/* TAB 1: Unpaid & Overdue Client Businesses Ranking */}
       {activeTab === "unpaid" ? (

@@ -185,4 +185,33 @@ describe("SuperAdminRevenueView", () => {
     fireEvent.click(screen.getByRole("button", { name: /Issue Subscription Bill/i }));
     expect(screen.getByRole("dialog", { name: /Issue Subscription Bill/i })).toBeTruthy();
   });
+
+  it("shows the Due Soon tab with its count and opens the coming-due list", () => {
+    render(
+      <SuperAdminRevenueView
+        data={sampleData}
+        meta={{ page: 1, per_page: 20, total: 1, total_pages: 1, as_of: "2026-12-02" }}
+        error={null}
+        filters={{}}
+        businesses={sampleBusinesses}
+        plans={samplePlans}
+        timeZone="Asia/Manila"
+        dueSoon={{
+          data: {
+            items: [],
+            summary: { invoice_count: 0, total_balance_due: 0, not_reminded_today: 0, missing_email_count: 0 },
+            days: 7,
+            as_of: "2026-12-02",
+            until: "2026-12-09",
+            mail_driver: "smtp",
+          },
+          error: null,
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: /Due Soon \(0\)/ }));
+    expect(screen.getByRole("heading", { name: "Subscriptions Coming Due" })).toBeTruthy();
+    expect(screen.getByText("No subscription bills due in the next 7 days")).toBeTruthy();
+  });
 });

@@ -6,6 +6,7 @@ import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
 import type { SubscriptionInvoiceItem, SubscriptionPaymentItem, SubscriptionPaymentMethod } from "@/lib/super-admin/billing";
 import type { SuperAdminBusiness } from "@/lib/super-admin/businesses";
 import type { PlanDefinition } from "@/lib/super-admin/plans";
+import type { BulkReminderResultItem, SubscriptionReminderLog } from "@/lib/super-admin/reminders";
 import type { BusinessStatus, SubscriptionPlan, SubscriptionStatus } from "@/lib/super-admin/shared";
 
 export interface MutationResult {
@@ -245,4 +246,73 @@ export async function postSubscriptionPaymentAction(input: {
     balance_due: res.data.balance_due,
     error: null,
   };
+}
+
+function revalidateBillingPages() {
+  revalidatePath("/super-admin/revenue");
+  revalidatePath("/super-admin");
+}
+
+export interface SendSubscriptionReminderResult {
+  ok: boolean;
+  reminder: SubscriptionReminderLog | null;
+  /** API error code, e.g. reminder_recently_sent, no_recipient_email, mail_delivery_failed */
+  code: string | null;
+  error: string | null;
+}
+
+/** Emails a payment reminder for one subscription bill to the business's admins and contact email. */
+export async function sendSubscriptionReminderAction(invoiceId: number): Promise<SendSubscriptionReminderResult> {
+  await requireSuperAdminSession();
+  const token = await getSessionToken();
+  if (!token) {
+    return { ok: false, reminder: null, code: "unauthenticated", error: "Session expired. Please sign in again." };
+  }
+  if (!Number.isInteger(invoiceId) || invoiceId <= 0) {
+    return { ok: false, reminder: null, code: "invalid", error: "Invalid subscription bill." };
+  }
+
+  const res = await apiFetch<{ reminder: SubscriptionReminderLog }>(`/super-admin/subscription-invoices/${invoiceId}/reminders`, {
+    method: "POST",
+    token,
+    body: {},
+  });
+  // A failed delivery is still logged by the API, so refresh either way.
+  revalidateBillingPages();
+  if (!res.ok || !res.data) {
+    return { ok: false, reminder: null, code: res.errorCode, error: res.errorMessage ?? "Unable to send the reminder." };
+  }
+  return { ok: true, reminder: res.data.reminder, code: null, error: null };
+}
+
+export interface SendDueSoonRemindersResult {
+  ok: boolean;
+  sent: number;
+  failed: number;
+  skipped: number;
+  results: BulkReminderResultItem[];
+  error: string | null;
+}
+
+/** Reminds every bill due within `days` that has not had a reminder today. */
+export async function sendDueSoonRemindersAction(days: number): Promise<SendDueSoonRemindersResult> {
+  await requireSuperAdminSession();
+  const token = await getSessionToken();
+  const empty = { sent: 0, failed: 0, skipped: 0, results: [] };
+  if (!token) {
+    return { ok: false, ...empty, error: "Session expired. Please sign in again." };
+  }
+  if (!Number.isInteger(days) || days < 1 || days > 60) {
+    return { ok: false, ...empty, error: "Choose a window between 1 and 60 days." };
+  }
+
+  const res = await apiFetch<{ sent: number; failed: number; skipped: number; results: BulkReminderResultItem[] }>(
+    "/super-admin/subscription-reminders/send-due-soon",
+    { method: "POST", token, body: { days } },
+  );
+  revalidateBillingPages();
+  if (!res.ok || !res.data) {
+    return { ok: false, ...empty, error: res.errorMessage ?? "Unable to send reminders." };
+  }
+  return { ok: true, ...res.data, error: null };
 }

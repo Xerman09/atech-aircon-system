@@ -5,6 +5,7 @@ import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
 import { fetchSubscriptionBilling, type SubscriptionBillingFilters } from "@/lib/super-admin/billing";
 import { fetchSuperAdminBusinesses } from "@/lib/super-admin/businesses";
 import { fetchSuperAdminPlans } from "@/lib/super-admin/plans";
+import { fetchSubscriptionDueSoon, parseDueSoonDays } from "@/lib/super-admin/reminders";
 
 async function RevenueContent({
   searchParams,
@@ -15,6 +16,7 @@ async function RevenueContent({
     status?: string;
     q?: string;
     page?: string;
+    due_days?: string;
   }>;
 }) {
   const [user, token, query] = await Promise.all([
@@ -32,11 +34,13 @@ async function RevenueContent({
     page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
   };
 
+  const dueDays = parseDueSoonDays(query.due_days);
   const authToken = token ?? "";
-  const [billingRes, bizRes, plansRes] = await Promise.all([
+  const [billingRes, bizRes, plansRes, dueSoonRes] = await Promise.all([
     fetchSubscriptionBilling(authToken, filters),
     fetchSuperAdminBusinesses(authToken, { q: filters.q, page: 1, per_page: 50 }),
     fetchSuperAdminPlans(authToken),
+    fetchSubscriptionDueSoon(authToken, dueDays),
   ]);
 
   return (
@@ -45,7 +49,7 @@ async function RevenueContent({
         <p className="caption-3 text-accent-strong">Subscription Billing &amp; Collections</p>
         <h1 className="heading-4 text-fg">Revenue Profit Logs &amp; Unpaid Clients</h1>
         <p className="body-3 text-fg-muted">
-          Track collected SaaS subscription fee profits, rank client aircon shops with overdue or unpaid balances, issue bills, and record payments.
+          Track collected SaaS subscription fee profits, rank client aircon shops with overdue or unpaid balances, remind shops whose bills are coming due, issue bills, and record payments.
         </p>
       </section>
 
@@ -57,6 +61,9 @@ async function RevenueContent({
         businesses={bizRes.items}
         plans={plansRes.data?.plans ?? []}
         timeZone={user.timezone}
+        dueSoon={dueSoonRes}
+        dueDays={dueDays}
+        initialTab={query.due_days ? "due" : "unpaid"}
       />
     </>
   );
@@ -71,6 +78,7 @@ export default function SuperAdminRevenuePage({
     status?: string;
     q?: string;
     page?: string;
+    due_days?: string;
   }>;
 }) {
   return (
