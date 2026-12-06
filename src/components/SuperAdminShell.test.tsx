@@ -49,7 +49,7 @@ describe("SuperAdminShell", () => {
       "href",
       "/super-admin/plans",
     );
-    expect(screen.getByRole("link", { name: /Audit Logs/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Activity Log/i })).toHaveAttribute(
       "href",
       "/super-admin/audit-logs",
     );
@@ -61,10 +61,12 @@ describe("SuperAdminShell", () => {
     expect(pendingLink).toHaveAttribute("href", "/super-admin/businesses?status=pending");
     expect(pendingLink).toHaveTextContent("4");
     expect(screen.getByText("Plans & Modules")).toBeInTheDocument();
-    expect(screen.getByText("Audit Logs")).toBeInTheDocument();
+    expect(screen.getByText("Activity Log")).toBeInTheDocument();
     expect(screen.getByText("System Health")).toBeInTheDocument();
     expect(screen.getByText("ATech Platform Admin")).toBeInTheDocument();
-    expect(screen.getByText("Asia/Manila")).toBeInTheDocument();
+    expect(screen.getByText(/^Manila time/)).toBeInTheDocument();
+    expect(screen.getByText("Platform administrator")).toBeInTheDocument();
+    expect(screen.queryByText("super_admin")).not.toBeInTheDocument();
     expect(screen.getByText("Inner dashboard")).toBeInTheDocument();
   });
 

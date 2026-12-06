@@ -1,4 +1,4 @@
-import { ArrowLeft, GlobeLock, KeyRound, ShieldCheck, Terminal } from "lucide-react";
+import { ArrowLeft, GlobeLock, KeyRound, ShieldCheck, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -14,18 +14,18 @@ import { getCurrentUser } from "@/lib/session";
 const SECURITY_CONTROLS = [
   {
     icon: ShieldCheck,
-    title: "Strict role-locked authentication",
-    detail: "Only active super_admin accounts are permitted; non-platform credentials are revoked immediately.",
+    title: "Administrators only",
+    detail: "Only ATech platform administrators can sign in here. Shop owner and staff accounts cannot.",
   },
   {
     icon: KeyRound,
-    title: "HttpOnly sessions & audit chain",
-    detail: "Sign-ins, approvals, plan updates, and suspensions write to tamper-evident audit logs.",
+    title: "Every action is recorded",
+    detail: "Sign-ins, approvals, plan changes, and suspensions are saved in a protected activity log.",
   },
   {
     icon: GlobeLock,
-    title: "Root-domain isolation",
-    detail: "Blocked on all tenant storefronts and subdomains to preserve strict control-plane separation.",
+    title: "Kept separate from shop sites",
+    detail: "This page is not reachable from any shop's website, so the admin area stays apart.",
   },
 ] as const;
 
@@ -46,7 +46,7 @@ async function SuperAdminLoginContent({
           <div className="flex min-w-0 items-center gap-3">
             <BrandMark label="ATech Super Admin" />
             <span className="hidden rounded-md border border-border bg-surface-muted px-2 py-0.5 caption-5 font-medium text-fg-muted sm:inline-flex">
-              Control Plane
+              Admin Area
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -69,7 +69,7 @@ async function SuperAdminLoginContent({
                 <BrandMarkIcon className="size-10 shrink-0" />
                 <div>
                   <p className="caption-5 font-semibold tracking-wider uppercase opacity-80">
-                    ATech Aircon SaaS
+                    ATech Aircon
                   </p>
                   <p className="title-3 font-bold">Platform Governance</p>
                 </div>
@@ -77,10 +77,10 @@ async function SuperAdminLoginContent({
 
               <div>
                 <h2 className="heading-6 text-on-primary">
-                  Centralized operations &amp; tenant oversight
+                  Manage every aircon business in one place
                 </h2>
                 <p className="mt-2 body-6 opacity-85">
-                  Review newly registered aircon service shops, manage subscription entitlements, and monitor system audit activity.
+                  Review newly registered aircon service shops, manage subscription plans, and review platform activity.
                 </p>
               </div>
 
@@ -101,7 +101,7 @@ async function SuperAdminLoginContent({
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 text-xs opacity-80">
               <span>Asia/Manila (UTC+8)</span>
-              <span>RA 10173 Audit Ready</span>
+              <span>Data Privacy Act (RA 10173) ready</span>
             </div>
           </aside>
 
@@ -131,18 +131,13 @@ async function SuperAdminLoginContent({
 
               <div className="mt-6 flex flex-col gap-2 border-t border-border pt-5 caption-5 text-fg-muted">
                 <p className="flex items-center gap-2">
-                  <Terminal aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" />
-                  <span>
-                    Provision new accounts via CLI:{" "}
-                    <code className="rounded bg-surface-muted px-1.5 py-0.5 text-fg">
-                      php bin/create-super-admin.php
-                    </code>
-                  </span>
+                  <UserPlus aria-hidden="true" className="size-3.5 shrink-0 text-accent-strong" />
+                  <span>Need an administrator account? Ask your developer to create one for you.</span>
                 </p>
                 <p>
-                  Looking for a business shop workspace?{" "}
+                  Looking for your shop&apos;s workspace?{" "}
                   <Link href="/" className="font-semibold text-accent-strong hover:underline">
-                    Return to Tenant Portal
+                    Go to the portal home page
                   </Link>{" "}
                   or visit{" "}
                   <a href={appConfig.marketingUrl} className="font-semibold text-accent-strong hover:underline">

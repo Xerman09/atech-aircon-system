@@ -91,7 +91,7 @@ const SKIP_REASON_LABELS: Record<string, string> = {
 
 export function describeSkipReason(reason: string | null): string {
   if (!reason) return "skipped";
-  return SKIP_REASON_LABELS[reason] ?? reason;
+  return SKIP_REASON_LABELS[reason] ?? "skipped";
 }
 
 export async function fetchSubscriptionDueSoon(

@@ -60,3 +60,16 @@ function toDate(value: string | Date, timeZone: string): Date {
   }
   return date;
 }
+
+/** "Asia/Manila" -> "Manila time (GMT+8)", so screens never show raw time zone identifiers. */
+export function formatTimeZoneLabel(timeZone: string): string {
+  const city = (timeZone.split("/").pop() ?? timeZone).replace(/_/g, " ");
+  try {
+    const offset = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortOffset" })
+      .formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName")?.value;
+    return offset ? `${city} time (${offset})` : `${city} time`;
+  } catch {
+    return `${city} time`;
+  }
+}

@@ -4,6 +4,37 @@ export type BusinessStatus = "pending" | "active" | "suspended" | "closed";
 export type SubscriptionPlan = "free" | "starter" | "pro" | "enterprise";
 export type SubscriptionStatus = "trialing" | "active" | "past_due" | "cancelled" | "expired";
 
+/** Display names, so screens never show the stored keys ("past_due", "pro"). */
+export const BUSINESS_STATUS_LABELS: Record<BusinessStatus, string> = {
+  pending: "Pending",
+  active: "Active",
+  suspended: "Suspended",
+  closed: "Closed",
+};
+
+export const PLAN_NAMES: Record<SubscriptionPlan, string> = {
+  free: "Free",
+  starter: "Starter",
+  pro: "Pro",
+  enterprise: "Enterprise",
+};
+
+export const SUBSCRIPTION_STATUS_LABELS: Record<SubscriptionStatus, string> = {
+  trialing: "Free trial",
+  active: "Active",
+  past_due: "Past due",
+  cancelled: "Cancelled",
+  expired: "Expired",
+};
+
+export function planName(plan: string): string {
+  return PLAN_NAMES[plan as SubscriptionPlan] ?? plan;
+}
+
+export function subscriptionStatusLabel(status: string): string {
+  return SUBSCRIPTION_STATUS_LABELS[status as SubscriptionStatus] ?? status;
+}
+
 /**
  * GET with the raw API envelope so list endpoints keep their pagination `meta`
  * (`apiFetch` returns only `data`).

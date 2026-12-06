@@ -127,7 +127,7 @@ describe("SubscriptionDueSoonPanel", () => {
     expect(t.getByText("No email on file")).toBeInTheDocument();
     expect(t.getByText("1 reminder sent")).toBeInTheDocument();
     expect(t.getByText(/Last attempt failed/)).toBeInTheDocument();
-    expect(screen.getByText(/Development mail mode/)).toBeInTheDocument();
+    expect(screen.getByText(/Test mode: reminders are recorded here/)).toBeInTheDocument();
   });
 
   it("disables sending when there is no email and labels resends", () => {
@@ -210,6 +210,6 @@ describe("SubscriptionDueSoonPanel", () => {
 
   it("warns when email is not configured on the server", () => {
     renderPanel({ data: { ...data, mail_driver: "disabled" } });
-    expect(screen.getByText(/Email delivery is not configured/)).toBeInTheDocument();
+    expect(screen.getByText(/Email sending is not set up yet/)).toBeInTheDocument();
   });
 });

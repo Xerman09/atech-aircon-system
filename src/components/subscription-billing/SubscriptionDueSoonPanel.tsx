@@ -11,6 +11,7 @@ import {
   type DueSoonInvoice,
   type SubscriptionDueSoonData,
 } from "@/lib/super-admin/reminders";
+import { planName } from "@/lib/super-admin/shared";
 import { sendDueSoonRemindersAction, sendSubscriptionReminderAction } from "@/lib/super-admin-actions";
 
 export interface SubscriptionDueSoonPanelProps {
@@ -143,15 +144,15 @@ export function SubscriptionDueSoonPanel({
         <div className="flex items-start gap-2 border-b border-border bg-accent-subtle/50 px-5 py-3 text-xs text-fg">
           <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent-strong" />
           <p>
-            Development mail mode: reminders are saved as email files on the API server (<code>storage/mail</code>) instead of being
-            delivered. Set <code>MAIL_DRIVER=smtp</code> on the API to send real emails.
+            Test mode: reminders are recorded here but no real emails are sent to the shops yet. Ask your developer to turn on
+            email sending when you are ready.
           </p>
         </div>
       ) : null}
       {data?.mail_driver === "disabled" ? (
         <div className="flex items-start gap-2 border-b border-border bg-red-50 px-5 py-3 text-xs text-red-800 dark:bg-red-950/40 dark:text-red-300">
           <MailWarning aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <p>Email delivery is not configured on the API server, so reminders will fail until SMTP settings are added.</p>
+          <p>Email sending is not set up yet, so reminders cannot be sent. Ask your developer to set up the billing email account.</p>
         </div>
       ) : null}
 
@@ -214,14 +215,13 @@ export function SubscriptionDueSoonPanel({
                   <tr key={item.id} className="hover:bg-surface-muted/40">
                     <td className="px-4 py-3.5 align-top">
                       <p className="font-semibold text-fg">{item.business_name}</p>
-                      <p className="text-xs text-fg-muted">@{item.business_slug}</p>
                     </td>
                     <td className="px-4 py-3.5 align-top text-xs">
                       <Recipients item={item} />
                     </td>
                     <td className="px-4 py-3.5 align-top text-xs">
                       <p className="font-medium text-fg">{item.invoice_number}</p>
-                      <p className="uppercase text-fg-muted">{item.plan_key}</p>
+                      <p className="text-fg-muted">{planName(item.plan_key)} plan</p>
                     </td>
                     <td className="px-4 py-3.5 align-top text-xs">
                       <DueCell item={item} timeZone={timeZone} />
@@ -249,7 +249,7 @@ export function SubscriptionDueSoonPanel({
                   <div>
                     <p className="font-semibold text-fg">{item.business_name}</p>
                     <p className="text-xs text-fg-muted">
-                      {item.invoice_number} • <span className="uppercase">{item.plan_key}</span>
+                      {item.invoice_number} • {planName(item.plan_key)} plan
                     </p>
                   </div>
                   <p className="font-semibold tabular-nums text-fg">{formatMoney(item.balance_due, "PHP")}</p>
@@ -325,7 +325,7 @@ function LastReminder({ item, timeZone }: { item: DueSoonInvoice; timeZone: stri
         <p className="text-fg-muted">Not reminded yet</p>
       )}
       {failed ? (
-        <p className="mt-1 font-medium text-red-700 dark:text-red-400" title={item.last_attempt_error ?? undefined}>
+        <p className="mt-1 font-medium text-red-700 dark:text-red-400">
           Last attempt failed{item.last_attempt_at ? ` (${formatDateTime(item.last_attempt_at, timeZone)})` : ""}
         </p>
       ) : null}

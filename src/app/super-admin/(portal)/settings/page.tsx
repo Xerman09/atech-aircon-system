@@ -2,29 +2,43 @@ import {
   Activity,
   AlertCircle,
   CheckCircle2,
+  Clock,
   Database,
   HardDrive,
-  Server,
   ShieldCheck,
 } from "lucide-react";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatTimeZoneLabel } from "@/lib/format";
 import { getSessionToken, requireSuperAdminSession } from "@/lib/session";
 import { fetchSuperAdminSystemHealth } from "@/lib/super-admin/health";
+
+function StatusLine({ ok, okText, badText }: { ok: boolean; okText: string; badText: string }) {
+  return (
+    <p className="mt-2 flex items-center gap-2 title-2 font-bold text-fg">
+      {ok ? (
+        <CheckCircle2 aria-hidden="true" className="size-5 text-success" />
+      ) : (
+        <AlertCircle aria-hidden="true" className="size-5 text-destructive" />
+      )}
+      <span>{ok ? okText : badText}</span>
+    </p>
+  );
+}
 
 async function SystemHealthContent() {
   const [user, token] = await Promise.all([requireSuperAdminSession(), getSessionToken()]);
   const res = await fetchSuperAdminSystemHealth(token ?? "");
   const health = res.data;
+  const allOk = health ? health.status === "ok" && health.checks.database && health.checks.storage_writable : false;
 
   return (
     <>
       <section className="flex flex-col gap-2">
-        <p className="caption-3 text-accent-strong">Platform Telemetry</p>
-        <h1 className="heading-4 text-fg">System Health &amp; Controls</h1>
+        <p className="caption-3 text-accent-strong">Platform Status</p>
+        <h1 className="heading-4 text-fg">System Health</h1>
         <p className="body-3 text-fg-muted">
-          Live API runtime status, database &amp; upload storage diagnostics, and super-admin session profile.
+          Check that the platform is running normally, see overall activity totals, and review your account.
         </p>
       </section>
 
@@ -34,71 +48,61 @@ async function SystemHealthContent() {
           className="flex items-center gap-3 rounded-xl border border-destructive/40 bg-surface p-6 body-6 text-destructive"
         >
           <AlertCircle aria-hidden="true" className="size-5 shrink-0" />
-          <span>{res.error ?? "System health telemetry is currently unavailable."}</span>
+          <span>{res.error ?? "System status is not available right now. Please try again in a moment."}</span>
         </div>
       ) : (
         <div className="flex flex-col gap-8">
-          <section aria-label="Runtime status" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section aria-label="Platform status" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-border bg-surface p-5">
               <div className="flex items-center justify-between text-fg-muted">
                 <span className="caption-1">Overall Status</span>
-                <Activity aria-hidden="true" className="size-5 text-success" />
+                <Activity aria-hidden="true" className={`size-5 ${allOk ? "text-success" : "text-destructive"}`} />
               </div>
-              <p className="mt-2 heading-5 uppercase text-fg">{health.status}</p>
-              <p className="mt-1 caption-5 text-fg-muted">API v{health.api_version}</p>
+              <StatusLine ok={allOk} okText="All systems working" badText="Needs attention" />
+              <p className="mt-1 caption-5 text-fg-muted">
+                {allOk ? "Businesses can sign in and use the platform." : "Some features may not work. Contact your developer."}
+              </p>
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-5">
               <div className="flex items-center justify-between text-fg-muted">
-                <span className="caption-1">Database Engine</span>
+                <span className="caption-1">Business Records</span>
                 <Database aria-hidden="true" className="size-5 text-accent-strong" />
               </div>
-              <p className="mt-2 flex items-center gap-2 title-2 font-bold text-fg">
-                {health.checks.database ? (
-                  <CheckCircle2 aria-hidden="true" className="size-5 text-success" />
-                ) : (
-                  <AlertCircle aria-hidden="true" className="size-5 text-destructive" />
-                )}
-                <span>{health.checks.database ? "Connected" : "Degraded"}</span>
-              </p>
-              <p className="mt-1 caption-5 text-fg-muted">MySQL / MariaDB UTC+8</p>
+              <StatusLine ok={health.checks.database} okText="Working" badText="Not reachable" />
+              <p className="mt-1 caption-5 text-fg-muted">Customers, invoices, and accounts</p>
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-5">
               <div className="flex items-center justify-between text-fg-muted">
-                <span className="caption-1">Storage &amp; Uploads</span>
+                <span className="caption-1">File Uploads</span>
                 <HardDrive aria-hidden="true" className="size-5 text-accent-strong" />
               </div>
-              <p className="mt-2 flex items-center gap-2 title-2 font-bold text-fg">
-                {health.checks.storage_writable ? (
-                  <CheckCircle2 aria-hidden="true" className="size-5 text-success" />
-                ) : (
-                  <AlertCircle aria-hidden="true" className="size-5 text-destructive" />
-                )}
-                <span>{health.checks.storage_writable ? "Writable" : "Read-only"}</span>
-              </p>
-              <p className="mt-1 caption-5 text-fg-muted">Tenant logos &amp; receipt vault</p>
+              <StatusLine ok={health.checks.storage_writable} okText="Working" badText="Cannot save files" />
+              <p className="mt-1 caption-5 text-fg-muted">Shop logos and expense receipts</p>
             </div>
 
             <div className="rounded-xl border border-border bg-surface p-5">
               <div className="flex items-center justify-between text-fg-muted">
-                <span className="caption-1">Runtime</span>
-                <Server aria-hidden="true" className="size-5 text-accent-strong" />
+                <span className="caption-1">Platform Time</span>
+                <Clock aria-hidden="true" className="size-5 text-accent-strong" />
               </div>
-              <p className="mt-2 title-2 font-bold text-fg tabular-nums">PHP {health.php_version}</p>
-              <p className="mt-1 caption-5 uppercase text-fg-muted">{health.app_env}</p>
+              <p className="mt-2 title-2 font-bold text-fg tabular-nums">
+                {health.server_time ? formatDateTime(health.server_time, user.timezone) : "—"}
+              </p>
+              <p className="mt-1 caption-5 text-fg-muted">{formatTimeZoneLabel(health.timezone)}</p>
             </div>
           </section>
 
-          <section aria-label="Platform volume" className="rounded-xl border border-border bg-surface p-6">
-            <h2 className="title-1 font-semibold text-fg">Operational Totals</h2>
+          <section aria-label="Activity totals" className="rounded-xl border border-border bg-surface p-6">
+            <h2 className="title-1 font-semibold text-fg">Activity Totals</h2>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div className="rounded-lg bg-surface-muted p-4">
-                <dt className="caption-5 text-fg-muted">Active Bearer Sessions</dt>
+                <dt className="caption-5 text-fg-muted">People Signed In</dt>
                 <dd className="mt-1 heading-5 text-fg tabular-nums">{health.counts.active_sessions}</dd>
               </div>
               <div className="rounded-lg bg-surface-muted p-4">
-                <dt className="caption-5 text-fg-muted">Web Inquiries Logged</dt>
+                <dt className="caption-5 text-fg-muted">Customer Inquiries</dt>
                 <dd className="mt-1 heading-5 text-fg tabular-nums">{health.counts.inquiries}</dd>
               </div>
               <div className="rounded-lg bg-surface-muted p-4">
@@ -106,33 +110,27 @@ async function SystemHealthContent() {
                 <dd className="mt-1 heading-5 text-fg tabular-nums">{health.counts.invoices}</dd>
               </div>
               <div className="rounded-lg bg-surface-muted p-4">
-                <dt className="caption-5 text-fg-muted">Hash-Chained Audit Rows</dt>
+                <dt className="caption-5 text-fg-muted">Recorded Activities</dt>
                 <dd className="mt-1 heading-5 text-fg tabular-nums">{health.counts.audit_logs}</dd>
               </div>
             </dl>
           </section>
 
-          <section aria-label="Administrator profile" className="rounded-xl border border-border bg-surface p-6">
+          <section aria-label="Your account" className="rounded-xl border border-border bg-surface p-6">
             <div className="flex items-center gap-2.5">
               <ShieldCheck aria-hidden="true" className="size-5 text-accent-strong" />
-              <h2 className="title-1 font-semibold text-fg">Active Control-Plane Session</h2>
+              <h2 className="title-1 font-semibold text-fg">Your Account</h2>
             </div>
-            <dl className="mt-4 grid gap-4 body-6 sm:grid-cols-3">
+            <dl className="mt-4 grid gap-4 body-6 sm:grid-cols-2">
               <div>
-                <dt className="caption-5 text-fg-muted">Administrator</dt>
+                <dt className="caption-5 text-fg-muted">Signed in as</dt>
                 <dd className="mt-0.5 font-medium text-fg">{user.full_name}</dd>
                 <dd className="caption-5 text-fg-muted">{user.email}</dd>
               </div>
               <div>
-                <dt className="caption-5 text-fg-muted">Preferred Timezone</dt>
-                <dd className="mt-0.5 font-medium text-fg">{user.timezone}</dd>
-                <dd className="caption-5 text-fg-muted">Server default: {health.timezone}</dd>
-              </div>
-              <div>
-                <dt className="caption-5 text-fg-muted">API Server Clock</dt>
-                <dd className="mt-0.5 font-medium text-fg tabular-nums">
-                  {health.server_time ? formatDateTime(health.server_time, user.timezone) : "—"}
-                </dd>
+                <dt className="caption-5 text-fg-muted">Your time zone</dt>
+                <dd className="mt-0.5 font-medium text-fg">{formatTimeZoneLabel(user.timezone)}</dd>
+                <dd className="caption-5 text-fg-muted">Dates and times on these pages use this time zone.</dd>
               </div>
             </dl>
           </section>

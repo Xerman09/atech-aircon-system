@@ -40,7 +40,7 @@ async function SubscriptionsContent({
   const metrics = metricsRes.data;
   const billingTabs = [
     { label: "All Billing", value: "" },
-    { label: `Trialing (${metrics?.subscriptions.trialing ?? 0})`, value: "trialing" },
+    { label: `Free Trial (${metrics?.subscriptions.trialing ?? 0})`, value: "trialing" },
     { label: `Active (${metrics?.subscriptions.active ?? 0})`, value: "active" },
     { label: `Past Due (${metrics?.subscriptions.past_due ?? 0})`, value: "past_due" },
     { label: `Expired (${metrics?.subscriptions.expired ?? 0})`, value: "expired" },
@@ -58,10 +58,10 @@ async function SubscriptionsContent({
     <>
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="caption-3 text-accent-strong">Billing &amp; Tiers</p>
+          <p className="caption-3 text-accent-strong">Billing &amp; Plans</p>
           <h1 className="mt-1 heading-4 text-fg">Subscriptions &amp; Renewals</h1>
           <p className="mt-1 body-3 text-fg-muted">
-            Monitor active plans, expiring trials, past-due accounts, and update subscription tiers.
+            Monitor active plans, expiring trials, past-due accounts, and change subscription plans.
           </p>
         </div>
 
@@ -89,7 +89,7 @@ async function SubscriptionsContent({
       </section>
 
       {metrics && (
-        <section aria-label="Plan tier totals" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-label="Businesses per plan" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tierCards.map((tier) => {
             const activePlan = filters.plan === tier.key;
             return (
@@ -106,10 +106,10 @@ async function SubscriptionsContent({
                     : "border-border bg-surface hover:bg-surface-muted"
                 }`}
               >
-                <p className="caption-3 uppercase text-accent-strong">{tier.label} Tier</p>
+                <p className="caption-3 uppercase text-accent-strong">{tier.label} Plan</p>
                 <p className="mt-2 heading-4 text-fg tabular-nums">{tier.count}</p>
                 <p className="mt-1 caption-5 text-fg-muted">
-                  {activePlan ? "Showing filtered tier" : "Click to filter tenants"}
+                  {activePlan ? "Showing this plan only" : "Click to show these businesses"}
                 </p>
               </Link>
             );

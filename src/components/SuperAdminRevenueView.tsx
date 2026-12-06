@@ -28,7 +28,7 @@ import type { SubscriptionBillingData, SubscriptionBillingFilters, SubscriptionI
 import type { SuperAdminBusiness } from "@/lib/super-admin/businesses";
 import type { PlanDefinition } from "@/lib/super-admin/plans";
 import { DEFAULT_DUE_SOON_DAYS, type SubscriptionDueSoonData } from "@/lib/super-admin/reminders";
-import type { SubscriptionPlan } from "@/lib/super-admin/shared";
+import { planName, subscriptionStatusLabel, type SubscriptionPlan } from "@/lib/super-admin/shared";
 import { METHOD_LABELS, type BillableBusiness } from "./subscription-billing/labels";
 import { SubscriptionBillModal } from "./subscription-billing/SubscriptionBillModal";
 import { SubscriptionDueSoonPanel } from "./subscription-billing/SubscriptionDueSoonPanel";
@@ -163,9 +163,13 @@ export function SuperAdminRevenueView({
         });
       }
     }
-    return Array.from(byId.values()).map((b) => ({
+    const list = Array.from(byId.values());
+    const nameCount = new Map<string, number>();
+    for (const b of list) nameCount.set(b.name, (nameCount.get(b.name) ?? 0) + 1);
+    // Only shops that share a name get their web name added, so each picker entry stays unique.
+    return list.map((b) => ({
       ...b,
-      label: `${b.name} (@${b.slug})`,
+      label: (nameCount.get(b.name) ?? 0) > 1 ? `${b.name} (${b.slug})` : b.name,
     }));
   }, [businesses, data?.unpaid_customers]);
 
@@ -371,7 +375,7 @@ export function SuperAdminRevenueView({
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Shop name, slug, or SUB-00001"
+                placeholder="Shop name or bill number"
                 className="min-h-[44px] w-full rounded-lg border border-border bg-canvas pr-3 pl-10 text-sm text-fg outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20"
               />
             </div>
@@ -476,7 +480,7 @@ export function SuperAdminRevenueView({
 
         <div className="rounded-xl border border-border bg-surface p-5 shadow-sm dark:shadow-none">
           <div className="flex items-center justify-between gap-2">
-            <p className="caption-3 text-fg-muted">Monthly Run Rate (MRR)</p>
+            <p className="caption-3 text-fg-muted">Expected Monthly Fees</p>
             <span className="inline-flex size-9 items-center justify-center rounded-lg bg-accent-subtle text-accent-strong">
               <DollarSign aria-hidden="true" className="size-4" />
             </span>
@@ -497,7 +501,7 @@ export function SuperAdminRevenueView({
             { key: "unpaid", label: `Unpaid Clients (${unpaidCustomers.length})`, icon: AlertTriangle },
             { key: "due", label: `Due Soon (${dueSoon.data?.summary.invoice_count ?? 0})`, icon: BellRing },
             { key: "invoices", label: `Subscription Bills (${meta.total})`, icon: Receipt },
-            { key: "payments", label: `Payment Profit Logs (${payments.length})`, icon: Banknote },
+            { key: "payments", label: `Payments Received (${payments.length})`, icon: Banknote },
             { key: "monthly", label: `Monthly Profit (${monthlyLogs.length})`, icon: Calendar },
           ] as const
         ).map((tab) => {
@@ -583,7 +587,7 @@ export function SuperAdminRevenueView({
                     <tr>
                       <th className="px-4 py-3">Rank &amp; Business</th>
                       <th className="px-4 py-3">Owner Contact</th>
-                      <th className="px-4 py-3">Plan / Sub Status</th>
+                      <th className="px-4 py-3">Plan / Billing</th>
                       <th className="px-4 py-3">Open / Overdue Bills</th>
                       <th className="px-4 py-3">Oldest Due</th>
                       <th className="px-4 py-3 text-right">Unpaid Balance</th>
@@ -600,7 +604,6 @@ export function SuperAdminRevenueView({
                             </span>
                             <div>
                               <p className="font-semibold text-fg">{c.business_name}</p>
-                              <p className="text-xs text-fg-muted">@{c.business_slug}</p>
                             </div>
                           </div>
                         </td>
@@ -611,9 +614,9 @@ export function SuperAdminRevenueView({
                         </td>
                         <td className="px-4 py-3.5 align-top text-xs">
                           <span className="inline-flex rounded-full bg-surface-muted px-2.5 py-0.5 font-semibold uppercase text-fg">
-                            {c.subscription_plan}
+                            {planName(c.subscription_plan)}
                           </span>
-                          <p className="mt-1 text-fg-muted">Status: {c.subscription_status}</p>
+                          <p className="mt-1 text-fg-muted">{subscriptionStatusLabel(c.subscription_status)}</p>
                         </td>
                         <td className="px-4 py-3.5 align-top text-xs">
                           <p className="font-medium text-fg">{c.open_invoice_count} open bill(s)</p>
@@ -650,9 +653,9 @@ export function SuperAdminRevenueView({
                             <button
                               type="button"
                               onClick={() => {
-                                setSearchInput(c.business_slug);
+                                setSearchInput(c.business_name);
                                 setActiveTab("invoices");
-                                applyFilters({ q: c.business_slug, page: 1 });
+                                applyFilters({ q: c.business_name, page: 1 });
                               }}
                               className={buttonClasses("secondary", "sm")}
                             >
@@ -684,7 +687,7 @@ export function SuperAdminRevenueView({
                         <span className="text-xs font-bold text-accent-strong">#{idx + 1} Unpaid</span>
                         <h3 className="title-4 text-fg">{c.business_name}</h3>
                         <p className="text-xs text-fg-muted">
-                          @{c.business_slug} • {c.subscription_plan.toUpperCase()}
+                          {planName(c.subscription_plan)} plan
                         </p>
                       </div>
                       <div className="text-right">
@@ -706,9 +709,9 @@ export function SuperAdminRevenueView({
                       <button
                         type="button"
                         onClick={() => {
-                          setSearchInput(c.business_slug);
+                          setSearchInput(c.business_name);
                           setActiveTab("invoices");
-                          applyFilters({ q: c.business_slug, page: 1 });
+                          applyFilters({ q: c.business_name, page: 1 });
                         }}
                         className={buttonClasses("secondary", "sm", "flex-1")}
                       >
@@ -785,11 +788,10 @@ export function SuperAdminRevenueView({
                         <tr key={inv.id} className="hover:bg-surface-muted/40">
                           <td className="px-4 py-3.5 align-top">
                             <p className="font-mono font-semibold text-fg">{inv.invoice_number}</p>
-                            <p className="text-xs uppercase text-fg-muted">{inv.plan_key}</p>
+                            <p className="text-xs text-fg-muted">{planName(inv.plan_key)} plan</p>
                           </td>
                           <td className="px-4 py-3.5 align-top">
                             <p className="font-semibold text-fg">{inv.business_name}</p>
-                            <p className="text-xs text-fg-muted">@{inv.business_slug}</p>
                           </td>
                           <td className="px-4 py-3.5 align-top text-xs text-fg-muted">
                             {formatDate(inv.billing_period_start, timeZone)} –{" "}
@@ -851,7 +853,7 @@ export function SuperAdminRevenueView({
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="font-mono text-xs font-semibold text-accent-strong">
-                            {inv.invoice_number} • {inv.plan_key.toUpperCase()}
+                            {inv.invoice_number} • {planName(inv.plan_key)} plan
                           </p>
                           <h3 className="title-4 text-fg">{inv.business_name}</h3>
                         </div>
@@ -963,7 +965,6 @@ export function SuperAdminRevenueView({
                         </td>
                         <td className="px-4 py-3.5 align-top">
                           <p className="font-semibold text-fg">{p.business_name}</p>
-                          <p className="text-xs text-fg-muted">@{p.business_slug}</p>
                         </td>
                         <td className="px-4 py-3.5 align-top font-mono text-xs text-fg">
                           {p.invoice_number}

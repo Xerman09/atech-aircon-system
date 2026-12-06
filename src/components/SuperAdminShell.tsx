@@ -22,6 +22,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { formatTimeZoneLabel } from "@/lib/format";
 
 export interface SuperAdminShellProps {
   userName: string;
@@ -105,7 +106,7 @@ export function SuperAdminShell({
 
   const platformItems = [
     {
-      label: "Audit Logs",
+      label: "Activity Log",
       href: "/super-admin/audit-logs",
       icon: ScrollText,
       active: pathname === "/super-admin/audit-logs",
@@ -244,7 +245,7 @@ export function SuperAdminShell({
             <div className="min-w-0">
               <p className="truncate caption-5 font-semibold text-fg">{userName}</p>
               <p className="truncate text-xs text-fg-muted">{userEmail}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-accent-strong">super_admin</p>
+              <p className="mt-0.5 text-[11px] font-medium text-accent-strong">Platform administrator</p>
             </div>
           </div>
         </div>
@@ -301,7 +302,7 @@ export function SuperAdminShell({
             <div className="flex shrink-0 items-center gap-2">
               <span className="hidden items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2.5 py-1 caption-5 font-medium text-fg-muted md:inline-flex">
                 <Clock aria-hidden="true" className="size-3.5 text-accent-strong" />
-                <span>{timeZone}</span>
+                <span>{formatTimeZoneLabel(timeZone)}</span>
               </span>
               <SignOutButton redirectTo="/super-admin/login" />
               <ThemeToggle />

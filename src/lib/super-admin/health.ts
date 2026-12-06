@@ -25,7 +25,7 @@ export async function fetchSuperAdminSystemHealth(token: string): Promise<{
 }> {
   const res = await apiFetch<SystemHealthData>("/super-admin/system-health", { token });
   if (!res.ok || !res.data) {
-    return { data: null, error: res.errorMessage ?? "Unable to load system health telemetry." };
+    return { data: null, error: res.errorMessage ?? "Unable to load the system status." };
   }
   return { data: res.data, error: null };
 }

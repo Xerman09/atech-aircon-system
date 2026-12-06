@@ -161,7 +161,7 @@ describe("SuperAdminRevenueView", () => {
     expect(screen.getAllByText("SUB-00010").length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: /Record Payment/i }).length).toBeGreaterThan(0);
 
-    fireEvent.click(screen.getByRole("tab", { name: /Payment Profit Logs/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Payments Received/i }));
     expect(screen.getAllByText("Manila Frost Services").length).toBeGreaterThan(0);
     expect(screen.getAllByText(/GC-99881/).length).toBeGreaterThan(0);
 

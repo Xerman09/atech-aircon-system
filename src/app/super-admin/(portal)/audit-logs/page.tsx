@@ -28,9 +28,9 @@ async function AuditLogsContent({
     <>
       <section className="flex flex-col gap-2">
         <p className="caption-3 text-accent-strong">Security &amp; Compliance</p>
-        <h1 className="heading-4 text-fg">Platform Audit Logs</h1>
+        <h1 className="heading-4 text-fg">Activity Log</h1>
         <p className="body-3 text-fg-muted">
-          Tamper-evident chronological activity log across tenant approvals, plan changes, billing updates, and sign-ins.
+          A protected record of everything that happens on the platform: sign-ins, business approvals, plan changes, and billing.
         </p>
       </section>
 

@@ -4,6 +4,13 @@
  * Import from a feature module directly; this barrel keeps `@/lib/super-admin` working.
  */
 export type { BusinessStatus, SubscriptionPlan, SubscriptionStatus } from "./shared";
+export {
+  BUSINESS_STATUS_LABELS,
+  PLAN_NAMES,
+  SUBSCRIPTION_STATUS_LABELS,
+  planName,
+  subscriptionStatusLabel,
+} from "./shared";
 export * from "./metrics";
 export * from "./businesses";
 export * from "./plans";

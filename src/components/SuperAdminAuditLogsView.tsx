@@ -14,7 +14,13 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import { formatDateTime } from "@/lib/format";
-import type { AuditLogFilters, AuditLogItem, AuditLogsMeta } from "@/lib/super-admin/audit";
+import {
+  describeAuditAction,
+  describeAuditEntity,
+  type AuditLogFilters,
+  type AuditLogItem,
+  type AuditLogsMeta,
+} from "@/lib/super-admin/audit";
 
 export interface SuperAdminAuditLogsViewProps {
   items: AuditLogItem[];
@@ -71,15 +77,18 @@ export function SuperAdminAuditLogsView({
   }, [searchInput]);
 
   const hasFilters = Boolean(filters.q || filters.action);
+  // The filter shows plain-language names; the URL and API still use the event key.
+  const actionLabels = meta.actions.map(describeAuditAction);
+  const labelToAction = new Map(meta.actions.map((a) => [describeAuditAction(a), a]));
 
   return (
     <div className="flex flex-col gap-6">
       {/* Search & Filter Controls */}
-      <section aria-label="Filter audit logs" className="rounded-xl border border-border bg-surface p-5 shadow-sm dark:shadow-none">
+      <section aria-label="Filter activity" className="rounded-xl border border-border bg-surface p-5 shadow-sm dark:shadow-none">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label htmlFor="audit-search" className="title-4 text-fg">
-              Search audit events
+              Search activity
             </label>
             <div className="relative">
               <Search
@@ -91,7 +100,7 @@ export function SuperAdminAuditLogsView({
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Action, business name, actor email, or request ID"
+                placeholder="Business name or email address"
                 className="min-h-11 w-full rounded-lg border border-border-strong bg-surface py-2 pr-10 pl-10 text-base text-fg placeholder:text-fg-muted focus-visible:outline-3 focus-visible:outline-ring"
               />
               {searchInput && (
@@ -111,17 +120,17 @@ export function SuperAdminAuditLogsView({
           </div>
 
           <Combobox
-            label="Event Action"
-            allLabel="All event actions"
-            options={meta.actions}
-            value={filters.action ?? ""}
-            onChange={(v) => applyFilters({ action: v, page: 1 })}
+            label="Activity"
+            allLabel="All activity"
+            options={actionLabels}
+            value={filters.action ? describeAuditAction(filters.action) : ""}
+            onChange={(v) => applyFilters({ action: v ? (labelToAction.get(v) ?? "") : "", page: 1 })}
           />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
           <p className="body-6 text-fg-muted tabular-nums">
-            {isPending ? "Updating audit log feed..." : `${meta.total} recorded audit ${meta.total === 1 ? "event" : "events"}`}
+            {isPending ? "Updating activity..." : `${meta.total} recorded ${meta.total === 1 ? "activity" : "activities"}`}
           </p>
           {hasFilters && (
             <button
@@ -160,7 +169,7 @@ export function SuperAdminAuditLogsView({
         <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-surface p-10 text-center">
           <ScrollText aria-hidden="true" className="size-8 text-accent-strong" />
           <p className="title-3 font-semibold text-fg">
-            {hasFilters ? "No audit events match your filters" : "No audit events recorded yet"}
+            {hasFilters ? "No activity matches your filters" : "No activity recorded yet"}
           </p>
         </div>
       ) : (
@@ -169,11 +178,11 @@ export function SuperAdminAuditLogsView({
             <table className="w-full border-collapse text-left">
               <thead className="border-b border-border bg-surface-muted caption-3 text-fg-muted uppercase">
                 <tr>
-                  <th className="px-4 py-3">Timestamp</th>
-                  <th className="px-4 py-3">Action</th>
-                  <th className="px-4 py-3">Actor</th>
+                  <th className="px-4 py-3">Date &amp; Time</th>
+                  <th className="px-4 py-3">Activity</th>
+                  <th className="px-4 py-3">Done By</th>
                   <th className="px-4 py-3">Business</th>
-                  <th className="px-4 py-3">Target &amp; Request ID</th>
+                  <th className="px-4 py-3">Record</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -184,26 +193,17 @@ export function SuperAdminAuditLogsView({
                     </td>
                     <td className="px-4 py-3.5">
                       <span className="inline-flex rounded-md border border-border bg-surface-muted px-2.5 py-0.5 caption-5 font-semibold text-fg">
-                        {item.action}
+                        {describeAuditAction(item.action)}
                       </span>
                     </td>
                     <td className="px-4 py-3.5">
-                      <p className="body-6 font-medium text-fg">{item.actor_name ?? "System / CLI"}</p>
-                      <p className="caption-5 text-fg-muted">{item.actor_email ?? item.ip_address ?? "—"}</p>
+                      <p className="body-6 font-medium text-fg">{item.actor_name ?? "System"}</p>
+                      {item.actor_email && <p className="caption-5 text-fg-muted">{item.actor_email}</p>}
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="body-6 font-medium text-fg">{item.business_name ?? "Platform"}</p>
-                      {item.business_slug && (
-                        <p className="caption-5 text-fg-muted">/sites/{item.business_slug}</p>
-                      )}
                     </td>
-                    <td className="px-4 py-3.5 caption-5 text-fg-muted tabular-nums">
-                      <p className="text-fg">
-                        {item.entity_type ?? "event"}
-                        {item.entity_id !== null ? ` #${item.entity_id}` : ""}
-                      </p>
-                      {item.request_id && <p className="truncate max-w-44">{item.request_id}</p>}
-                    </td>
+                    <td className="px-4 py-3.5 body-6 text-fg-muted">{describeAuditEntity(item.entity_type) ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -215,25 +215,25 @@ export function SuperAdminAuditLogsView({
               <article key={item.id} className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex rounded-md border border-border bg-surface-muted px-2 py-0.5 caption-5 font-semibold text-fg">
-                    {item.action}
+                    {describeAuditAction(item.action)}
                   </span>
                   <span className="caption-5 text-fg-muted tabular-nums">
                     {item.created_at ? formatDateTime(item.created_at, timeZone) : "—"}
                   </span>
                 </div>
                 <p className="body-6 font-medium text-fg">
-                  {item.actor_name ?? "System / CLI"}
+                  {item.actor_name ?? "System"}
                   {item.business_name ? ` • ${item.business_name}` : ""}
                 </p>
-                {item.request_id && (
-                  <p className="truncate caption-5 text-fg-muted tabular-nums">Req: {item.request_id}</p>
+                {describeAuditEntity(item.entity_type) && (
+                  <p className="caption-5 text-fg-muted">{describeAuditEntity(item.entity_type)}</p>
                 )}
               </article>
             ))}
           </div>
 
           {meta.total_pages > 1 && (
-            <nav aria-label="Audit pagination" className="flex flex-wrap items-center justify-between gap-3">
+            <nav aria-label="Activity pages" className="flex flex-wrap items-center justify-between gap-3">
               <p className="body-6 text-fg-muted tabular-nums">
                 Page {meta.page} of {meta.total_pages}
               </p>

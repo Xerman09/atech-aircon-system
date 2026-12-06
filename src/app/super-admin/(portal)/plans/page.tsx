@@ -11,10 +11,10 @@ async function PlansContent() {
   return (
     <>
       <section className="flex flex-col gap-2">
-        <p className="caption-3 text-accent-strong">Plan Matrix</p>
-        <h1 className="heading-4 text-fg">Plans &amp; Module Entitlements</h1>
+        <p className="caption-3 text-accent-strong">Subscription Plans</p>
+        <h1 className="heading-4 text-fg">Plans &amp; Features</h1>
         <p className="body-3 text-fg-muted">
-          Configure included operations modules, user quotas, pricing, and branding rights per SaaS tier.
+          Set the price, user limit, branding options, and included features for each plan.
         </p>
       </section>
 

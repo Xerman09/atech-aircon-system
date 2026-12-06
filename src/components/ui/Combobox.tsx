@@ -14,13 +14,26 @@ export interface ComboboxProps {
   /** Shown instead of the options while they load. */
   loading?: boolean;
   placeholder?: string;
+  /** Display text for each option value, e.g. { past_due: "Past due" }. Values without an entry show as-is. */
+  optionLabels?: Record<string, string>;
 }
 
 /**
  * Searchable select (ARIA combobox inside a popover). Every dropdown on the platform uses this instead of
  * a native <select>. Keyboard: Enter/Space/ArrowDown opens, arrows move, Enter selects, Escape closes.
  */
-export function Combobox({ label, allLabel, options, value, onChange, disabled, loading, placeholder = "Type to filter" }: ComboboxProps) {
+export function Combobox({
+  label,
+  allLabel,
+  options,
+  value,
+  onChange,
+  disabled,
+  loading,
+  placeholder = "Type to filter",
+  optionLabels,
+}: ComboboxProps) {
+  const labelFor = (v: string) => optionLabels?.[v] ?? v;
   const id = useId();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("");
@@ -37,9 +50,10 @@ export function Combobox({ label, allLabel, options, value, onChange, disabled, 
 
   const items = useMemo(() => {
     const f = filter.trim().toLocaleLowerCase();
-    const matched = f ? options.filter((o) => o.toLocaleLowerCase().includes(f)) : options;
-    return [{ value: "", label: allLabel }, ...matched.map((o) => ({ value: o, label: o }))];
-  }, [options, filter, allLabel]);
+    const text = (o: string) => optionLabels?.[o] ?? o;
+    const matched = f ? options.filter((o) => text(o).toLocaleLowerCase().includes(f)) : options;
+    return [{ value: "", label: allLabel }, ...matched.map((o) => ({ value: o, label: text(o) }))];
+  }, [options, filter, allLabel, optionLabels]);
 
   useEffect(() => {
     if (!open) return;
@@ -117,7 +131,7 @@ export function Combobox({ label, allLabel, options, value, onChange, disabled, 
         className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2 text-left body-3 text-fg transition-colors duration-300 ease-base hover:bg-surface-muted disabled:opacity-50"
       >
         <span id={`${id}-value`} className={`truncate ${value ? "" : "text-fg-muted"}`}>
-          {value || allLabel}
+          {value ? labelFor(value) : allLabel}
         </span>
         <ChevronDown aria-hidden="true" className={`size-5 shrink-0 text-fg-muted transition-transform duration-500 ease-base ${open ? "rotate-180" : ""}`} />
       </button>

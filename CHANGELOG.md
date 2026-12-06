@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.19.1] - 2026-12-06
+### Changed
+- **Super admin portal uses plain language throughout:**
+  - The sidebar card shows "Platform administrator" instead of the role key. The top bar shows "Manila time (GMT+8)" instead of the time zone identifier.
+  - **Activity Log** (formerly Audit Logs) shows readable activity names such as "Signed in" and "Payment reminder emailed", and the "Activity" filter uses the same names. It no longer shows record numbers, request IDs, IP addresses or site paths.
+  - **System Health** shows "All systems working", business records and file upload status, platform time, activity totals and your account. It no longer shows the API or PHP version, the environment name, the database engine or session-token wording.
+  - **Business lists** no longer show `/sites/...` paths. Plan and billing status show as names ("Pro", "Free trial", "Past due") in badges, dropdowns and filters. The details dialog shows "Manila time (GMT+8) · Philippine peso".
+  - **Plans** no longer show build phase tags. "Wildcard subdomain" and "path routing" now read "Own web address" and "Shared web address", and the edit dialog fields are reworded.
+  - **Revenue** no longer shows `@shop-handle` lines or raw plan and status keys. "MRR" is now "Expected Monthly Fees". The bill picker adds a shop's web name only when two shops share a name.
+  - **Due Soon** shows test-mode and email-not-set-up notices in plain words, with no server paths or settings names. A failed attempt no longer shows the raw mail server error.
+  - **Super admin login page** wording no longer mentions the role key, HttpOnly, control plane or the command-line setup command.
+- Tests updated, and new checks confirm that raw codes, request IDs and IP addresses stay off screen. 82 passing.
+
 ## [0.19.0] - 2026-12-06
 ### Added
 - **Due Soon tab on `/super-admin/revenue`:** lists every open subscription bill due from today through a selectable window (next 3, 7, 14 or 30 days; `?due_days=` in the URL opens the tab directly). Each row shows the business, who the reminder goes to (active admins and the business contact email), the bill, a due badge (Due today / Due tomorrow / In N days), balance, and the last reminder sent or a failed attempt.

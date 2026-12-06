@@ -90,7 +90,7 @@ export function SuperAdminPlansView({
       });
       startTransition(() => router.refresh());
     } else {
-      setFeedback({ type: "error", message: res.error ?? "Failed to update module entitlement." });
+      setFeedback({ type: "error", message: res.error ?? "Could not update this feature for the plan. Please try again." });
     }
   }
 
@@ -185,11 +185,11 @@ export function SuperAdminPlansView({
             <div>
               <div className="flex items-center justify-between gap-2">
                 <span className="rounded-md bg-surface-muted px-2 py-0.5 caption-5 font-semibold uppercase text-accent-strong">
-                  {plan.plan_key}
+                  Plan
                 </span>
                 <span className="inline-flex items-center gap-1 caption-5 text-fg-muted tabular-nums">
                   <Building2 aria-hidden="true" className="size-3.5" />
-                  <span>{plan.business_count} shops</span>
+                  <span>{plan.business_count} {plan.business_count === 1 ? "shop" : "shops"}</span>
                 </span>
               </div>
               <h2 className="mt-3 title-2 font-bold text-fg">{plan.name}</h2>
@@ -198,13 +198,13 @@ export function SuperAdminPlansView({
               <p className="mt-4 title-3 font-bold text-fg tabular-nums">
                 {plan.monthly_price_php !== null
                   ? `${formatMoney(plan.monthly_price_php, "PHP")} / mo`
-                  : "Unpublished (TBD)"}
+                  : "Price not set yet"}
               </p>
 
               <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3 caption-5 text-fg-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <Users aria-hidden="true" className="size-3.5 text-accent-strong" />
-                  <span>{plan.max_users !== null ? `Up to ${plan.max_users} users` : "Unlimited users"}</span>
+                  <span>{plan.max_users !== null ? `Up to ${plan.max_users} ${plan.max_users === 1 ? "user" : "users"}` : "Unlimited users"}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Palette aria-hidden="true" className="size-3.5 text-accent-strong" />
@@ -212,7 +212,7 @@ export function SuperAdminPlansView({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Globe aria-hidden="true" className="size-3.5 text-accent-strong" />
-                  <span>{plan.allow_subdomain ? "Wildcard subdomain included" : "Path routing only"}</span>
+                  <span>{plan.allow_subdomain ? "Own web address included" : "Shared web address"}</span>
                 </span>
               </div>
             </div>
@@ -235,9 +235,9 @@ export function SuperAdminPlansView({
           <div className="flex items-center gap-2.5">
             <Layers aria-hidden="true" className="size-5 text-accent-strong" />
             <div>
-              <h2 className="title-2 font-semibold text-fg">Module Entitlements Matrix</h2>
+              <h2 className="title-2 font-semibold text-fg">Features by Plan</h2>
               <p className="caption-5 text-fg-muted">
-                Toggle which client operations modules are unlocked per subscription tier.
+                Turn features on or off for each subscription plan.
               </p>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function SuperAdminPlansView({
         <table className="w-full border-collapse text-left">
           <thead className="border-b border-border bg-surface-muted caption-3 text-fg-muted uppercase">
             <tr>
-              <th className="px-6 py-3">Client Module</th>
+              <th className="px-6 py-3">Feature</th>
               {plans.map((p) => (
                 <th key={p.plan_key} className="px-4 py-3 text-center">
                   {p.name}
@@ -263,7 +263,6 @@ export function SuperAdminPlansView({
                     <span className="rounded border border-border bg-surface-muted px-2 py-0.5 text-[11px] font-medium text-fg-muted">
                       {mod.category}
                     </span>
-                    <span className="text-[11px] font-semibold text-accent-strong">{mod.phase}</span>
                   </div>
                   <p className="mt-1 caption-5 text-fg-muted">{mod.description}</p>
                 </td>
@@ -353,14 +352,14 @@ export function SuperAdminPlansView({
           <div className="w-full max-w-lg rounded-2xl border border-border bg-surface p-6 shadow-lg sm:p-8">
             <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
               <div>
-                <p className="caption-3 uppercase text-accent-strong">{editTarget.plan_key} Tier</p>
+                <p className="caption-3 uppercase text-accent-strong">Plan Settings</p>
                 <h2 id="edit-tier-title" className="mt-1 heading-6 text-fg">
                   Configure {editTarget.name}
                 </h2>
               </div>
               <button
                 type="button"
-                aria-label="Close tier modal"
+                aria-label="Close plan settings"
                 onClick={() => setEditTarget(null)}
                 className="inline-flex size-11 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-muted hover:text-fg"
               >
@@ -386,7 +385,7 @@ export function SuperAdminPlansView({
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="tier-tagline" className="title-4 text-fg">
-                  Audience / Tagline
+                  Short description
                 </label>
                 <input
                   id="tier-tagline"
@@ -401,7 +400,7 @@ export function SuperAdminPlansView({
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="tier-price" className="title-4 text-fg">
-                    Monthly Price (PHP, blank = TBD)
+                    Monthly price in pesos (leave blank if not set yet)
                   </label>
                   <input
                     id="tier-price"
@@ -410,13 +409,13 @@ export function SuperAdminPlansView({
                     step="0.01"
                     value={tierPrice}
                     onChange={(e) => setTierPrice(e.target.value)}
-                    placeholder="Unpublished"
+                    placeholder="Not set"
                     className="min-h-11 rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg tabular-nums"
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="tier-users" className="title-4 text-fg">
-                    Max Users (blank = Unlimited)
+                    Maximum users (leave blank for unlimited)
                   </label>
                   <input
                     id="tier-users"
@@ -448,7 +447,7 @@ export function SuperAdminPlansView({
                     onChange={(e) => setTierSubdomain(e.target.checked)}
                     className="size-4 accent-[var(--primary)]"
                   />
-                  <span>Allow dedicated wildcard subdomain routing</span>
+                  <span>Give shops their own web address (yourshop.aircon.atech.com)</span>
                 </label>
               </div>
 
@@ -470,7 +469,7 @@ export function SuperAdminPlansView({
                   ) : (
                     <Save aria-hidden="true" className="size-4" />
                   )}
-                  <span>Save tier settings</span>
+                  <span>Save plan settings</span>
                 </button>
               </div>
             </form>

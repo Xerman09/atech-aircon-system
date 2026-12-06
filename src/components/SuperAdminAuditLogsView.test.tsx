@@ -41,9 +41,14 @@ describe("SuperAdminAuditLogsView", () => {
       />,
     );
 
-    expect(screen.getAllByText("super_admin.plan.updated").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Plan settings changed").length).toBeGreaterThan(0);
     expect(screen.getAllByText("ATech Root").length).toBeGreaterThan(0);
-    expect(screen.getByText(/plan_definition #2/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Search audit events/i)).toBeInTheDocument();
+    expect(screen.getAllByText("Plan").length).toBeGreaterThan(0);
+    expect(screen.getByLabelText(/Search activity/i)).toBeInTheDocument();
+    // No internal keys, record numbers, request IDs, or IP addresses on screen.
+    expect(screen.queryByText(/super_admin\./)).not.toBeInTheDocument();
+    expect(screen.queryByText(/req-abc-123/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/#2/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/127\.0\.0\.1/)).not.toBeInTheDocument();
   });
 });

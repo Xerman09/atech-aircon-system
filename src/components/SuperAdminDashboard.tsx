@@ -22,10 +22,17 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatTimeZoneLabel } from "@/lib/format";
 import type { BusinessFilters, BusinessesMeta, SuperAdminBusiness } from "@/lib/super-admin/businesses";
 import type { PlatformMetrics } from "@/lib/super-admin/metrics";
-import type { BusinessStatus, SubscriptionPlan, SubscriptionStatus } from "@/lib/super-admin/shared";
+import {
+  BUSINESS_STATUS_LABELS,
+  PLAN_NAMES,
+  SUBSCRIPTION_STATUS_LABELS,
+  type BusinessStatus,
+  type SubscriptionPlan,
+  type SubscriptionStatus,
+} from "@/lib/super-admin/shared";
 import {
   updateBusinessStatusAction,
   updateBusinessSubscriptionAction,
@@ -40,6 +47,12 @@ const SUB_STATUS_OPTIONS: SubscriptionStatus[] = [
   "cancelled",
   "expired",
 ];
+
+const CURRENCY_NAMES: Record<string, string> = { PHP: "Philippine peso", USD: "US dollar" };
+
+function currencyName(code: string): string {
+  return CURRENCY_NAMES[code] ?? code;
+}
 
 function StatusBadge({ status }: { status: BusinessStatus }) {
   if (status === "active") {
@@ -75,7 +88,7 @@ function StatusBadge({ status }: { status: BusinessStatus }) {
 }
 
 function SubscriptionBadge({ plan, status }: { plan: SubscriptionPlan; status: SubscriptionStatus }) {
-  const statusLabel = status.replace("_", " ");
+  const statusLabel = SUBSCRIPTION_STATUS_LABELS[status] ?? status;
   const tone =
     status === "active"
       ? "text-success"
@@ -87,9 +100,9 @@ function SubscriptionBadge({ plan, status }: { plan: SubscriptionPlan; status: S
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       <span className="rounded-md border border-border bg-surface px-2 py-0.5 caption-5 font-semibold uppercase text-fg">
-        {plan}
+        {PLAN_NAMES[plan] ?? plan}
       </span>
-      <span className={`caption-5 font-medium capitalize ${tone}`}>{statusLabel}</span>
+      <span className={`caption-5 font-medium ${tone}`}>{statusLabel}</span>
     </div>
   );
 }
@@ -313,7 +326,7 @@ export function SuperAdminDashboard({
             </div>
             <p className="mt-2 heading-4 text-fg tabular-nums">{metrics.businesses.pending}</p>
             <p className="mt-1 caption-5 text-accent-strong">
-              {filters.status === "pending" ? "Showing pending queue" : "Click to filter pending"}
+              {filters.status === "pending" ? "Showing pending businesses" : "Click to show only these"}
             </p>
           </button>
 
@@ -324,13 +337,13 @@ export function SuperAdminDashboard({
             </div>
             <p className="mt-2 heading-4 text-fg tabular-nums">{metrics.businesses.active}</p>
             <p className="mt-1 caption-5 text-fg-muted tabular-nums">
-              {metrics.subscriptions.active} paid active &middot; {metrics.subscriptions.trialing} trialing
+              {metrics.subscriptions.active} paying &middot; {metrics.subscriptions.trialing} on free trial
             </p>
           </div>
 
           <div className="rounded-xl border border-border bg-surface p-5 shadow-sm dark:shadow-none">
             <div className="flex items-center justify-between text-fg-muted">
-              <span className="caption-1">Tenant Users</span>
+              <span className="caption-1">Shop Users</span>
               <Users aria-hidden="true" className="size-5 text-accent-strong" />
             </div>
             <p className="mt-2 heading-4 text-fg tabular-nums">{metrics.users.total}</p>
@@ -387,7 +400,7 @@ export function SuperAdminDashboard({
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Name, slug, email, or city"
+                placeholder="Business name, email, or city"
                 className="min-h-11 w-full rounded-lg border border-border-strong bg-surface py-2 pr-10 pl-10 text-base text-fg placeholder:text-fg-muted focus-visible:outline-3 focus-visible:outline-ring"
               />
               {searchInput && (
@@ -410,6 +423,7 @@ export function SuperAdminDashboard({
             label="Account Status"
             allLabel="All statuses"
             options={STATUS_OPTIONS}
+            optionLabels={BUSINESS_STATUS_LABELS}
             value={filters.status ?? ""}
             onChange={(v) => applyFilters({ status: v, page: 1 })}
           />
@@ -418,6 +432,7 @@ export function SuperAdminDashboard({
             label="Subscription Plan"
             allLabel="All plans"
             options={PLAN_OPTIONS}
+            optionLabels={PLAN_NAMES}
             value={filters.plan ?? ""}
             onChange={(v) => applyFilters({ plan: v, page: 1 })}
           />
@@ -426,6 +441,7 @@ export function SuperAdminDashboard({
             label="Billing Status"
             allLabel="All billing statuses"
             options={SUB_STATUS_OPTIONS}
+            optionLabels={SUBSCRIPTION_STATUS_LABELS}
             value={filters.subscription_status ?? ""}
             onChange={(v) => applyFilters({ subscription_status: v, page: 1 })}
           />
@@ -516,7 +532,6 @@ export function SuperAdminDashboard({
                           <div className="flex flex-col gap-0.5">
                             <span className="title-3 font-semibold text-fg">{biz.name}</span>
                             <div className="flex items-center gap-2 caption-5 text-fg-muted">
-                              <span>/sites/{biz.slug}</span>
                               {(biz.status === "active" || biz.status === "pending") && (
                                 <Link
                                   href={`/sites/${biz.slug}`}
@@ -631,7 +646,6 @@ export function SuperAdminDashboard({
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h3 className="title-3 font-semibold text-fg">{biz.name}</h3>
-                        <p className="caption-5 text-fg-muted">/sites/{biz.slug}</p>
                       </div>
                       <StatusBadge status={biz.status} />
                     </div>
@@ -840,6 +854,7 @@ export function SuperAdminDashboard({
                 label="Subscription Plan"
                 allLabel="Select a plan"
                 options={PLAN_OPTIONS}
+                optionLabels={PLAN_NAMES}
                 value={subPlan}
                 onChange={(v) => {
                   if (v) setSubPlan(v as SubscriptionPlan);
@@ -850,6 +865,7 @@ export function SuperAdminDashboard({
                 label="Billing Status"
                 allLabel="Select a billing status"
                 options={SUB_STATUS_OPTIONS}
+                optionLabels={SUBSCRIPTION_STATUS_LABELS}
                 value={subStatus}
                 onChange={(v) => {
                   if (v) setSubStatus(v as SubscriptionStatus);
@@ -910,7 +926,6 @@ export function SuperAdminDashboard({
                 <h2 id="detail-modal-title" className="mt-1 heading-6 text-fg">
                   {detailTarget.name}
                 </h2>
-                <p className="mt-0.5 caption-5 text-fg-muted">/sites/{detailTarget.slug}</p>
               </div>
               <button
                 type="button"
@@ -957,9 +972,10 @@ export function SuperAdminDashboard({
                 </dd>
               </div>
               <div>
-                <dt className="caption-5 text-fg-muted">Locale &amp; Team</dt>
+                <dt className="caption-5 text-fg-muted">Time Zone, Currency &amp; Team</dt>
                 <dd className="mt-0.5 text-fg tabular-nums">
-                  {detailTarget.timezone} &middot; {detailTarget.currency} &middot; {detailTarget.user_count}{" "}
+                  {formatTimeZoneLabel(detailTarget.timezone)} &middot; {currencyName(detailTarget.currency)} &middot;{" "}
+                  {detailTarget.user_count}{" "}
                   {detailTarget.user_count === 1 ? "user" : "users"}
                 </dd>
               </div>

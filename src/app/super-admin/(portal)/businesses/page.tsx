@@ -49,10 +49,10 @@ async function BusinessesDirectoryContent({
     <>
       <section className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="caption-3 text-accent-strong">Tenant Directory</p>
+          <p className="caption-3 text-accent-strong">Business Directory</p>
           <h1 className="mt-1 heading-4 text-fg">Registered Businesses</h1>
           <p className="mt-1 body-3 text-fg-muted">
-            Inspect tenant details, approve new shops, and manage account lifecycle actions.
+            View business details, approve new shops, and suspend or reactivate accounts.
           </p>
         </div>
 

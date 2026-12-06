@@ -76,7 +76,8 @@ describe("SuperAdminPlansView", () => {
 
     render(<SuperAdminPlansView initialPlans={PLANS} moduleCatalog={MODULES} error={null} />);
 
-    expect(screen.getByText("Unpublished (TBD)")).toBeInTheDocument();
+    expect(screen.getByText("Price not set yet")).toBeInTheDocument();
+    expect(screen.queryByText(/Phase \d/)).not.toBeInTheDocument();
     expect(screen.getByText(/₱1,499\.00 \/ mo/)).toBeInTheDocument();
 
     await user.click(
@@ -97,10 +98,10 @@ describe("SuperAdminPlansView", () => {
       error: null,
     });
     await user.click(screen.getByRole("button", { name: /^Edit Pro$/i }));
-    const maxUsersInput = screen.getByLabelText(/Max Users/i);
+    const maxUsersInput = screen.getByLabelText(/Maximum users/i);
     await user.clear(maxUsersInput);
     await user.type(maxUsersInput, "25");
-    await user.click(screen.getByRole("button", { name: /Save tier settings/i }));
+    await user.click(screen.getByRole("button", { name: /Save plan settings/i }));
 
     expect(updatePlanMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ planKey: "pro", max_users: 25 }),

@@ -49,7 +49,7 @@ async function RevenueContent({
         <p className="caption-3 text-accent-strong">Subscription Billing &amp; Collections</p>
         <h1 className="heading-4 text-fg">Revenue Profit Logs &amp; Unpaid Clients</h1>
         <p className="body-3 text-fg-muted">
-          Track collected SaaS subscription fee profits, rank client aircon shops with overdue or unpaid balances, remind shops whose bills are coming due, issue bills, and record payments.
+          Track subscription payments collected, see which shops have unpaid or overdue bills, remind shops whose bills are coming due, issue bills, and record payments.
         </p>
       </section>
 

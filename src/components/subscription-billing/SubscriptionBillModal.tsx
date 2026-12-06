@@ -113,7 +113,7 @@ export function SubscriptionBillModal({
               Issue Subscription Bill
             </h2>
             <p className="body-4 mt-1 text-fg-muted">
-              Create a recurring SaaS fee invoice for a registered aircon shop.
+              Create a subscription bill for a registered aircon shop.
             </p>
           </div>
           <button
@@ -246,7 +246,7 @@ export function SubscriptionBillModal({
               maxLength={500}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Monthly SaaS fee billing"
+              placeholder="Monthly subscription fee"
               className="min-h-[44px] w-full rounded-lg border border-border bg-canvas px-3 text-sm text-fg"
             />
           </div>

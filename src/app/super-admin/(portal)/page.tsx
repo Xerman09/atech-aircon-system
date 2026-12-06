@@ -40,7 +40,7 @@ async function SuperAdminContent({
   return (
     <>
       <section className="flex flex-col gap-2">
-        <p className="caption-3 text-accent-strong">Platform Command Center</p>
+        <p className="caption-3 text-accent-strong">Overview</p>
         <h1 className="heading-4 text-fg">Registered Businesses &amp; Platform Metrics</h1>
         <p className="body-3 text-fg-muted">
           Signed in as <span className="font-medium text-fg">{user.full_name}</span> ({user.email})
