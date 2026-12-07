@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.19.2] - 2026-12-08
+### Fixed
+- Super admin login page now shows "Manila time (GMT+8)" instead of the raw time zone identifier "Asia/Manila (UTC+8)".
+
 ## [0.19.1] - 2026-12-06
 ### Changed
 - **Super admin portal uses plain language throughout:**

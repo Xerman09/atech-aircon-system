@@ -100,7 +100,7 @@ async function SuperAdminLoginContent({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-4 text-xs opacity-80">
-              <span>Asia/Manila (UTC+8)</span>
+              <span>Manila time (GMT+8)</span>
               <span>Data Privacy Act (RA 10173) ready</span>
             </div>
           </aside>
