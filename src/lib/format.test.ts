@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatDateTime, formatMoney } from "./format";
+import { formatDate, formatDateTime, formatMoney, todayInTimeZone } from "./format";
 
 describe("formatMoney", () => {
   it("formats pesos with symbol, separators and two decimals", () => {
@@ -34,5 +34,11 @@ describe("formatDate", () => {
 
   it("rejects invalid dates", () => {
     expect(() => formatDate("not a date")).toThrow(RangeError);
+  });
+
+  it("formats today's YYYY-MM-DD calendar date in Asia/Manila instead of UTC", () => {
+    const earlyMorningPht = new Date("2026-11-30T17:30:00Z"); // Dec 1, 2026 01:30 AM PHT
+    expect(todayInTimeZone("Asia/Manila", earlyMorningPht)).toBe("2026-12-01");
+    expect(todayInTimeZone("UTC", earlyMorningPht)).toBe("2026-11-30");
   });
 });

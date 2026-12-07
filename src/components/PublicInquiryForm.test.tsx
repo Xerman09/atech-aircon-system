@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { PublicInquiryForm } from "./PublicInquiryForm";
+import { STOREFRONT_SELECT_EVENT } from "./StorefrontActionLink";
 
 const submitMock = vi.fn();
 vi.mock("@/lib/inquiry-actions", () => ({
@@ -57,5 +58,25 @@ describe("PublicInquiryForm", () => {
     const status = await screen.findByRole("status");
     expect(status).toHaveTextContent("INQ-42");
     expect(status).toHaveTextContent("Dec 15, 2026");
+  });
+
+  it("preselects service and populates empty notes when storefront-select event fires", async () => {
+    render(<PublicInquiryForm slug="breeze-ph" businessName="Breeze PH" timeZone="Asia/Manila" />);
+
+    await act(async () => {
+      window.dispatchEvent(
+        new CustomEvent(STOREFRONT_SELECT_EVENT, {
+          detail: {
+            serviceCode: "unit_purchase",
+            note: "Unit inquiry: Daikin D-Smart 1.5HP",
+          },
+        }),
+      );
+    });
+
+    expect(screen.getByText("Aircon Unit Purchase")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Unit Details or Notes/i)).toHaveValue(
+      "Unit inquiry: Daikin D-Smart 1.5HP",
+    );
   });
 });

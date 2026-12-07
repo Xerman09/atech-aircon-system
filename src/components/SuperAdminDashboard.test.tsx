@@ -123,6 +123,11 @@ describe("SuperAdminDashboard", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent(/Subscription Management/i);
     await user.click(screen.getByRole("button", { name: /Save subscription/i }));
     expect(updateSubscriptionMock).toHaveBeenCalled();
+
+    await user.click(screen.getAllByRole("button", { name: /Inspect North Cool Services/i })[0]);
+    expect(screen.getByRole("dialog")).toHaveTextContent(/Business Profile/i);
+    expect(screen.getByRole("dialog")).toHaveTextContent("carlo@northcool.ph");
+    await user.click(screen.getByRole("button", { name: /Close details modal/i }));
   });
 
   it("shows empty and error states with clear actions", () => {

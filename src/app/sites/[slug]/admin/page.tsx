@@ -8,6 +8,7 @@ import {
   ExternalLink,
   FileSpreadsheet,
   Inbox,
+  Lock,
   Receipt,
   Settings,
   Snowflake,
@@ -25,65 +26,76 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchTenantDashboard } from "@/lib/dashboard";
 import { formatDateTime } from "@/lib/format";
+import { fetchTenantModules, isModuleEnabled, type ModuleKey } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
-const UPCOMING_MODULES = [
+const UPCOMING_MODULES: readonly { title: string; module: ModuleKey; description: string; phase: string; icon: typeof Settings }[] = [
   {
     title: "Storefront Customizer",
+    // Settings also holds contact details, which every plan can edit; colours/logo are enforced by the API.
+    module: "public_storefront",
     description: "Logo, brand colors, service coverage areas, AC catalog, and service rates.",
     phase: "Phase 7",
     icon: Settings,
   },
   {
     title: "Web Inquiries",
+    module: "inquiry_queue",
     description: "Review booking leads from your storefront and convert them to customers in one click.",
     phase: "Phase 8–9",
     icon: Inbox,
   },
   {
     title: "Customer CRM & AC Units",
+    module: "customer_crm",
     description: "Geotagged customer pins and individual aircon unit registry.",
     phase: "Phase 9–10",
     icon: Users,
   },
   {
     title: "Service History & PMS Due",
+    module: "service_history",
     description: "Technician service logs, parts/freon tracking, and automated PMS due reminders.",
     phase: "Phase 11",
     icon: Wrench,
   },
   {
     title: "Sales, Invoicing & AR",
+    module: "invoicing",
     description: "Create transactional job orders and invoices combining AC unit sales, servicing, and parts.",
     phase: "Phase 12",
     icon: FileSpreadsheet,
   },
   {
     title: "AR Payment Ledger",
+    module: "ar_payments",
     description: "Post partial or full customer payments (Cash, GCash, Bank Transfer) and auto-reconcile balances.",
     phase: "Phase 13",
     icon: CreditCard,
   },
   {
     title: "Expense Tracker",
+    module: "expense_tracker",
     description: "Track categorized parts, fuel, and overhead expenses with supplier receipt uploads.",
     phase: "Phase 14",
     icon: Receipt,
   },
   {
     title: "AR Aging Report",
+    module: "financial_reports",
     description: "Date-filtered unpaid receivables categorized by Current, 1–30, 31–60, and 60+ days overdue.",
     phase: "Phase 16",
     icon: BarChart3,
   },
   {
     title: "Sales, Expense & Net Income",
+    module: "financial_reports",
     description: "Profit & Loss statement with Cash Basis vs. Accrual Basis toggle, unit sales vs. servicing, and expense categories.",
     phase: "Phase 17",
     icon: TrendingUp,
   },
-] as const;
+];
 
 async function TenantAdminContent({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -93,7 +105,7 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
-  const dashboardResult = await fetchTenantDashboard(token ?? "");
+  const [dashboardResult, modules] = await Promise.all([fetchTenantDashboard(token ?? ""), fetchTenantModules(token ?? "")]);
   const storefrontUrl = tenantHref(slug, mode, "");
   const settingsUrl = tenantHref(slug, mode, "/admin/settings");
   const inquiriesUrl = tenantHref(slug, mode, "/admin/inquiries");
@@ -218,8 +230,10 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
           <div className="grid gap-4 md:grid-cols-2">
             {UPCOMING_MODULES.map((mod) => {
               const Icon = mod.icon;
-              const linkHref =
-                mod.title === "Storefront Customizer" && user.role === "business_admin"
+              const inPlan = isModuleEnabled(modules, mod.module);
+              const linkHref = !inPlan
+                ? null
+                : mod.title === "Storefront Customizer" && user.role === "business_admin"
                   ? settingsUrl
                   : mod.title === "Web Inquiries"
                     ? inquiriesUrl
@@ -273,8 +287,15 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="title-3 font-semibold text-fg">{mod.title}</h3>
-                      <span className="rounded-md bg-surface-muted px-2 py-0.5 caption-5 font-medium text-fg-muted">
-                        {mod.phase}
+                      <span className="inline-flex items-center gap-1 rounded-md bg-surface-muted px-2 py-0.5 caption-5 font-medium text-fg-muted">
+                        {inPlan ? (
+                          mod.phase
+                        ) : (
+                          <>
+                            <Lock aria-hidden="true" className="size-3" />
+                            Not in your plan
+                          </>
+                        )}
                       </span>
                     </div>
                     <p className="mt-1 body-6 text-fg-muted">{mod.description}</p>

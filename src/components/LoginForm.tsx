@@ -26,11 +26,13 @@ export function LoginForm({
   const [state, formAction, pending] = useActionState(action, INITIAL_STATE);
   const [email, setEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   const emailId = `${id}-email`;
   const emailErrId = `${id}-email-err`;
   const passwordId = `${id}-password`;
   const passwordErrId = `${id}-password-err`;
+  const rememberId = `${id}-remember`;
 
   return (
     <form action={formAction} noValidate className="flex flex-col gap-5">
@@ -118,6 +120,21 @@ export function LoginForm({
           </p>
         )}
       </div>
+
+      <label
+        htmlFor={rememberId}
+        className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-surface-muted/60 px-3.5 py-2 body-6 text-fg select-none hover:bg-surface-muted"
+      >
+        <input
+          id={rememberId}
+          name="remember_me"
+          type="checkbox"
+          checked={rememberMe}
+          onChange={(e) => setRememberMe(e.target.checked)}
+          className="size-5 shrink-0 cursor-pointer accent-[var(--primary)]"
+        />
+        <span>Remember me for 30 days</span>
+      </label>
 
       <button
         type="submit"

@@ -29,6 +29,12 @@ export default defineConfig({
       url: "http://localhost:8000/v1/health",
       reuseExistingServer: true,
       timeout: 60_000,
+      env: {
+        ...process.env,
+        RATE_LIMIT_LOGIN_PER_15MIN: process.env.RATE_LIMIT_LOGIN_PER_15MIN ?? "1000",
+        RATE_LIMIT_REGISTER_PER_HOUR: process.env.RATE_LIMIT_REGISTER_PER_HOUR ?? "1000",
+        RATE_LIMIT_INQUIRY_PER_HOUR: process.env.RATE_LIMIT_INQUIRY_PER_HOUR ?? "1000",
+      },
     },
     {
       command: `npx next dev -p ${port}`,

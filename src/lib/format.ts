@@ -17,6 +17,25 @@ export function formatDateTime(value: string | Date, timeZone: string = DEFAULT_
   return `${formatDate(date, timeZone)} • ${time}`;
 }
 
+/** Today's calendar date as YYYY-MM-DD in the given timezone (defaults to Asia/Manila). */
+export function todayInTimeZone(timeZone: string = DEFAULT_TIMEZONE, now: Date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone,
+    }).format(now);
+  } catch {
+    return new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: DEFAULT_TIMEZONE,
+    }).format(now);
+  }
+}
+
 /** Locale money formatting, e.g. formatMoney(1250.5) -> "₱1,250.50". */
 export function formatMoney(amount: number | string, currency: string = DEFAULT_CURRENCY): string {
   const value = typeof amount === "string" ? Number(amount) : amount;
@@ -40,4 +59,17 @@ function toDate(value: string | Date, timeZone: string): Date {
     throw new RangeError(`Invalid date: ${value} (${timeZone})`);
   }
   return date;
+}
+
+/** "Asia/Manila" -> "Manila time (GMT+8)", so screens never show raw time zone identifiers. */
+export function formatTimeZoneLabel(timeZone: string): string {
+  const city = (timeZone.split("/").pop() ?? timeZone).replace(/_/g, " ");
+  try {
+    const offset = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortOffset" })
+      .formatToParts(new Date())
+      .find((p) => p.type === "timeZoneName")?.value;
+    return offset ? `${city} time (${offset})` : `${city} time`;
+  } catch {
+    return `${city} time`;
+  }
 }

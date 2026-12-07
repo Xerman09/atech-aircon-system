@@ -54,7 +54,7 @@ test.describe("Phase 9 — Customer CRM & Geotagging", () => {
     await expect(page).toHaveURL(new RegExp(`/sites/${tenantSlug}/admin$`));
 
     // 1. Open Web Inquiries queue & 1-click convert Bianca Lim
-    await page.getByRole("link", { name: /Web Inquiries/i }).click();
+    await page.getByRole("link", { name: /Web Inquiries/i }).first().click();
     await expect(page).toHaveURL(new RegExp(`/sites/${tenantSlug}/admin/inquiries$`));
     await expect(page.getByRole("heading", { name: "Bianca Lim" })).toBeVisible();
 

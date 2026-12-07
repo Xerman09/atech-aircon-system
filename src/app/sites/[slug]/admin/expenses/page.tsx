@@ -2,11 +2,13 @@ import { ArrowLeft, CreditCard, FileSpreadsheet, Snowflake } from "lucide-react"
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ExpenseTrackerView } from "@/components/ExpenseTrackerView";
+import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchTenantExpenses, type ExpenseFilters } from "@/lib/expenses";
+import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
@@ -30,6 +32,10 @@ async function ExpensesContent({
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const modules = await fetchTenantModules(token ?? "");
+  if (!isModuleEnabled(modules, "expense_tracker")) {
+    return <ModuleLockedNotice moduleLabel={MODULE_LABELS.expense_tracker} adminUrl={tenantHref(slug, mode, "/admin")} />;
+  }
 
   const parsedPage = Number.parseInt(query.page ?? "1", 10);
   const filters: ExpenseFilters = {

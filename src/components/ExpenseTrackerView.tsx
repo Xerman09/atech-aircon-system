@@ -20,7 +20,6 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { Combobox } from "@/components/ui/Combobox";
-import { resolveAssetUrl } from "@/lib/color";
 import type { PaginationMeta } from "@/lib/crm";
 import {
   createExpenseAction,
@@ -37,7 +36,7 @@ import {
   type ExpenseSummary,
   type TenantExpense,
 } from "@/lib/expenses";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
 
 const CATEGORY_ENTRIES: [ExpenseCategory, string][] = [
   ["cogs_parts", "COGS & Parts / Freon"],
@@ -107,7 +106,7 @@ export function ExpenseTrackerView({
   // Create / Edit Modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<TenantExpense | null>(null);
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = todayInTimeZone(timezone);
   const [expenseDate, setExpenseDate] = useState(todayIso);
   const [category, setCategory] = useState<ExpenseCategory>("cogs_parts");
   const [subcategory, setSubcategory] = useState("");
@@ -121,6 +120,20 @@ export function ExpenseTrackerView({
 
   // Receipt Preview Modal
   const [previewExpense, setPreviewExpense] = useState<TenantExpense | null>(null);
+
+  useEffect(() => {
+    if (!modalOpen && !previewExpense) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (previewExpense) {
+        setPreviewExpense(null);
+      } else if (modalOpen) {
+        setModalOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [modalOpen, previewExpense]);
 
   function applyFilters(next: {
     q?: string;
@@ -800,7 +813,7 @@ export function ExpenseTrackerView({
             <div className="flex flex-1 items-center justify-center overflow-auto bg-surface-muted/40 p-6">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={resolveAssetUrl(previewExpense.receipt_path) ?? ""}
+                src={`/api/expenses/${previewExpense.id}/receipt`}
                 alt={`Supplier receipt for ${previewExpense.description}`}
                 className="max-h-[65vh] w-auto rounded-lg border border-border object-contain"
               />

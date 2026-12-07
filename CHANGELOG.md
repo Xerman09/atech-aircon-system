@@ -2,6 +2,118 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.19.2] - 2026-12-08
+### Fixed
+- Super admin login page now shows "Manila time (GMT+8)" instead of the raw time zone identifier "Asia/Manila (UTC+8)".
+
+## [0.19.1] - 2026-12-06
+### Changed
+- **Super admin portal uses plain language throughout:**
+  - The sidebar card shows "Platform administrator" instead of the role key. The top bar shows "Manila time (GMT+8)" instead of the time zone identifier.
+  - **Activity Log** (formerly Audit Logs) shows readable activity names such as "Signed in" and "Payment reminder emailed", and the "Activity" filter uses the same names. It no longer shows record numbers, request IDs, IP addresses or site paths.
+  - **System Health** shows "All systems working", business records and file upload status, platform time, activity totals and your account. It no longer shows the API or PHP version, the environment name, the database engine or session-token wording.
+  - **Business lists** no longer show `/sites/...` paths. Plan and billing status show as names ("Pro", "Free trial", "Past due") in badges, dropdowns and filters. The details dialog shows "Manila time (GMT+8) · Philippine peso".
+  - **Plans** no longer show build phase tags. "Wildcard subdomain" and "path routing" now read "Own web address" and "Shared web address", and the edit dialog fields are reworded.
+  - **Revenue** no longer shows `@shop-handle` lines or raw plan and status keys. "MRR" is now "Expected Monthly Fees". The bill picker adds a shop's web name only when two shops share a name.
+  - **Due Soon** shows test-mode and email-not-set-up notices in plain words, with no server paths or settings names. A failed attempt no longer shows the raw mail server error.
+  - **Super admin login page** wording no longer mentions the role key, HttpOnly, control plane or the command-line setup command.
+- Tests updated, and new checks confirm that raw codes, request IDs and IP addresses stay off screen. 82 passing.
+
+## [0.19.0] - 2026-12-06
+### Added
+- **Due Soon tab on `/super-admin/revenue`:** lists every open subscription bill due from today through a selectable window (next 3, 7, 14 or 30 days; `?due_days=` in the URL opens the tab directly). Each row shows the business, who the reminder goes to (active admins and the business contact email), the bill, a due badge (Due today / Due tomorrow / In N days), balance, and the last reminder sent or a failed attempt.
+- **Payment reminder emails:** "Send reminder" per bill ("Send again" once reminded today) and "Remind all not reminded today" behind a confirmation dialog. Success and failure messages name the bill and recipients; shops without an email on file are flagged and cannot be sent to. A banner explains when the API is in development mail mode (emails saved as files) or has no email configured.
+- `src/lib/super-admin/reminders.ts` (types, `fetchSubscriptionDueSoon`, `parseDueSoonDays`, `remindedToday`) and server actions `sendSubscriptionReminderAction` / `sendDueSoonRemindersAction` (pairs with api 0.24.0).
+- Tests: `SubscriptionDueSoonPanel.test.tsx` (12) and a Due Soon tab test in `SuperAdminRevenueView.test.tsx`; 82 passing.
+
+## [0.18.0] - 2026-12-04
+### Changed
+- Split `src/lib/super-admin.ts` into per-feature modules under `src/lib/super-admin/`: `shared.ts` (status/plan unions, `apiFetchWithMeta`), `metrics.ts`, `businesses.ts`, `plans.ts`, `audit.ts`, `health.ts`, `billing.ts`, plus an `index.ts` barrel that re-exports all 29 public types and fetchers. Pages and components now import the specific module; `@/lib/super-admin` still resolves for existing callers.
+- Split `SuperAdminRevenueView.tsx` (1,541 to ~1,060 lines): the **Issue Subscription Bill** and **Record Subscription Payment** dialogs moved to `src/components/subscription-billing/SubscriptionBillModal.tsx` and `SubscriptionPaymentModal.tsx`, with shared label maps and helpers in `subscription-billing/labels.ts`. Each dialog owns its form state and resets on every open; the payment dialog keeps one Idempotency-Key per open so a retried submit replays instead of double-posting. No visible UI change.
+### Added
+- `subscription-billing/SubscriptionModals.test.tsx` (8 tests: prefill, Escape-to-close, bill submit payload, over-balance guard, idempotency-key reuse on retry); 69 tests passing.
+
+## [0.17.0] - 2026-12-03
+### Added
+- Plan module entitlements in the tenant admin: `src/lib/entitlements.ts`, `ModuleLockedNotice`, per-page gating for inquiries, customers, AC units, service history, invoicing, payments, expenses and reports, and "Not in your plan" badges on the admin home (pairs with api 0.23.0 enforcement).
+- `TenantBusiness.modules` type.
+- `entitlements.test.ts` (5 tests; 61 passing).
+
+## [0.16.0] - 2026-12-02
+### Added
+- **Super Admin Subscription Fee Profit Logs & Unpaid Clients (`/super-admin/revenue`):**
+  - Added `src/app/super-admin/(portal)/revenue/page.tsx` and `src/components/SuperAdminRevenueView.tsx` with Profit Collected, Unpaid Client Balances, Overdue Past-Due Balances, and MRR KPI summary cards.
+  - Added date-range filters (`Date From`, `Date To`), searchable `Combobox` status filter, debounced search, **Unpaid & Overdue Clients** ranking tab, **Subscription Bills** tab, chronological **Payment Profit Logs** tab, and **Monthly Profit** breakdown bars.
+  - Added **Issue Subscription Bill** and idempotent **Record Subscription Payment** (`GCash`, `Bank Transfer`, `Cash`, `Card`, `Other`) modals backed by `createSubscriptionInvoiceAction` and `postSubscriptionPaymentAction`.
+  - Wired **Revenue & Unpaid** link into `SuperAdminShell.tsx`, added unit tests (`SuperAdminRevenueView.test.tsx`, `SuperAdminShell.test.tsx`), and extended `e2e/super-admin.spec.ts`.
+
+## [0.15.1] - 2026-12-01
+### Added
+- Accessible **Remember me for 30 days** option across `/super-admin/login` and `/sites/[slug]/admin/login` (`src/components/LoginForm.tsx`, `src/lib/auth-actions.ts`, `src/lib/session.ts`):
+  - Leaves checkbox unticked by default; when unchecked, issues a browser-session `httpOnly` cookie paired with a 12-hour API token; when checked, forwards `remember_me: true` and stores a persistent 30-day `httpOnly` cookie.
+  - Added unit and E2E verification in `src/components/LoginForm.test.tsx` and `e2e/routing-auth.spec.ts`.
+
+## [0.15.0] - 2026-12-01
+### Added
+- **Phase S6 — Platform Audit Logs & System Health Modules (`/super-admin/audit-logs`, `/super-admin/settings`):**
+  - Added `/super-admin/audit-logs` (`src/components/SuperAdminAuditLogsView.tsx`, `SuperAdminAuditLogsView.test.tsx`) featuring debounced event search, searchable `Combobox` action filter, correlation request IDs, and timezone-aware timestamps (`formatDateTime`).
+  - Added `/super-admin/settings` displaying live API runtime checks (`Database Engine`, `Storage & Uploads`, `PHP` & `API` versions), operational counters, and current `super_admin` session telemetry.
+  - Promoted **Audit Logs** and **System Health** to live routes under **Platform & Security** in `SuperAdminShell.tsx` and extended `e2e/super-admin.spec.ts` across all new routes.
+
+## [0.14.8] - 2026-12-01
+### Added
+- **Phase S5 — Plans & Module Entitlements Manager (`/super-admin/plans`, `src/components/SuperAdminPlansView.tsx`):**
+  - Added interactive `/super-admin/plans` page backed by `GET/PATCH /v1/super-admin/plans`: displays tier summary cards (`Free`, `Starter`, `Pro`, `Enterprise`), live shop counts, unpublished/PHP pricing (`formatMoney`), user seat caps, and branding/subdomain flags.
+  - Added an interactive 11-module entitlement toggle matrix (desktop table + responsive mobile cards) and tier configuration modal (`updatePlanDefinitionAction`), activated **Plans & Modules** in `SuperAdminShell.tsx`, and added Vitest coverage in `src/components/SuperAdminPlansView.test.tsx`.
+
+## [0.14.7] - 2026-12-01
+### Added
+- **Phase S4 — Overview, Registered Businesses Directory & Subscriptions Pages (`src/app/super-admin/(portal)/businesses/page.tsx`, `src/app/super-admin/(portal)/subscriptions/page.tsx`):**
+  - Added dedicated `/super-admin/businesses` directory with account status filter tabs (`All`, `Pending`, `Active`, `Suspended`, `Closed`) and `/super-admin/subscriptions` billing console with tier count cards (`Free`, `Starter`, `Pro`, `Enterprise`) and billing status tabs.
+  - Added `Business Profile` inspection modal (`Details`) and configurable `basePath`/`showMetrics` support inside `SuperAdminDashboard.tsx`.
+  - Wired `Registered Businesses`, `Pending Approvals`, and `Subscriptions` live routes inside `SuperAdminShell.tsx` and cross-route cache revalidation in `super-admin-actions.ts`.
+
+## [0.14.6] - 2026-12-01
+### Added
+- **Phase S2 — Super Admin App Shell, Fixed Sidebar & Top Navigation Bar (`src/components/SuperAdminShell.tsx`, `src/app/super-admin/(portal)/layout.tsx`, `src/app/super-admin/(portal)/page.tsx`):**
+  - Added `SuperAdminShell` with a fixed `w-64` desktop sidebar (`Overview`, `Pending Approvals` with live pending badge, `Active Businesses`, `Billing Watchlist`, scheduled `Plans & Modules` / `Audit Logs` / `System Health` roadmap slots, and public directory links), mobile slide-over drawer with `Escape` and backdrop dismissal, and a sticky top navbar showing active route context, user timezone pill, `SignOutButton`, and `ThemeToggle`.
+  - Moved `/super-admin` into the `(portal)` route group layout protected by `requireSuperAdminSession()` inside `<Suspense>` (leaving `/super-admin/login` unnested) and added unit tests in `src/components/SuperAdminShell.test.tsx`.
+
+## [0.14.5] - 2026-12-01
+### Changed
+- **Phase S1 — Super Admin Login UI Redesign (`src/app/super-admin/login/page.tsx`):**
+  - Replaced the single-card auth page with an architectural two-column split layout combining a primary governance & security posture panel (role-locked access, HttpOnly audit chain, root-domain isolation, `Asia/Manila` / RA 10173 indicators) and the hardened sign-in form.
+  - Added mobile-first ordering (`order-1 lg:order-2`) so sign-in inputs appear immediately above the fold on narrow screens while preserving desktop left-to-right visual hierarchy, plus header Control Plane badge, redirect notice banner, and CLI provisioning guidance.
+
+## [0.14.4] - 2026-12-01
+### Changed
+- Redesigned the customizable client storefront landing page (`/sites/[slug]`, `src/app/sites/[slug]/page.tsx`) with conversion-focused, photography-led HVAC contractor craft styled dynamically via the tenant's `primary_color`, `accent_color`, and `logo_path`:
+  - Added top utility bar (city, hours, click-to-call phone/email) and sticky shop navigation (`Services`, `AC Units`, `Coverage`, `About`, `Book a Service`).
+  - Upgraded the hero to a split daylight layout featuring authentic technician photography (`public/images/hero-ac-service.jpg`), supported unit-type badges, lowest published starting rate pill, and live service/hours readiness strip.
+  - Replaced bare empty-state boxes with a 3-card core service photo showcase (`public/images/service-*.jpg`) for new shops and added one-click `StorefrontActionLink` booking actions (`src/components/StorefrontActionLink.tsx`) that preselect service type and notes inside `PublicInquiryForm.tsx`.
+  - Added per-barangay coverage pill tags, a "What happens next" booking summary rail beside `PublicInquiryForm`, and a live real-time storefront hero preview inside `StorefrontSettingsForm.tsx`.
+- Added unit test coverage in `src/lib/storefront-helpers.test.ts` and `src/components/PublicInquiryForm.test.tsx`.
+
+## [0.14.3] - 2026-12-01
+### Changed
+- Upgraded `BrandMark` (`src/components/BrandMark.tsx`) and app favicon (`src/app/icon.svg`) to the selected Concept A ATech Aircon geometric `"A"` + twin airflow ribbon emblem, removed boilerplate `src/app/favicon.ico`, and added unit test coverage in `src/components/BrandMark.test.tsx`.
+
+## [0.14.2] - 2026-12-01
+### Changed
+- Updated `BrandMark` (`src/components/BrandMark.tsx`) and app favicon (`src/app/icon.svg`) to the custom geometric ATech Aircon vector brand emblem ("A" monogram with ice-cyan airflow louvers and frost crystal).
+
+## [0.14.1] - 2026-11-30
+### Security & Fixes
+- `BUG-001`: Added authenticated BFF proxy route `GET /api/expenses/[id]/receipt` and updated `ExpenseTrackerView` receipt preview modal to fetch through it (`Cache-Control: private, no-store`).
+- `BUG-004`: Added `Content-Security-Policy`, `Strict-Transport-Security` (production), and `Permissions-Policy` headers in `src/proxy.ts`.
+- `BUG-005`: Disambiguated `Web Inquiries` link locator in `e2e/crm-geotagging.spec.ts`.
+- `BUG-006`: Configured elevated dev rate limits for the Playwright API webServer in `playwright.config.ts`.
+- `BUG-007`: Added `fetchAllTenantCustomers()` (paginated `per_page=50`) so the Invoice Creator customer picker includes all active customers beyond the first 20.
+- `BUG-008`: Added `fetchAllPayableInvoices()` using `payable=1` so the AR Payment Ledger never drops unpaid invoices behind paid/draft/void bills.
+- `BUG-011`: Added timezone-aware `todayInTimeZone()` helper (`Asia/Manila` default) for default form dates across Invoices, Payments, Expenses, and AR Aging reports.
+- `BUG-014`: Added `Escape`-key dismissal to modals in `SalesInvoicingView`, `PostPaymentModal`, and `ExpenseTrackerView`.
+- `BUG-015`: Revoked issued Bearer token via `/auth/logout` when a non-super-admin attempts to sign in to `/super-admin/login`.
+
 ## [0.14.0] - 2026-11-30
 ### Added
 - Phase 17 (`tenant-app`): Financial Reports — Sales, Expense & Net Income (`/sites/[slug]/admin/reports/financials`, `src/components/FinancialReportsView.tsx`, `src/lib/reports.ts`):

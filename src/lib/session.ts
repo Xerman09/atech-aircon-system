@@ -19,20 +19,29 @@ export async function getSessionToken(): Promise<string | null> {
   return store.get(SESSION_COOKIE_NAME)?.value ?? null;
 }
 
-export async function setSessionCookie(token: string, expiresAtIso: string): Promise<void> {
+export async function setSessionCookie(
+  token: string,
+  expiresAtIso: string,
+  persistent = false,
+): Promise<void> {
   const store = await cookies();
-  const parsed = new Date(expiresAtIso);
-  const expires = Number.isNaN(parsed.getTime())
-    ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-    : parsed;
-
-  store.set(SESSION_COOKIE_NAME, token, {
+  const baseOptions = {
     httpOnly: true,
-    sameSite: "lax",
+    sameSite: "lax" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    expires,
-  });
+  };
+
+  if (persistent) {
+    const parsed = new Date(expiresAtIso);
+    const expires = Number.isNaN(parsed.getTime())
+      ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+      : parsed;
+    store.set(SESSION_COOKIE_NAME, token, { ...baseOptions, expires });
+    return;
+  }
+
+  store.set(SESSION_COOKIE_NAME, token, baseOptions);
 }
 
 export async function clearSessionCookie(): Promise<void> {

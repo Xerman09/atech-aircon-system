@@ -2,11 +2,13 @@ import { ArrowLeft, CreditCard, FileSpreadsheet, Snowflake } from "lucide-react"
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArAgingReportView } from "@/components/ArAgingReportView";
+import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { SignOutButton } from "@/components/SignOutButton";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchArAgingReport } from "@/lib/reports";
+import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
@@ -24,6 +26,10 @@ async function ArAgingContent({
 
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
+  const modules = await fetchTenantModules(token ?? "");
+  if (!isModuleEnabled(modules, "financial_reports")) {
+    return <ModuleLockedNotice moduleLabel={MODULE_LABELS.financial_reports} adminUrl={tenantHref(slug, mode, "/admin")} />;
+  }
   const filters = {
     as_of: query.as_of?.trim() || undefined,
     bracket: query.bracket?.trim() || undefined,

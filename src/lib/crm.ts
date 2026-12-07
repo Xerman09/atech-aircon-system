@@ -63,6 +63,7 @@ export interface CustomerFilters {
   q?: string;
   geotagged?: string;
   page?: number;
+  per_page?: number;
 }
 
 /** Build an external navigation URL (Google Maps Directions) for a geotagged customer. */
@@ -141,7 +142,39 @@ export async function fetchTenantCustomers(token: string, filters: CustomerFilte
   if (filters.q) qs.set("q", filters.q);
   if (filters.geotagged === "1" || filters.geotagged === "0") qs.set("geotagged", filters.geotagged);
   if (filters.page && filters.page > 1) qs.set("page", String(filters.page));
-  qs.set("per_page", "20");
+  const perPage = filters.per_page && filters.per_page > 0 ? Math.min(filters.per_page, 50) : 20;
+  qs.set("per_page", String(perPage));
   const str = qs.toString();
   return fetchPaginated<TenantCustomer>(`/customers${str ? `?${str}` : ""}`, token);
+}
+
+/**
+ * Fetch paginated customer pages (50 per page, capped at maxPages) for dropdown pickers
+ * so tenants with >20 customers can select any active customer when creating invoices.
+ */
+export async function fetchAllTenantCustomers(
+  token: string,
+  maxPages = 10,
+) {
+  const first = await fetchTenantCustomers(token, { page: 1, per_page: 50 });
+  if (first.error || first.meta.total_pages <= 1) {
+    return first;
+  }
+  const pagesToFetch = Math.min(first.meta.total_pages, maxPages);
+  const rest = await Promise.all(
+    Array.from({ length: pagesToFetch - 1 }, (_, i) =>
+      fetchTenantCustomers(token, { page: i + 2, per_page: 50 }),
+    ),
+  );
+  const items = [...first.items];
+  for (const pageResult of rest) {
+    if (!pageResult.error) {
+      items.push(...pageResult.items);
+    }
+  }
+  return {
+    items,
+    meta: first.meta,
+    error: null,
+  };
 }
