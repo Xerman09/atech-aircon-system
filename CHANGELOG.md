@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.20.0] - 2026-12-11
+### Added
+- Shop admin sidebar (`src/components/TenantAdminShell.tsx`). Every shop admin page now shares one menu, grouped as Overview, Customers, Money, Reports and Settings, plus a "View booking page" link and a card showing who is signed in. The current page is highlighted and named in the top bar. On phones the menu opens from a button and closes with Escape, a tap outside it, or after choosing a page. Pages outside the shop's plan show a lock. Staff do not see Storefront settings.
+- `src/lib/tenant-nav.ts` builds the menu from the shop's plan and the user's role.
+- `src/app/sites/[slug]/admin/(workspace)/layout.tsx` wraps all signed-in shop admin pages in the sidebar. The `(workspace)` folder does not change any web address; the sign-in page stays outside it.
+- 6 tests in `src/components/TenantAdminShell.test.tsx`. 91 tests passing.
+
+### Changed
+- Removed the separate header and button row from each shop admin page; the sidebar replaces them. The customer detail page has an "All customers" link back to the list.
+
 ## [0.19.3] - 2026-12-11
 ### Added
 - `src/lib/slug-policy-sync.test.ts` checks that this app's shop-address rules match the API's `SlugPolicy.php`: the same reserved names, the same 3-40 character limit and the same allowed characters. It reads `../api/src/Registration/SlugPolicy.php` (or `SLUG_POLICY_PATH`) and is skipped when the api checkout is not next to this one. A mismatch could otherwise make a registered shop's subdomain show "not found". 85 tests passing.

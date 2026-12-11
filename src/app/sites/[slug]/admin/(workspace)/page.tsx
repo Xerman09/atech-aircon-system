@@ -5,13 +5,11 @@ import {
   CalendarClock,
   Clock,
   CreditCard,
-  ExternalLink,
   FileSpreadsheet,
   Inbox,
   Lock,
   Receipt,
   Settings,
-  Snowflake,
   TrendingUp,
   Users,
   Wrench,
@@ -20,10 +18,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { SignOutButton } from "@/components/SignOutButton";
 import { TenantDashboardView } from "@/components/TenantDashboardView";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchTenantDashboard } from "@/lib/dashboard";
 import { formatDateTime } from "@/lib/format";
 import { fetchTenantModules, isModuleEnabled, type ModuleKey } from "@/lib/entitlements";
@@ -106,7 +101,6 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const mode = await getRoutingMode();
   const [user, token] = await Promise.all([requireTenantSession(slug, mode), getSessionToken()]);
   const [dashboardResult, modules] = await Promise.all([fetchTenantDashboard(token ?? ""), fetchTenantModules(token ?? "")]);
-  const storefrontUrl = tenantHref(slug, mode, "");
   const settingsUrl = tenantHref(slug, mode, "/admin/settings");
   const inquiriesUrl = tenantHref(slug, mode, "/admin/inquiries");
   const customersUrl = tenantHref(slug, mode, "/admin/customers");
@@ -116,41 +110,11 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
   const expensesUrl = tenantHref(slug, mode, "/admin/expenses");
   const arAgingUrl = tenantHref(slug, mode, "/admin/reports/ar-aging");
   const financialsUrl = tenantHref(slug, mode, "/admin/reports/financials");
-  const loginUrl = tenantHref(slug, mode, "/admin/login");
   const business = user.business;
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-20 border-b border-border bg-surface/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 md:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-on-primary">
-              <Snowflake aria-hidden="true" className="size-5 text-accent" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate title-3 font-semibold text-fg">{business?.name ?? slug}</p>
-              <p className="caption-5 text-fg-muted">Tenant Admin Workspace</p>
-            </div>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            {user.role === "business_admin" && (
-              <ButtonLink href={settingsUrl} variant="secondary" size="sm">
-                <Settings aria-hidden="true" className="size-4" />
-                <span className="hidden sm:inline">Storefront Settings</span>
-              </ButtonLink>
-            )}
-            <ButtonLink href={storefrontUrl} variant="ghost" size="sm">
-              <ExternalLink aria-hidden="true" className="size-4" />
-              <span className="hidden sm:inline">View Storefront</span>
-            </ButtonLink>
-            <SignOutButton redirectTo={loginUrl} />
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-10 md:px-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 py-8 md:px-6">
         {business?.status === "pending" && (
           <div
             role="status"

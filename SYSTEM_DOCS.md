@@ -54,6 +54,11 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - `/super-admin/login` and `/super-admin` — ATech Super Admin Portal (`v0.3.0`): platform KPI metric cards (total businesses, 30-day registrations, pending approval queue quick-filter, active storefronts, tenant users), debounced search + searchable `Combobox` filters (status, plan, billing status), responsive desktop table / mobile card list, 1-click approve/reactivate, suspension modal with reason (immediately revokes tenant sessions), subscription plan/status/expiry modal, and pagination.
   - `/super-admin/revenue` — Super Admin Subscription Fee Profit Logs & Unpaid Client Ranking (`v0.16.0`): date-range and status-filtered subscription billing ledger (`src/components/SuperAdminRevenueView.tsx`), Profit Collected / Unpaid / Overdue / MRR KPI cards, Unpaid & Overdue Clients leaderboard ranked by owed balance and overdue duration, Subscription Fee Invoices with **Issue Subscription Bill** and idempotent **Record Subscription Payment** (`Cash`, `GCash`, `Bank Transfer`, `Card`, `Other`) modals, chronological **Payment Profit Logs**, and **Monthly Profit** breakdown.
 
+## Shop admin sidebar (0.20.0)
+- All signed-in shop admin pages live under `src/app/sites/[slug]/admin/(workspace)/`. Its `layout.tsx` checks the session, loads the plan's modules and wraps the page in `TenantAdminShell`. The `(workspace)` folder name is not part of any web address; `admin/login` stays outside it so the sign-in page has no sidebar.
+- `src/lib/tenant-nav.ts` (`buildTenantNav`) lists the menu items and turns them into links for path or subdomain addresses. Items outside the plan show a lock; Storefront settings is for business admins only.
+- `TenantAdminShell` holds the menu, the top bar (current page name, sign out, theme switch) and the phone menu. Pages render only their own content.
+
 ## Plain-language super admin screens (0.19.1)
 
 - The super admin portal shows no internal codes or developer terms. Use the display helpers instead of raw keys:
