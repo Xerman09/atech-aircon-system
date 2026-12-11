@@ -76,3 +76,7 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
 
 ## Plan module entitlements (0.17.0)
 `src/lib/entitlements.ts` reads `modules` from `GET /v1/business`. Each module page (`inquiries`, `customers`, `customers/[id]`, `services`, `invoices`, `payments`, `expenses`, `reports/ar-aging`, `reports/financials`) checks its module right after the session check and renders `ModuleLockedNotice` instead of loading data when the plan excludes it. The admin home marks those modules "Not in your plan". The API is the authority (403 `module_not_in_plan`); missing or unknown entries count as enabled so an older API never hides working features.
+
+## Shop address rules sync
+
+The API's `api/src/Registration/SlugPolicy.php` is the source of truth for shop addresses (3-40 characters, lowercase letters, numbers and single hyphens, 34 reserved names). This app keeps its own copy; `src/lib/slug-policy-sync.test.ts` fails if the copy drifts. Run it with the api repo checked out next to this one, or set `SLUG_POLICY_PATH`.

@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.19.3] - 2026-12-11
+### Added
+- `src/lib/slug-policy-sync.test.ts` checks that this app's shop-address rules match the API's `SlugPolicy.php`: the same reserved names, the same 3-40 character limit and the same allowed characters. It reads `../api/src/Registration/SlugPolicy.php` (or `SLUG_POLICY_PATH`) and is skipped when the api checkout is not next to this one. A mismatch could otherwise make a registered shop's subdomain show "not found". 85 tests passing.
+
 ## [0.19.2] - 2026-12-08
 ### Fixed
 - Super admin login page now shows "Manila time (GMT+8)" instead of the raw time zone identifier "Asia/Manila (UTC+8)".
