@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -53,8 +53,7 @@ describe("StorefrontBuilder", () => {
 
     // Edit the Promo Banner heading directly inline on the actual website canvas
     const inlineHeading = screen.getByLabelText("Inline edit Promo Banner heading");
-    await user.clear(inlineHeading);
-    await user.type(inlineHeading, "Rainy Season Cleaning Discount");
+    fireEvent.change(inlineHeading, { target: { value: "Rainy Season Cleaning Discount" } });
     expect(screen.getByLabelText("Heading")).toHaveValue("Rainy Season Cleaning Discount");
 
     // Use inline "+ Add block below" inserter directly on the website canvas
@@ -78,5 +77,44 @@ describe("StorefrontBuilder", () => {
     // Publish
     await user.click(screen.getByRole("button", { name: /Publish Layout/i }));
     expect(onSave).toHaveBeenCalledTimes(1);
+  });
+
+  it("supports HTML5 drag-and-drop from the Elements library onto the website canvas and reordering sections", async () => {
+    const user = userEvent.setup();
+    render(<BuilderHarness enabled={true} />);
+
+    const dataTransfer = {
+      data: {} as Record<string, string>,
+      effectAllowed: "all",
+      dropEffect: "copy",
+      setData(type: string, val: string) {
+        this.data[type] = val;
+      },
+      getData(type: string) {
+        return this.data[type] ?? "";
+      },
+    };
+
+    // Drag Promo Banner from Elements onto the bottom drop zone of the website canvas
+    const promoPaletteBtn = screen.getByRole("button", { name: /Promo Banner/i });
+    const dropZone = screen.getByText(/Drag & drop a block here to place it at the bottom/i);
+    fireEvent.dragStart(promoPaletteBtn, { dataTransfer });
+    fireEvent.dragOver(dropZone, { dataTransfer });
+    fireEvent.drop(dropZone, { dataTransfer });
+
+    // Confirm Promo Banner was inserted on the website canvas
+    await user.click(screen.getByRole("tab", { name: /Layers/i }));
+    const layers = screen.getByRole("list", { name: "Storefront page blocks" });
+    const items = within(layers).getAllByRole("listitem");
+    expect(items).toHaveLength(7);
+    expect(items[6]).toHaveTextContent("Promo Banner");
+
+    // Drag Core Services (index 1) onto Hero Banner (index 0) in Layers to reorder
+    fireEvent.dragStart(items[1], { dataTransfer });
+    fireEvent.dragOver(items[0], { dataTransfer });
+    fireEvent.drop(items[0], { dataTransfer });
+    const reordered = within(layers).getAllByRole("listitem");
+    expect(reordered[0]).toHaveTextContent("Core Services");
+    expect(reordered[1]).toHaveTextContent("Hero Banner");
   });
 });

@@ -154,7 +154,7 @@ export function StorefrontLivePreview({
   coverage,
 }: StorefrontLivePreviewProps) {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
-  const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
+  const [dropIndicator, setDropIndicator] = useState<{ index: number; position: "before" | "after" } | null>(null);
   const [inserterAfterIndex, setInserterAfterIndex] = useState<number | null>(null);
 
   const heroBg = isValidHexColor(primaryColor) ? primaryColor : "#0F294A";
@@ -175,15 +175,49 @@ export function StorefrontLivePreview({
 
   const customBlockDefs = BLOCK_DEFINITIONS.filter((d) => d.category === "custom");
 
-  function handleDropAt(targetFullIndex: number) {
-    if (dragPaletteType && onInsertBlockAt) {
-      onInsertBlockAt(dragPaletteType, targetFullIndex);
+  function handleDropAt(targetFullIndex: number, position: "before" | "after", e?: React.DragEvent) {
+    const rawTransfer = e?.dataTransfer?.getData("text/plain") ?? "";
+    const paletteFromTransfer = rawTransfer.startsWith("palette:")
+      ? (rawTransfer.slice("palette:".length) as StorefrontBlockType)
+      : null;
+    const blockIdxFromTransfer = rawTransfer.startsWith("block:")
+      ? Number.parseInt(rawTransfer.slice("block:".length), 10)
+      : Number.NaN;
+
+    const activePalette = dragPaletteType ?? paletteFromTransfer;
+    const activeDragIdx = dragIndex !== null ? dragIndex : Number.isInteger(blockIdxFromTransfer) ? blockIdxFromTransfer : null;
+
+    if (activePalette && onInsertBlockAt) {
+      const insertAt = position === "after" ? targetFullIndex + 1 : targetFullIndex;
+      onInsertBlockAt(activePalette, Math.max(0, Math.min(blocks.length, insertAt)));
       onClearPaletteDrag?.();
-    } else if (dragIndex !== null && dragIndex !== targetFullIndex && onMoveBlock) {
-      onMoveBlock(dragIndex, targetFullIndex);
+    } else if (activeDragIdx !== null && onMoveBlock) {
+      let toIndex = position === "after" ? targetFullIndex + 1 : targetFullIndex;
+      if (activeDragIdx < toIndex) {
+        toIndex -= 1;
+      }
+      const clamped = Math.max(0, Math.min(blocks.length - 1, toIndex));
+      if (activeDragIdx !== clamped) {
+        onMoveBlock(activeDragIdx, clamped);
+      }
     }
     setDragIndex(null);
-    setDropTargetIndex(null);
+    setDropIndicator(null);
+  }
+
+  function renderDropLine(label: string) {
+    return (
+      <div
+        aria-hidden="true"
+        className="mx-4 my-1.5 flex items-center gap-2"
+      >
+        <span className="h-1 flex-1 rounded-full bg-accent-strong" />
+        <span className="rounded-full bg-accent-strong px-2.5 py-0.5 text-[10px] font-bold text-on-accent shadow-sm">
+          {label}
+        </span>
+        <span className="h-1 flex-1 rounded-full bg-accent-strong" />
+      </div>
+    );
   }
 
   return (
@@ -282,12 +316,13 @@ export function StorefrontLivePreview({
               onDragOver={(e) => {
                 if (!editable) return;
                 e.preventDefault();
-                setDropTargetIndex(0);
+                e.dataTransfer.dropEffect = dragPaletteType ? "copy" : "move";
+                setDropIndicator({ index: 0, position: "before" });
               }}
               onDrop={(e) => {
                 if (!editable) return;
                 e.preventDefault();
-                handleDropAt(0);
+                handleDropAt(0, "before", e);
               }}
               className="p-16 text-center text-sm text-fg-muted"
             >
@@ -301,22 +336,22 @@ export function StorefrontLivePreview({
                 }
 
                 const isSelected = selectedBlockId === block.id;
-                const isDropTarget = editable && dropTargetIndex === fullIndex;
+                const isDraggingThis = editable && dragIndex === fullIndex;
+                const showDropBefore = editable && dropIndicator?.index === fullIndex && dropIndicator.position === "before";
+                const showDropAfter = editable && dropIndicator?.index === fullIndex && dropIndicator.position === "after";
                 const def = getBlockDefinition(block.type);
                 const prevVisibleFullIndex = visibleIdx > 0 ? visibleEntries[visibleIdx - 1].fullIndex : null;
                 const nextVisibleFullIndex =
                   visibleIdx < visibleEntries.length - 1 ? visibleEntries[visibleIdx + 1].fullIndex : null;
 
                 const wrapperClasses = `relative transition-all duration-150 ${
-                  onSelectBlock ? "cursor-pointer" : ""
-                } ${
-                  isDropTarget
-                    ? "ring-2 ring-accent-strong ring-inset bg-accent/5"
-                    : isSelected
-                      ? "ring-2 ring-ring ring-inset"
-                      : onSelectBlock
-                        ? "hover:ring-1 hover:ring-accent-strong/60 hover:ring-inset"
-                        : ""
+                  editable ? "cursor-grab active:cursor-grabbing" : onSelectBlock ? "cursor-pointer" : ""
+                } ${isDraggingThis ? "opacity-45" : ""} ${
+                  isSelected
+                    ? "ring-2 ring-ring ring-inset"
+                    : onSelectBlock
+                      ? "hover:ring-1 hover:ring-accent-strong/60 hover:ring-inset"
+                      : ""
                 }`;
 
                 const floatingToolbar = editable ? (
@@ -400,21 +435,37 @@ export function StorefrontLivePreview({
                   ? {
                       draggable: true,
                       onDragStart: (e: React.DragEvent) => {
+                        const tag = (e.target as HTMLElement | null)?.tagName;
+                        if (tag === "INPUT" || tag === "TEXTAREA") {
+                          e.preventDefault();
+                          return;
+                        }
                         setDragIndex(fullIndex);
                         e.dataTransfer.effectAllowed = "move";
-                        e.dataTransfer.setData("text/plain", block.id);
+                        e.dataTransfer.setData("text/plain", `block:${fullIndex}`);
                       },
                       onDragOver: (e: React.DragEvent) => {
                         e.preventDefault();
-                        setDropTargetIndex(fullIndex);
+                        e.dataTransfer.dropEffect = dragPaletteType ? "copy" : "move";
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const position: "before" | "after" =
+                          e.clientY < rect.top + rect.height / 2 ? "before" : "after";
+                        setDropIndicator({ index: fullIndex, position });
                       },
                       onDrop: (e: React.DragEvent) => {
                         e.preventDefault();
-                        handleDropAt(fullIndex);
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        const position: "before" | "after" =
+                          dropIndicator?.index === fullIndex
+                            ? dropIndicator.position
+                            : e.clientY < rect.top + rect.height / 2
+                              ? "before"
+                              : "after";
+                        handleDropAt(fullIndex, position, e);
                       },
                       onDragEnd: () => {
                         setDragIndex(null);
-                        setDropTargetIndex(null);
+                        setDropIndicator(null);
                       },
                     }
                   : {};
@@ -460,10 +511,18 @@ export function StorefrontLivePreview({
                   return <h2 className={`mt-1 ${textSizeClass}`}>{block.data.heading || defaultTitle}</h2>;
                 };
 
+                const wrapBlock = (content: React.ReactNode) => (
+                  <div key={block.id}>
+                    {showDropBefore && renderDropLine("Drop above")}
+                    {content}
+                    {showDropAfter && renderDropLine("Drop below")}
+                    {inlineInserter}
+                  </div>
+                );
+
                 /* 1. REAL DAYLIGHT PHOTO-LED HERO */
                 if (block.type === "hero") {
-                  return (
-                    <div key={block.id}>
+                  return wrapBlock(
                       <section
                         {...dndProps}
                         onClick={() => onSelectBlock?.(block.id)}
@@ -540,7 +599,8 @@ export function StorefrontLivePreview({
                                 <img
                                   src="/images/hero-ac-service.jpg"
                                   alt={`Aircon technician servicing a split-type unit for ${displayName}`}
-                                  className="size-full object-cover"
+                                  draggable={false}
+                                  className="size-full object-cover select-none"
                                 />
                               </div>
                               <div
@@ -594,9 +654,7 @@ export function StorefrontLivePreview({
                             </div>
                           </div>
                         </div>
-                      </section>
-                      {inlineInserter}
-                    </div>
+                      </section>,
                   );
                 }
 
@@ -604,8 +662,8 @@ export function StorefrontLivePreview({
                 if (block.type === "services" || block.type === "service_rates") {
                   const defaultServicesTitle =
                     rates.length > 0 ? "Service Rates & Packages" : "Core Aircon Services";
-                  return (
-                    <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                  return wrapBlock(
+                    <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
                       <section
                         {...dndProps}
                         onClick={() => onSelectBlock?.(block.id)}
@@ -672,7 +730,12 @@ export function StorefrontLivePreview({
                               >
                                 <div className="relative aspect-[16/10] bg-surface-muted">
                                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img src={svc.image} alt={svc.alt} className="size-full object-cover" />
+                                  <img
+                                    src={svc.image}
+                                    alt={svc.alt}
+                                    draggable={false}
+                                    className="size-full object-cover select-none"
+                                  />
                                 </div>
                                 <div className="flex flex-1 flex-col justify-between gap-4 p-5">
                                   <div>
@@ -697,15 +760,14 @@ export function StorefrontLivePreview({
                           </div>
                         )}
                       </section>
-                      {inlineInserter}
-                    </div>
+                    </div>,
                   );
                 }
 
                 /* 3. REAL AC UNIT CATALOG SECTION */
                 if (block.type === "ac_catalog") {
-                  return (
-                    <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                  return wrapBlock(
+                    <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
                       <section
                         {...dndProps}
                         onClick={() => onSelectBlock?.(block.id)}
@@ -782,15 +844,14 @@ export function StorefrontLivePreview({
                           </div>
                         )}
                       </section>
-                      {inlineInserter}
-                    </div>
+                    </div>,
                   );
                 }
 
                 /* 4. REAL ABOUT & COVERAGE AREAS SECTION */
                 if (block.type === "coverage_areas") {
-                  return (
-                    <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                  return wrapBlock(
+                    <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
                       <section
                         {...dndProps}
                         onClick={() => onSelectBlock?.(block.id)}
@@ -857,15 +918,14 @@ export function StorefrontLivePreview({
                           )}
                         </div>
                       </section>
-                      {inlineInserter}
-                    </div>
+                    </div>,
                   );
                 }
 
                 /* 5. REAL BOOKING & INQUIRY SECTION */
                 if (block.type === "inquiry_form") {
-                  return (
-                    <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                  return wrapBlock(
+                    <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
                       <section
                         {...dndProps}
                         onClick={() => onSelectBlock?.(block.id)}
@@ -940,8 +1000,7 @@ export function StorefrontLivePreview({
                           </div>
                         </div>
                       </section>
-                      {inlineInserter}
-                    </div>
+                    </div>,
                   );
                 }
 
@@ -1133,8 +1192,8 @@ export function StorefrontLivePreview({
                   }
                 }
 
-                return (
-                  <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                return wrapBlock(
+                  <div className="mx-auto w-full max-w-6xl px-4 md:px-6">
                     <div
                       {...dndProps}
                       onClick={() => onSelectBlock?.(block.id)}
@@ -1149,8 +1208,7 @@ export function StorefrontLivePreview({
                         accentFg={accentFg}
                       />
                     </div>
-                    {inlineInserter}
-                  </div>
+                  </div>,
                 );
               })}
 
@@ -1160,14 +1218,15 @@ export function StorefrontLivePreview({
                   <div
                     onDragOver={(e) => {
                       e.preventDefault();
-                      setDropTargetIndex(blocks.length);
+                      e.dataTransfer.dropEffect = dragPaletteType ? "copy" : "move";
+                      setDropIndicator({ index: blocks.length, position: "before" });
                     }}
                     onDrop={(e) => {
                       e.preventDefault();
-                      handleDropAt(blocks.length);
+                      handleDropAt(blocks.length, "before", e);
                     }}
                     className={`rounded-xl border-2 border-dashed py-5 text-center text-xs font-medium transition-colors ${
-                      dropTargetIndex === blocks.length
+                      dropIndicator?.index === blocks.length
                         ? "border-accent-strong bg-surface text-accent-strong"
                         : "border-border text-fg-muted"
                     }`}

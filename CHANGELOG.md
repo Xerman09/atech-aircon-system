@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.25.1] - 2026-12-14
+### Fixed
+- **Reliable HTML5 Drag & Drop on the Website Canvas & Layers:**
+  - Disabled native image dragging (`draggable={false}`) on hero and service photos so dragging a section never accidentally drags an image.
+  - Added top/bottom half drop-zone detection with visible **"Drop above" / "Drop below"** indicator bars, dragged-section dimming, `dataTransfer` fallback (`palette:<type>` / `block:<index>`), and input/textarea drag guards so inline text editing never conflicts with section dragging.
+  - Enabled drag-and-drop reordering in the **Layers** sidebar tab and added automated HTML5 drag-and-drop tests in `StorefrontBuilder.test.tsx`.
+
 ## [0.25.0] - 2026-12-14
 ### Changed
 - **Full-Fidelity Actual Website Canvas (`StorefrontLivePreview.tsx` & `StorefrontBuilder.tsx`):**

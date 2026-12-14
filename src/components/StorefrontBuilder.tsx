@@ -128,6 +128,7 @@ export function StorefrontBuilder({
   const [cleanPreview, setCleanPreview] = useState(false);
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
   const [dragPaletteType, setDragPaletteType] = useState<StorefrontBlockType | null>(null);
+  const [layerDragIndex, setLayerDragIndex] = useState<number | null>(null);
   const blockSeqRef = useRef(blocks.length + 1);
 
   const selectedBlock = blocks.find((b) => b.id === selectedId) ?? blocks[0] ?? null;
@@ -714,8 +715,26 @@ export function StorefrontBuilder({
                     <div
                       key={block.id}
                       role="listitem"
+                      draggable
+                      onDragStart={(e) => {
+                        setLayerDragIndex(index);
+                        e.dataTransfer.effectAllowed = "move";
+                        e.dataTransfer.setData("text/plain", `block:${index}`);
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.dataTransfer.dropEffect = "move";
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (layerDragIndex !== null && layerDragIndex !== index) {
+                          moveBlock(layerDragIndex, index);
+                        }
+                        setLayerDragIndex(null);
+                      }}
+                      onDragEnd={() => setLayerDragIndex(null)}
                       onClick={() => selectBlock(block.id, true)}
-                      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors ${
+                      className={`flex cursor-grab items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-xs transition-colors active:cursor-grabbing ${
                         isSelected ? "border-primary bg-surface-muted" : "border-border bg-surface hover:bg-surface-muted/50"
                       } ${!block.visible ? "opacity-60" : ""}`}
                     >
