@@ -18,6 +18,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BrandMarkIcon } from "@/components/BrandMark";
+import { CustomStorefrontBlock } from "@/components/CustomStorefrontBlock";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { PublicInquiryForm } from "@/components/PublicInquiryForm";
 import { StorefrontActionLink } from "@/components/StorefrontActionLink";
@@ -30,6 +31,7 @@ import { formatMoney } from "@/lib/format";
 import type { ServiceTypeCode } from "@/lib/inquiry-actions";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode } from "@/lib/session";
+import { resolveStorefrontLayout, type StorefrontBlock } from "@/lib/storefront-blocks";
 import { businessInitials, inferServiceCodeFromName } from "@/lib/storefront-helpers";
 
 const CORE_SERVICES: {
@@ -162,6 +164,8 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
     .filter((p) => Number.isFinite(p) && p > 0);
   const lowestRate = publishedPrices.length > 0 ? Math.min(...publishedPrices) : null;
   const barangayCount = business.coverage_areas.reduce((sum, a) => sum + a.barangays.length, 0);
+  const visibleBlocks = resolveStorefrontLayout(business.storefront_layout).filter((b) => b.visible);
+  const hasVisibleServicesBlock = visibleBlocks.some((b) => b.type === "services");
 
   return (
     <div className="flex flex-1 flex-col bg-canvas">
@@ -284,8 +288,25 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
         </div>
       )}
 
-      {/* Daylight Photo-Led Customized Hero */}
-      <section id="top" className="border-b border-border bg-surface">
+      <main className="flex flex-1 flex-col gap-12 pb-12">
+        {visibleBlocks.map((block: StorefrontBlock) => {
+          if (block.type === "promo_banner" || block.type === "rich_text" || block.type === "faq" || block.type === "cta_callout") {
+            return (
+              <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                <CustomStorefrontBlock
+                  block={block}
+                  heroBg={heroBg}
+                  heroFg={heroFg}
+                  accentBg={accentBg}
+                  accentFg={accentFg}
+                />
+              </div>
+            );
+          }
+
+          if (block.type === "hero") {
+            return (
+              <section key={block.id} id="top" className="border-b border-border bg-surface">
         <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-4 py-10 md:px-6 md:py-14 lg:grid-cols-12 lg:gap-12">
           <div className="flex min-w-0 flex-col items-start gap-5 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2">
@@ -303,7 +324,7 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
               )}
             </div>
 
-            <h1 className="heading-1 text-fg">{business.name}</h1>
+            <h1 className="heading-1 text-fg">{block.data.heading || business.name}</h1>
 
             <p className="max-w-xl body-lead text-fg-muted">
               {business.tagline ??
@@ -419,16 +440,20 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
             </div>
           </div>
         </div>
-      </section>
+              </section>
+            );
+          }
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-14 px-4 py-12 md:px-6 md:py-14">
-        {/* Services & Published Rates */}
-        <section id="services" aria-label="Service rates" className="scroll-mt-28 flex flex-col gap-6">
+          if (block.type === "services" || (block.type === "service_rates" && !hasVisibleServicesBlock)) {
+            return (
+              <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                {/* Services & Published Rates */}
+                <section id="services" aria-label="Service rates" className="scroll-mt-28 flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="caption-3 text-accent-strong">What we service</p>
               <h2 className="mt-1 heading-5 text-fg">
-                {business.service_rates.length > 0 ? "Service Rates & Packages" : "Core Aircon Services"}
+                {block.data.heading || (business.service_rates.length > 0 ? "Service Rates & Packages" : "Core Aircon Services")}
               </h2>
             </div>
             <StorefrontActionLink
@@ -529,14 +554,20 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
               ))}
             </div>
           )}
-        </section>
+                </section>
+              </div>
+            );
+          }
 
-        {/* AC Unit Catalog */}
-        <section id="units" aria-label="AC unit catalog" className="scroll-mt-28 flex flex-col gap-6">
+          if (block.type === "ac_catalog") {
+            return (
+              <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                {/* AC Unit Catalog */}
+                <section id="units" aria-label="AC unit catalog" className="scroll-mt-28 flex flex-col gap-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="caption-3 text-accent-strong">Equipment supply</p>
-              <h2 className="mt-1 heading-5 text-fg">Aircon Units for Sale</h2>
+              <h2 className="mt-1 heading-5 text-fg">{block.data.heading || "Aircon Units for Sale"}</h2>
             </div>
             {business.ac_catalog.length > 0 && (
               <span className="caption-5 text-fg-muted">
@@ -614,10 +645,16 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
               </StorefrontActionLink>
             </div>
           )}
-        </section>
+                </section>
+              </div>
+            );
+          }
 
-        {/* About & Coverage Areas */}
-        <section className="grid gap-6 lg:grid-cols-12">
+          if (block.type === "coverage_areas") {
+            return (
+              <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                {/* About & Coverage Areas */}
+                <section id="coverage" className="scroll-mt-28 grid gap-6 lg:grid-cols-12">
           {business.about && (
             <div
               id="about"
@@ -702,10 +739,16 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
               </p>
             )}
           </div>
-        </section>
+                </section>
+              </div>
+            );
+          }
 
-        {/* Booking & Inquiry Conversion Section */}
-        <section id="inquire" aria-label="Book a service" className="scroll-mt-28 grid gap-6 lg:grid-cols-12">
+          if (block.type === "inquiry_form") {
+            return (
+              <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
+                {/* Booking & Inquiry Conversion Section */}
+                <section id="inquire" aria-label="Book a service" className="scroll-mt-28 grid gap-6 lg:grid-cols-12">
           <aside className="flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 shadow-sm lg:col-span-4 dark:shadow-none">
             <div className="flex items-center gap-3 rounded-xl p-4" style={{ backgroundColor: heroBg, color: heroFg }}>
               <ShopBadge
@@ -785,8 +828,14 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
               ctaFg={heroFg}
             />
           </div>
-        </section>
-      </div>
+                </section>
+              </div>
+            );
+          }
+
+          return null;
+        })}
+      </main>
 
       <footer className="border-t border-border bg-surface py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 body-6 text-fg-muted md:px-6">

@@ -20,6 +20,7 @@ export interface PlatformMetrics {
     free: number;
     starter: number;
     pro: number;
+    studio?: number;
     enterprise: number;
   };
   users: {

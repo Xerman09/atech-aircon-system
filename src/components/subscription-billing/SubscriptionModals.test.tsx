@@ -15,7 +15,7 @@ const businesses: BillableBusiness[] = [
   { id: 1, name: "Polar Air", slug: "polar-air", plan: "starter", label: "Polar Air (polar-air)" },
   { id: 2, name: "Arctic Cooling Pros", slug: "arctic-cooling", plan: "pro", label: "Arctic Cooling Pros (arctic-cooling)" },
 ];
-const planPrices = { free: 0, starter: 999, pro: 1999, enterprise: 4999 };
+const planPrices = { free: 0, starter: 999, pro: 1999, studio: 2999, enterprise: 4999 };
 
 const invoice: SubscriptionInvoiceItem = {
   id: 10,

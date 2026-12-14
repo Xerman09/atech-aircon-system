@@ -39,7 +39,7 @@ import {
 } from "@/lib/super-admin-actions";
 
 const STATUS_OPTIONS: BusinessStatus[] = ["pending", "active", "suspended", "closed"];
-const PLAN_OPTIONS: SubscriptionPlan[] = ["free", "starter", "pro", "enterprise"];
+const PLAN_OPTIONS: SubscriptionPlan[] = ["free", "starter", "pro", "studio", "enterprise"];
 const SUB_STATUS_OPTIONS: SubscriptionStatus[] = [
   "trialing",
   "active",

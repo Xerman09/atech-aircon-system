@@ -1,7 +1,7 @@
 /** Types and the paginated-fetch helper shared by every super-admin feature module. */
 
 export type BusinessStatus = "pending" | "active" | "suspended" | "closed";
-export type SubscriptionPlan = "free" | "starter" | "pro" | "enterprise";
+export type SubscriptionPlan = "free" | "starter" | "pro" | "studio" | "enterprise";
 export type SubscriptionStatus = "trialing" | "active" | "past_due" | "cancelled" | "expired";
 
 /** Display names, so screens never show the stored keys ("past_due", "pro"). */
@@ -16,6 +16,7 @@ export const PLAN_NAMES: Record<SubscriptionPlan, string> = {
   free: "Free",
   starter: "Starter",
   pro: "Pro",
+  studio: "Studio",
   enterprise: "Enterprise",
 };
 

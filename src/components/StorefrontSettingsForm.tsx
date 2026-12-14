@@ -5,7 +5,9 @@ import {
   CheckCircle2,
   ExternalLink,
   ImagePlus,
+  LayoutTemplate,
   Loader2,
+  Lock,
   MapPin,
   Palette,
   Plus,
@@ -17,6 +19,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { StorefrontBuilder } from "@/components/StorefrontBuilder";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import type { AcCatalogItem, ServiceRateItem, TenantBusiness } from "@/lib/api";
@@ -26,6 +29,12 @@ import {
   pickReadableForeground,
   resolveAssetUrl,
 } from "@/lib/color";
+import { isModuleEnabled } from "@/lib/entitlements";
+import {
+  DEFAULT_STOREFRONT_LAYOUT,
+  resolveStorefrontLayout,
+  type StorefrontBlock,
+} from "@/lib/storefront-blocks";
 import { businessInitials } from "@/lib/storefront-helpers";
 import { updateStorefrontAction, uploadLogoAction } from "@/lib/storefront-actions";
 
@@ -99,6 +108,14 @@ export function StorefrontSettingsForm({
   // AC Unit Catalog
   const [catalog, setCatalog] = useState<AcCatalogItem[]>(initial.ac_catalog);
 
+  // Drag & Drop Storefront Builder (Studio / Enterprise)
+  const builderEnabled = isModuleEnabled(initial.modules, "storefront_builder");
+  const [activeTab, setActiveTab] = useState<"general" | "builder">("general");
+  const [layoutBlocks, setLayoutBlocks] = useState<StorefrontBlock[]>(() =>
+    resolveStorefrontLayout(initial.storefront_layout),
+  );
+  const [layoutDirty, setLayoutDirty] = useState(false);
+
   // Status
   const [saving, setSaving] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
@@ -135,8 +152,7 @@ export function StorefrontSettingsForm({
     e.target.value = "";
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveStorefront(includeLayout = layoutDirty) {
     setFeedback(null);
     setFieldErrors({});
     setSaving(true);
@@ -151,7 +167,7 @@ export function StorefrontSettingsForm({
       }))
       .filter((c) => c.city !== "");
 
-    const res = await updateStorefrontAction(slug, {
+    const payload = {
       name: name.trim(),
       phone: phone.trim() || null,
       email: email.trim() || null,
@@ -170,11 +186,20 @@ export function StorefrontSettingsForm({
       coverage_areas: cleanCoverage,
       service_rates: rates,
       ac_catalog: catalog,
-    });
+      ...(includeLayout && builderEnabled ? { storefront_layout: layoutBlocks } : {}),
+    };
+
+    const res = await updateStorefrontAction(slug, payload);
 
     setSaving(false);
     if (res.ok) {
-      setFeedback({ type: "success", message: "Storefront settings saved." });
+      setLayoutDirty(false);
+      setFeedback({
+        type: "success",
+        message: includeLayout && activeTab === "builder"
+          ? "Storefront page layout published."
+          : "Storefront settings saved.",
+      });
       startTransition(() => router.refresh());
     } else {
       setFieldErrors(res.fieldErrors);
@@ -182,8 +207,60 @@ export function StorefrontSettingsForm({
     }
   }
 
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    await saveStorefront(layoutDirty);
+  }
+
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-8">
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
+      {/* Mode Switcher: General Settings vs Drag & Drop Page Builder */}
+      <div
+        role="tablist"
+        aria-label="Storefront editor sections"
+        className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-1.5"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "general"}
+          onClick={() => setActiveTab("general")}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+            activeTab === "general"
+              ? "bg-primary text-on-primary shadow-sm"
+              : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+          }`}
+        >
+          <Palette aria-hidden="true" className="size-4" />
+          <span>General &amp; Catalog</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "builder"}
+          onClick={() => setActiveTab("builder")}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${
+            activeTab === "builder"
+              ? "bg-primary text-on-primary shadow-sm"
+              : "text-fg-muted hover:bg-surface-muted hover:text-fg"
+          }`}
+        >
+          <LayoutTemplate aria-hidden="true" className="size-4" />
+          <span>Page Builder (Drag &amp; Drop)</span>
+          {builderEnabled ? (
+            <span
+              className={`rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
+                activeTab === "builder" ? "bg-white/15 text-white" : "bg-surface-muted text-accent-strong"
+              }`}
+            >
+              Studio
+            </span>
+          ) : (
+            <Lock aria-hidden="true" className="size-3.5" />
+          )}
+        </button>
+      </div>
+
       {feedback && (
         <div
           role={feedback.type === "error" ? "alert" : "status"}
@@ -208,7 +285,32 @@ export function StorefrontSettingsForm({
         </div>
       )}
 
-      {/* 1. Branding & Logo */}
+      {activeTab === "builder" ? (
+        <StorefrontBuilder
+          enabled={builderEnabled}
+          blocks={layoutBlocks}
+          onChange={(next) => {
+            setLayoutBlocks(next);
+            setLayoutDirty(true);
+          }}
+          onReset={() => {
+            setLayoutBlocks(DEFAULT_STOREFRONT_LAYOUT.map((b) => ({ ...b, data: { ...b.data } })));
+            setLayoutDirty(true);
+          }}
+          onSave={() => void saveStorefront(true)}
+          saving={saving}
+          businessName={name}
+          tagline={tagline}
+          primaryColor={primaryColor}
+          accentColor={accentColor}
+          ratesCount={rates.length}
+          catalogCount={catalog.length}
+          coverageCount={coverage.filter((c) => c.city.trim() !== "").length}
+          storefrontUrl={storefrontUrl}
+        />
+      ) : (
+        <>
+          {/* 1. Branding & Logo */}
       <section className="rounded-xl border border-border bg-surface p-6 shadow-sm dark:shadow-none">
         <div className="flex items-center gap-2.5 border-b border-border pb-4">
           <Palette aria-hidden="true" className="size-5 text-accent-strong" />
@@ -932,30 +1034,32 @@ export function StorefrontSettingsForm({
         </div>
       </section>
 
-      <div className="flex flex-wrap items-center justify-end gap-3">
-        <Link href={storefrontUrl} className={buttonClasses("secondary", "md")}>
-          <ExternalLink aria-hidden="true" className="size-4" />
-          <span>View Storefront</span>
-        </Link>
-        <button
-          type="submit"
-          disabled={saving}
-          aria-busy={saving}
-          className={buttonClasses("primary", "md", "disabled:opacity-60")}
-        >
-          {saving ? (
-            <>
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-              <span>Saving...</span>
-            </>
-          ) : (
-            <>
-              <Save aria-hidden="true" className="size-4" />
-              <span>Save storefront settings</span>
-            </>
-          )}
-        </button>
-      </div>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <Link href={storefrontUrl} className={buttonClasses("secondary", "md")}>
+              <ExternalLink aria-hidden="true" className="size-4" />
+              <span>View Storefront</span>
+            </Link>
+            <button
+              type="submit"
+              disabled={saving}
+              aria-busy={saving}
+              className={buttonClasses("primary", "md", "disabled:opacity-60")}
+            >
+              {saving ? (
+                <>
+                  <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <>
+                  <Save aria-hidden="true" className="size-4" />
+                  <span>Save storefront settings</span>
+                </>
+              )}
+            </button>
+          </div>
+        </>
+      )}
     </form>
   );
 }

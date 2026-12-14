@@ -133,6 +133,7 @@ export function SuperAdminRevenueView({
       free: 0,
       starter: 999,
       pro: 1999,
+      studio: 2999,
       enterprise: 4999,
     };
     for (const p of plans) {

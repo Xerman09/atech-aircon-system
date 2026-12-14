@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { getBffSharedSecret, getServerApiUrl } from "@/lib/config";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
+import type { StorefrontBlock } from "@/lib/storefront-blocks";
 
 export interface StorefrontUpdatePayload {
   name: string;
@@ -30,6 +31,7 @@ export interface StorefrontUpdatePayload {
   coverage_areas: CoverageArea[];
   service_rates: ServiceRateItem[];
   ac_catalog: AcCatalogItem[];
+  storefront_layout?: StorefrontBlock[] | null;
 }
 
 export async function updateStorefrontAction(

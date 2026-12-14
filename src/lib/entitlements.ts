@@ -10,6 +10,7 @@ export type ModuleKey =
   | "invoicing"
   | "ar_payments"
   | "brand_customizer"
+  | "storefront_builder"
   | "expense_tracker"
   | "financial_reports"
   | "subdomain_routing";
@@ -25,6 +26,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   invoicing: "Sales & Invoicing",
   ar_payments: "AR Payment Ledger",
   brand_customizer: "Brand Customizer",
+  storefront_builder: "Drag & Drop Storefront Builder",
   expense_tracker: "Expense Tracker",
   financial_reports: "Financial Reports",
   subdomain_routing: "Subdomain Routing",

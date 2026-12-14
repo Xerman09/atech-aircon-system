@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.22.0] - 2026-12-14
+### Added
+- **Studio tier & WordPress-style Drag & Drop Storefront Builder:**
+  - Added `storefront_builder` entitlement and `studio` subscription plan support across `entitlements.ts`, `super-admin/shared.ts`, `SuperAdminDashboard.tsx`, and `api.ts`.
+  - Added `src/lib/storefront-blocks.ts` block model, `src/components/StorefrontBuilder.tsx` 3-pane visual block editor (drag-and-drop reordering, block library, live visual mini-previews, block inspector for Promo Banner, Rich Text, FAQ, CTA Callout, and built-in section heading overrides/visibility), and `src/components/StorefrontBuilder.test.tsx`.
+  - Integrated the **Page Builder (Drag & Drop)** tab into `StorefrontSettingsForm.tsx` (unlocked on Studio & Enterprise; shows upgrade gate on lower tiers).
+  - Updated public storefront (`src/app/sites/[slug]/page.tsx`) and added `src/components/CustomStorefrontBlock.tsx` to render custom block order, hidden sections, and custom blocks live.
+
 ## [0.21.0] - 2026-12-14
 ### Added
 - Top-bar profile dropdown (`src/components/ProfileMenu.tsx`) with user initials avatar, name, role badge, and a dropdown list of action buttons (quick links, light/dark theme toggle, and sign out). Closes on Escape, outside click, or item selection.

@@ -23,6 +23,7 @@ export const PLAN_LABELS: Record<SubscriptionPlan, string> = {
   free: "Free Tier",
   starter: "Starter Tier",
   pro: "Pro Tier",
+  studio: "Studio Tier",
   enterprise: "Enterprise Tier",
 };
 
@@ -30,6 +31,7 @@ export const LABEL_TO_PLAN: Record<string, SubscriptionPlan> = {
   "Free Tier": "free",
   "Starter Tier": "starter",
   "Pro Tier": "pro",
+  "Studio Tier": "studio",
   "Enterprise Tier": "enterprise",
 };
 

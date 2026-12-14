@@ -1,4 +1,5 @@
 import { getBffSharedSecret, getServerApiUrl } from "@/lib/config";
+import type { StorefrontBlock } from "@/lib/storefront-blocks";
 
 export interface ApiEnvelope<T> {
   success: boolean;
@@ -66,6 +67,7 @@ export interface PublicBusiness {
   coverage_areas: CoverageArea[];
   service_rates: ServiceRateItem[];
   ac_catalog: AcCatalogItem[];
+  storefront_layout?: StorefrontBlock[] | null;
 }
 
 export interface TenantBusiness extends PublicBusiness {
