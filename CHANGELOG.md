@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.37.0] - 2026-12-14
+### Added
+- **In-Modal Log Service & Create Quotation (`CustomerUnitsModal.tsx`, `quotation-actions.ts`):**
+  - Expanded the customer pop-up modal into a 3-tab Customer Workspace (**AC Units**, **Services Done**, **Quotations**).
+  - Added inline **Log Service** form (with 1-click **Log Service** button per AC unit as well as in the Services tab) so staff/admins can record cleaning, repair, installation, freon, and PMS schedules without leaving the Customers page.
+  - Added **Quotations** tab with inline **Create Quotation** (pre-filled with the customer's name, full address, and the AC Maintenance template), **Preview / Print PDF**, and 1-click **To Invoice** conversion.
+
 ## [0.36.0] - 2026-12-14
 ### Added
 - **AC Maintenance Quotations module (`/admin/quotations`):**

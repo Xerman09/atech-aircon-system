@@ -95,8 +95,66 @@ const loadCustomerServiceLogsMock = vi.fn().mockResolvedValue({
   error: null,
 });
 
+const createServiceLogMock = vi.fn().mockResolvedValue({
+  ok: true,
+  log: {
+    id: 78,
+    business_id: 2,
+    customer_id: 8,
+    customer_unit_id: 41,
+    service_type: "cleaning",
+  },
+  error: null,
+  fieldErrors: {},
+});
+
 vi.mock("@/lib/service-actions", () => ({
   loadCustomerServiceLogsAction: (...args: unknown[]) => loadCustomerServiceLogsMock(...args),
+  createUnitServiceLogAction: (...args: unknown[]) => createServiceLogMock(...args),
+}));
+
+const loadCustomerQuotationsMock = vi.fn().mockResolvedValue({
+  ok: true,
+  quotations: [],
+  error: null,
+});
+const saveQuotationMock = vi.fn().mockResolvedValue({
+  ok: true,
+  quotation: {
+    id: 9,
+    business_id: 2,
+    customer_id: 8,
+    quote_number: "QTN-2026-0009",
+    quote_date: "2026-12-14",
+    valid_until: "2026-12-29",
+    status: "draft",
+    client_name: "Ayala Condo Assoc",
+    client_address: "100 Ayala Ave, Bel-Air, Makati, Metro Manila",
+    subject: "QUOTATION FOR OFFICE AIRCONDITIONING MAINTENANCE",
+    intro_text: "Intro",
+    rate_section_title: "CLEANING RATE",
+    items: [{ description: "Wall Mounted Split Type", quantity: 1, unit_price: 800, amount: 800 }],
+    service_rates: [],
+    inclusions: [],
+    terms: [],
+    signatory_name: null,
+    signatory_title: "Head Aircon Technician",
+    currency: "PHP",
+    subtotal: 800,
+    total_amount: 800,
+    converted_invoice_id: null,
+    converted_invoice_number: null,
+    created_at: null,
+    updated_at: null,
+  },
+  error: null,
+  fieldErrors: {},
+});
+
+vi.mock("@/lib/quotation-actions", () => ({
+  loadCustomerQuotationsAction: (...args: unknown[]) => loadCustomerQuotationsMock(...args),
+  saveQuotationAction: (...args: unknown[]) => saveQuotationMock(...args),
+  convertQuotationToInvoiceAction: vi.fn().mockResolvedValue({ ok: true, invoiceId: 1, error: null }),
 }));
 
 const SAMPLE_CUSTOMER: TenantCustomer = {
@@ -182,10 +240,30 @@ describe("CustomerCrmView", () => {
     expect(await screen.findByText("Daikin FTKC35TVM")).toBeInTheDocument();
     expect(screen.getByText("Master Bedroom")).toBeInTheDocument();
 
-    // Switch to Services Done tab and verify service history is displayed
+    // Switch to Services Done tab and verify service history is displayed + Log Service works
     await user.click(screen.getByRole("tab", { name: /Services Done \(1\)/i }));
     expect(screen.getByText("General Cleaning")).toBeInTheDocument();
     expect(screen.getByText(/Indoor coil flushed and blower cleaned\./)).toBeInTheDocument();
     expect(screen.getByText(/Tech: Kuya Jun/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /Log Service/i }));
+    await user.click(screen.getByRole("button", { name: /Save Service Log/i }));
+    expect(createServiceLogMock).toHaveBeenCalledWith(
+      "cool-air",
+      expect.objectContaining({ customerId: 8, unitId: 41, service_type: "cleaning" }),
+    );
+
+    // Switch to Quotations tab and create a quotation right inside the customer modal
+    await user.click(screen.getByRole("tab", { name: /Quotations \(0\)/i }));
+    await user.click(screen.getByRole("button", { name: /Create Quotation/i }));
+    await user.click(screen.getByRole("button", { name: /Save & Preview Quotation/i }));
+    expect(saveQuotationMock).toHaveBeenCalledWith(
+      "cool-air",
+      expect.objectContaining({
+        customer_id: 8,
+        client_name: "Ayala Condo Assoc",
+        subject: "QUOTATION FOR OFFICE AIRCONDITIONING MAINTENANCE",
+      }),
+    );
   });
 });

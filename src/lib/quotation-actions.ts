@@ -2,8 +2,31 @@
 
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api";
-import type { QuotationServiceRate, QuotationStatus, TenantQuotation } from "@/lib/quotations";
+import {
+  fetchTenantQuotations,
+  type QuotationServiceRate,
+  type QuotationStatus,
+  type TenantQuotation,
+} from "@/lib/quotations";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
+
+export async function loadCustomerQuotationsAction(
+  slug: string,
+  customerId: number,
+): Promise<{ ok: boolean; quotations: TenantQuotation[]; error: string | null }> {
+  const mode = await getRoutingMode();
+  await requireTenantSession(slug, mode);
+  const token = await getSessionToken();
+  if (!token) {
+    return { ok: false, quotations: [], error: "Session expired. Please sign in again." };
+  }
+
+  const res = await fetchTenantQuotations(token, { customer_id: customerId, per_page: 50 });
+  if (res.error) {
+    return { ok: false, quotations: [], error: res.error };
+  }
+  return { ok: true, quotations: res.items, error: null };
+}
 
 export interface SaveQuotationInput {
   id?: number;

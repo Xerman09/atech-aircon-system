@@ -59,6 +59,9 @@ export interface CustomerCrmViewProps {
   error: string | null;
   filters: CustomerFilters;
   timeZone: string;
+  businessName?: string;
+  defaultSignatoryName?: string;
+  currency?: string;
 }
 
 export function CustomerCrmView({
@@ -69,6 +72,9 @@ export function CustomerCrmView({
   error,
   filters,
   timeZone,
+  businessName = "Aircon Shop",
+  defaultSignatoryName = "",
+  currency = "PHP",
 }: CustomerCrmViewProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -870,6 +876,9 @@ export function CustomerCrmView({
           basePath={basePath}
           customer={unitsModalCustomer}
           timeZone={timeZone}
+          businessName={businessName}
+          defaultSignatoryName={defaultSignatoryName}
+          currency={currency}
           onClose={() => setUnitsModalCustomer(null)}
           onUnitsChanged={() => startTransition(() => router.refresh())}
         />

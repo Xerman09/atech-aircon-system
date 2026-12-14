@@ -57,6 +57,9 @@ async function CustomersContent({
           error={error}
           filters={filters}
           timeZone={user.timezone}
+          businessName={user.business?.name ?? "Aircon Shop"}
+          defaultSignatoryName={user.full_name}
+          currency={user.business?.currency ?? "PHP"}
         />
       </div>
     </div>

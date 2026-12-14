@@ -54,7 +54,9 @@ export interface QuotationSummary {
 export interface QuotationFilters {
   q?: string;
   status?: string;
+  customer_id?: number;
   page?: number;
+  per_page?: number;
 }
 
 export const QUOTATION_STATUS_LABELS: Record<QuotationStatus, string> = {
@@ -109,8 +111,9 @@ export async function fetchTenantQuotations(
   const qs = new URLSearchParams();
   if (filters.q) qs.set("q", filters.q);
   if (filters.status) qs.set("status", filters.status);
+  if (filters.customer_id) qs.set("customer_id", String(filters.customer_id));
   if (filters.page && filters.page > 1) qs.set("page", String(filters.page));
-  qs.set("per_page", "20");
+  qs.set("per_page", String(filters.per_page ?? 20));
   const str = qs.toString();
 
   const reqHeaders = new Headers({
