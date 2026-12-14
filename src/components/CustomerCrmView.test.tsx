@@ -59,6 +59,46 @@ vi.mock("@/lib/unit-actions", () => ({
   saveCustomerUnitAction: vi.fn().mockResolvedValue({ ok: true, unit: null, error: null, fieldErrors: {} }),
 }));
 
+const loadCustomerServiceLogsMock = vi.fn().mockResolvedValue({
+  ok: true,
+  logs: [
+    {
+      id: 77,
+      business_id: 2,
+      customer_id: 8,
+      customer_unit_id: 41,
+      invoice_id: null,
+      service_date: "2026-09-01",
+      scheduled_time: null,
+      status: "completed",
+      service_type: "cleaning",
+      technician_user_id: null,
+      technician_name: "Kuya Jun",
+      parts_used: "Drain hose clamp",
+      freon_type: "R32",
+      freon_used_kg: 0.4,
+      remarks: "Indoor coil flushed and blower cleaned.",
+      next_pms_due_date: "2027-01-01",
+      pms_due_state: "upcoming",
+      completed_at: "2026-09-01T14:00:00+08:00",
+      created_at: "2026-09-01T10:00:00+08:00",
+      customer_name: "Ayala Condo Assoc",
+      customer_code: "CUST-0008",
+      customer_phone: "0917 888 7766",
+      unit_brand: "Daikin",
+      unit_model: "FTKC35TVM",
+      unit_type: "split",
+      unit_room_location: "Master Bedroom",
+      unit_serial_number: "SN-9910",
+    },
+  ],
+  error: null,
+});
+
+vi.mock("@/lib/service-actions", () => ({
+  loadCustomerServiceLogsAction: (...args: unknown[]) => loadCustomerServiceLogsMock(...args),
+}));
+
 const SAMPLE_CUSTOMER: TenantCustomer = {
   id: 8,
   business_id: 2,
@@ -135,10 +175,17 @@ describe("CustomerCrmView", () => {
       }),
     );
 
-    // Open the AC Units pop-up modal for the customer and verify units are shown
+    // Open the AC Units pop-up modal for the customer and verify units + services tabs
     await user.click(screen.getByRole("button", { name: /Manage AC Units \(3\)/i }));
     expect(loadCustomerUnitsMock).toHaveBeenCalledWith("cool-air", 8);
+    expect(loadCustomerServiceLogsMock).toHaveBeenCalledWith("cool-air", 8);
     expect(await screen.findByText("Daikin FTKC35TVM")).toBeInTheDocument();
     expect(screen.getByText("Master Bedroom")).toBeInTheDocument();
+
+    // Switch to Services Done tab and verify service history is displayed
+    await user.click(screen.getByRole("tab", { name: /Services Done \(1\)/i }));
+    expect(screen.getByText("General Cleaning")).toBeInTheDocument();
+    expect(screen.getByText(/Indoor coil flushed and blower cleaned\./)).toBeInTheDocument();
+    expect(screen.getByText(/Tech: Kuya Jun/)).toBeInTheDocument();
   });
 });

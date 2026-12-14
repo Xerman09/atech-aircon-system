@@ -47,10 +47,12 @@ export interface ServiceLog {
 
 export interface ServiceLogFilters {
   q?: string;
+  customer_id?: number;
   service_type?: string;
   status?: string;
   pms_due?: string;
   page?: number;
+  per_page?: number;
 }
 
 export const SERVICE_TYPE_LABELS: Record<ServiceLogType, string> = {
@@ -74,11 +76,12 @@ export async function fetchTenantServiceLogs(
 }> {
   const qs = new URLSearchParams();
   if (filters.q) qs.set("q", filters.q);
+  if (filters.customer_id) qs.set("customer_id", String(filters.customer_id));
   if (filters.service_type) qs.set("service_type", filters.service_type);
   if (filters.status) qs.set("status", filters.status);
   if (filters.pms_due) qs.set("pms_due", filters.pms_due);
   if (filters.page && filters.page > 1) qs.set("page", String(filters.page));
-  qs.set("per_page", "20");
+  qs.set("per_page", String(filters.per_page ?? 20));
   const str = qs.toString();
 
   const reqHeaders = new Headers({

@@ -4,6 +4,7 @@ import {
   AlertCircle,
   Calendar,
   CheckCircle2,
+  ClipboardList,
   Edit3,
   ExternalLink,
   Loader2,
@@ -11,6 +12,7 @@ import {
   Plus,
   RefreshCw,
   Snowflake,
+  UserRound,
   Wrench,
   X,
   Zap,
@@ -21,6 +23,8 @@ import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import type { TenantCustomer } from "@/lib/crm";
 import { formatDate } from "@/lib/format";
+import { loadCustomerServiceLogsAction } from "@/lib/service-actions";
+import { SERVICE_TYPE_LABELS, type ServiceLog, type ServiceLogStatus } from "@/lib/services";
 import { loadCustomerUnitsAction, saveCustomerUnitAction } from "@/lib/unit-actions";
 import { UNIT_TYPE_LABELS, type CustomerUnit, type UnitStatus, type UnitTypeCode } from "@/lib/units";
 
@@ -49,6 +53,13 @@ const LABEL_TO_STATUS = Object.fromEntries(
 ) as Record<string, UnitStatus>;
 const STATUS_TO_LABEL = Object.fromEntries(STATUS_ENTRIES) as Record<UnitStatus, string>;
 
+const SERVICE_STATUS_LABELS: Record<ServiceLogStatus, string> = {
+  scheduled: "Scheduled",
+  in_progress: "In Progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
 export interface CustomerUnitsModalProps {
   slug: string;
   basePath: string;
@@ -66,9 +77,12 @@ export function CustomerUnitsModal({
   onClose,
   onUnitsChanged,
 }: CustomerUnitsModalProps) {
+  const [activeTab, setActiveTab] = useState<"units" | "services">("units");
   const [units, setUnits] = useState<CustomerUnit[]>([]);
+  const [serviceLogs, setServiceLogs] = useState<ServiceLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [servicesError, setServicesError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
 
   // Inline Add / Edit AC Unit form inside the modal
@@ -88,22 +102,31 @@ export function CustomerUnitsModal({
   const [saving, setSaving] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const fetchUnits = useCallback(async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
-    const res = await loadCustomerUnitsAction(slug, customer.id);
+    setServicesError(null);
+    const [unitsRes, logsRes] = await Promise.all([
+      loadCustomerUnitsAction(slug, customer.id),
+      loadCustomerServiceLogsAction(slug, customer.id),
+    ]);
     setLoading(false);
-    if (!res.ok) {
-      setLoadError(res.error ?? "Unable to load AC units for this customer.");
-      return;
+    if (!unitsRes.ok) {
+      setLoadError(unitsRes.error ?? "Unable to load AC units for this customer.");
+    } else {
+      setUnits(unitsRes.units);
     }
-    setUnits(res.units);
+    if (!logsRes.ok) {
+      setServicesError(logsRes.error ?? "Unable to load service history for this customer.");
+    } else {
+      setServiceLogs(logsRes.logs);
+    }
   }, [slug, customer.id]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch customer AC units when modal opens
-    void fetchUnits();
-  }, [fetchUnits]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch customer AC units and services when modal opens
+    void fetchData();
+  }, [fetchData]);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -188,7 +211,7 @@ export function CustomerUnitsModal({
         ? `Updated ${res.unit.brand} ${res.unit.model ?? ""} AC unit.`
         : `Registered ${res.unit.brand} ${res.unit.model ?? ""} AC unit.`,
     });
-    await fetchUnits();
+    await fetchData();
     onUnitsChanged();
   }
 
@@ -206,19 +229,19 @@ export function CustomerUnitsModal({
         {/* Header */}
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 py-4">
           <div className="min-w-0">
-            <p className="caption-3 text-accent-strong">Customer AC Unit Registry</p>
+            <p className="caption-3 text-accent-strong">Customer AC Units &amp; Services</p>
             <h2 id="customer-units-modal-title" className="mt-1 truncate heading-6 text-fg">
               {customer.full_name}
             </h2>
             <p className="mt-0.5 caption-5 text-fg-muted">
               {customer.customer_code ? `${customer.customer_code} · ` : ""}
               {loading
-                ? "Loading AC units..."
-                : `${units.length} registered AC ${units.length === 1 ? "unit" : "units"}`}
+                ? "Loading AC units & service history..."
+                : `${units.length} AC ${units.length === 1 ? "unit" : "units"} · ${serviceLogs.length} ${serviceLogs.length === 1 ? "service" : "services"}`}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {!formOpen && (
+            {activeTab === "units" && !formOpen && (
               <button type="button" onClick={openNewUnitForm} className={buttonClasses("primary", "sm")}>
                 <Plus aria-hidden="true" className="size-4" />
                 <span>Add AC Unit</span>
@@ -233,6 +256,41 @@ export function CustomerUnitsModal({
               <X aria-hidden="true" className="size-5" />
             </button>
           </div>
+        </div>
+
+        {/* Tabs */}
+        <div role="tablist" aria-label="Customer records" className="flex shrink-0 gap-1 border-b border-border bg-surface-muted/30 px-6 pt-2">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "units"}
+            onClick={() => setActiveTab("units")}
+            className={`inline-flex min-h-11 items-center gap-2 border-b-2 px-4 py-2 body-6 font-semibold transition-colors ${
+              activeTab === "units"
+                ? "border-primary text-fg"
+                : "border-transparent text-fg-muted hover:text-fg"
+            }`}
+          >
+            <Snowflake aria-hidden="true" className="size-4 text-accent-strong" />
+            <span>AC Units ({units.length})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "services"}
+            onClick={() => {
+              setActiveTab("services");
+              setFormOpen(false);
+            }}
+            className={`inline-flex min-h-11 items-center gap-2 border-b-2 px-4 py-2 body-6 font-semibold transition-colors ${
+              activeTab === "services"
+                ? "border-primary text-fg"
+                : "border-transparent text-fg-muted hover:text-fg"
+            }`}
+          >
+            <ClipboardList aria-hidden="true" className="size-4 text-accent-strong" />
+            <span>Services Done ({serviceLogs.length})</span>
+          </button>
         </div>
 
         {/* Scrollable Body */}
@@ -421,8 +479,9 @@ export function CustomerUnitsModal({
             </form>
           )}
 
-          {/* Units List States */}
-          {loading ? (
+          {/* Units or Services Tab Content */}
+          {activeTab === "units" ? (
+            loading ? (
             <div className="flex flex-col gap-3" aria-label="Loading AC units">
               {[1, 2].map((i) => (
                 <div
@@ -438,7 +497,7 @@ export function CustomerUnitsModal({
             >
               <AlertCircle aria-hidden="true" className="size-7 text-destructive" />
               <p className="body-6 text-fg">{loadError}</p>
-              <button type="button" onClick={() => void fetchUnits()} className={buttonClasses("primary", "sm")}>
+              <button type="button" onClick={() => void fetchData()} className={buttonClasses("primary", "sm")}>
                 <RefreshCw aria-hidden="true" className="size-4" />
                 <span>Retry</span>
               </button>
@@ -539,6 +598,109 @@ export function CustomerUnitsModal({
                       </span>
                     </span>
                   </div>
+                </article>
+              ))}
+            </div>
+          )
+          ) : loading ? (
+            <div className="flex flex-col gap-3" aria-label="Loading service history">
+              {[1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-24 animate-pulse rounded-xl border border-border bg-surface-muted/60"
+                />
+              ))}
+            </div>
+          ) : servicesError ? (
+            <div
+              role="alert"
+              className="flex flex-col items-center justify-center gap-3 rounded-xl border border-destructive/40 bg-surface p-8 text-center"
+            >
+              <AlertCircle aria-hidden="true" className="size-7 text-destructive" />
+              <p className="body-6 text-fg">{servicesError}</p>
+              <button type="button" onClick={() => void fetchData()} className={buttonClasses("primary", "sm")}>
+                <RefreshCw aria-hidden="true" className="size-4" />
+                <span>Retry</span>
+              </button>
+            </div>
+          ) : serviceLogs.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-muted/30 p-10 text-center">
+              <span className="inline-flex size-12 items-center justify-center rounded-xl bg-surface-muted text-accent-strong">
+                <Wrench aria-hidden="true" className="size-6" />
+              </span>
+              <h3 className="title-2 text-fg">No services logged yet</h3>
+              <p className="max-w-md body-6 text-fg-muted">
+                No cleaning, repair, installation, or PMS records have been logged for{" "}
+                {customer.full_name} yet.
+              </p>
+              <Link href={`${basePath}/${customer.id}`} className={buttonClasses("primary", "sm")}>
+                <ExternalLink aria-hidden="true" className="size-4" />
+                <span>Log Service in Full Registry</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {serviceLogs.map((log) => (
+                <article
+                  key={log.id}
+                  className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-4 shadow-xs dark:shadow-none"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="title-3 font-semibold text-fg">
+                          {SERVICE_TYPE_LABELS[log.service_type] ?? log.service_type}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 caption-5 font-semibold ${
+                            log.status === "completed"
+                              ? "bg-success/15 text-success"
+                              : log.status === "cancelled"
+                                ? "bg-destructive/15 text-destructive"
+                                : "bg-accent/15 text-accent-strong"
+                          }`}
+                        >
+                          {SERVICE_STATUS_LABELS[log.status] ?? log.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 caption-5 text-fg-muted">
+                        {formatDate(log.service_date, timeZone)}
+                        {log.unit_brand
+                          ? ` · ${log.unit_brand}${log.unit_model ? ` ${log.unit_model}` : ""}`
+                          : ""}
+                        {log.unit_room_location ? ` (${log.unit_room_location})` : ""}
+                      </p>
+                    </div>
+
+                    {log.next_pms_due_date && (
+                      <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-muted px-2.5 py-1 caption-5 font-medium text-fg">
+                        <Calendar aria-hidden="true" className="size-3.5 text-accent-strong" />
+                        <span>Next PMS: {formatDate(log.next_pms_due_date, timeZone)}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-2.5 caption-5 text-fg-muted">
+                    {log.technician_name && (
+                      <span className="inline-flex items-center gap-1 text-fg">
+                        <UserRound aria-hidden="true" className="size-3.5 text-accent-strong" />
+                        <span>Tech: {log.technician_name}</span>
+                      </span>
+                    )}
+                    {log.parts_used && <span>Parts: {log.parts_used}</span>}
+                    {log.freon_type && (
+                      <span>
+                        Freon: {log.freon_type}
+                        {log.freon_used_kg !== null ? ` (${log.freon_used_kg} kg)` : ""}
+                      </span>
+                    )}
+                  </div>
+
+                  {log.remarks && (
+                    <p className="rounded-lg bg-surface-muted/50 px-3 py-2 body-6 text-fg">
+                      {log.remarks}
+                    </p>
+                  )}
                 </article>
               ))}
             </div>

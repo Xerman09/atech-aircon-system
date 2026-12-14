@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.35.0] - 2026-12-14
+### Added
+- **Customer Services Done tab inside AC Units Modal (`CustomerUnitsModal.tsx`, `services.ts`, `service-actions.ts`):**
+  - Added **AC Units (N)** and **Services Done (N)** tabs inside the customer pop-up modal so admins/staff can view every service performed for that customer (service type, status, date, AC unit/room, technician, parts & freon used, remarks, and next PMS due date) right alongside their AC units.
+
 ## [0.34.0] - 2026-12-14
 ### Added
 - **Customer AC Units Pop-up Modal (`CustomerUnitsModal.tsx`, `CustomerCrmView.tsx`, `unit-actions.ts`):**

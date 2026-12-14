@@ -2,8 +2,31 @@
 
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api";
-import type { ServiceLog, ServiceLogStatus, ServiceLogType } from "@/lib/services";
+import {
+  fetchTenantServiceLogs,
+  type ServiceLog,
+  type ServiceLogStatus,
+  type ServiceLogType,
+} from "@/lib/services";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
+
+export async function loadCustomerServiceLogsAction(
+  slug: string,
+  customerId: number,
+): Promise<{ ok: boolean; logs: ServiceLog[]; error: string | null }> {
+  const mode = await getRoutingMode();
+  await requireTenantSession(slug, mode);
+  const token = await getSessionToken();
+  if (!token) {
+    return { ok: false, logs: [], error: "Session expired. Please sign in again." };
+  }
+
+  const res = await fetchTenantServiceLogs(token, { customer_id: customerId, per_page: 50 });
+  if (res.error) {
+    return { ok: false, logs: [], error: res.error };
+  }
+  return { ok: true, logs: res.items, error: null };
+}
 
 export interface CreateServiceLogInput {
   customerId: number;
