@@ -2,8 +2,10 @@
 
 import {
   AlertCircle,
+  BookOpen,
   Building2,
   CheckCircle2,
+  CreditCard,
   Fuel,
   Image as ImageIcon,
   Loader2,
@@ -18,8 +20,9 @@ import {
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { Combobox } from "@/components/ui/Combobox";
+import { COA_TYPE_LABELS, type CoaAccount } from "@/lib/coa";
 import type { PaginationMeta } from "@/lib/crm";
 import {
   createExpenseAction,
@@ -52,7 +55,9 @@ const CATEGORY_TO_LABEL = Object.fromEntries(CATEGORY_ENTRIES) as Record<Expense
 const PAYMENT_METHOD_ENTRIES: [ExpensePaymentMethod, string][] = [
   ["cash", "Cash"],
   ["gcash", "GCash"],
+  ["maya", "Maya"],
   ["bank_transfer", "Bank Transfer"],
+  ["check", "Check"],
   ["credit_card", "Credit Card"],
   ["other", "Other"],
 ];
@@ -65,6 +70,19 @@ const METHOD_TO_LABEL = Object.fromEntries(PAYMENT_METHOD_ENTRIES) as Record<
   string
 >;
 
+const COA_TYPE_SORT_ORDER: Record<string, number> = {
+  cogs: 0,
+  expense: 1,
+  asset: 2,
+  liability: 3,
+  equity: 4,
+  revenue: 5,
+};
+
+function formatCoaOption(acc: CoaAccount): string {
+  return `${acc.code} — ${acc.name} (${COA_TYPE_LABELS[acc.account_type]})`;
+}
+
 export interface ExpenseTrackerViewProps {
   slug: string;
   basePath: string;
@@ -72,6 +90,7 @@ export interface ExpenseTrackerViewProps {
   currency: string;
   canDelete: boolean;
   expenses: TenantExpense[];
+  coaAccounts?: CoaAccount[];
   meta: PaginationMeta;
   summary: ExpenseSummary;
   filters: ExpenseFilters;
@@ -85,6 +104,7 @@ export function ExpenseTrackerView({
   currency,
   canDelete,
   expenses,
+  coaAccounts = [],
   meta,
   summary,
   filters,
@@ -99,9 +119,33 @@ export function ExpenseTrackerView({
 
   const [query, setQuery] = useState(filters.q ?? "");
   const [categoryFilter, setCategoryFilter] = useState(filters.category ?? "");
+  const [paymentMethodFilter, setPaymentMethodFilter] = useState(filters.payment_method ?? "");
   const [dateFrom, setDateFrom] = useState(filters.date_from ?? "");
   const [dateTo, setDateTo] = useState(filters.date_to ?? "");
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const sortedCoaAccounts = useMemo(
+    () =>
+      [...coaAccounts].sort((a, b) => {
+        const orderA = COA_TYPE_SORT_ORDER[a.account_type] ?? 9;
+        const orderB = COA_TYPE_SORT_ORDER[b.account_type] ?? 9;
+        if (orderA !== orderB) return orderA - orderB;
+        return a.code.localeCompare(b.code);
+      }),
+    [coaAccounts],
+  );
+  const coaOptions = useMemo(
+    () => sortedCoaAccounts.map((acc) => formatCoaOption(acc)),
+    [sortedCoaAccounts],
+  );
+  const labelToCoaId = useMemo(
+    () => new Map(sortedCoaAccounts.map((acc) => [formatCoaOption(acc), acc.id])),
+    [sortedCoaAccounts],
+  );
+  const coaIdToLabel = useMemo(
+    () => new Map(sortedCoaAccounts.map((acc) => [acc.id, formatCoaOption(acc)])),
+    [sortedCoaAccounts],
+  );
 
   // Create / Edit Modal
   const [modalOpen, setModalOpen] = useState(false);
@@ -109,6 +153,7 @@ export function ExpenseTrackerView({
   const todayIso = todayInTimeZone(timezone);
   const [expenseDate, setExpenseDate] = useState(todayIso);
   const [category, setCategory] = useState<ExpenseCategory>("cogs_parts");
+  const [coaAccountId, setCoaAccountId] = useState<number | null>(null);
   const [subcategory, setSubcategory] = useState("");
   const [description, setDescription] = useState("");
   const [supplierName, setSupplierName] = useState("");
@@ -138,6 +183,7 @@ export function ExpenseTrackerView({
   function applyFilters(next: {
     q?: string;
     category?: string;
+    payment_method?: string;
     date_from?: string;
     date_to?: string;
     page?: number;
@@ -145,12 +191,14 @@ export function ExpenseTrackerView({
     const qs = new URLSearchParams();
     const q = (next.q ?? query).trim();
     const cat = next.category ?? categoryFilter;
+    const pm = next.payment_method ?? paymentMethodFilter;
     const df = next.date_from ?? dateFrom;
     const dt = next.date_to ?? dateTo;
     const pg = next.page ?? 1;
 
     if (q) qs.set("q", q);
     if (cat) qs.set("category", cat);
+    if (pm) qs.set("payment_method", pm);
     if (df) qs.set("date_from", df);
     if (dt) qs.set("date_to", dt);
     if (pg > 1) qs.set("page", String(pg));
@@ -179,6 +227,7 @@ export function ExpenseTrackerView({
     setEditing(null);
     setExpenseDate(todayIso);
     setCategory("cogs_parts");
+    setCoaAccountId(null);
     setSubcategory("");
     setDescription("");
     setSupplierName("");
@@ -194,6 +243,7 @@ export function ExpenseTrackerView({
     setEditing(exp);
     setExpenseDate(exp.expense_date);
     setCategory(exp.category);
+    setCoaAccountId(exp.coa_account_id);
     setSubcategory(exp.subcategory ?? "");
     setDescription(exp.description);
     setSupplierName(exp.supplier_name ?? "");
@@ -213,6 +263,7 @@ export function ExpenseTrackerView({
     const payload = {
       expense_date: expenseDate,
       category,
+      coa_account_id: coaAccountId,
       subcategory: subcategory.trim() || null,
       description: description.trim(),
       supplier_name: supplierName.trim() || null,
@@ -356,7 +407,7 @@ export function ExpenseTrackerView({
         className="rounded-xl border border-border bg-surface p-4 shadow-sm dark:shadow-none"
       >
         <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid flex-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div>
               <label htmlFor={`${baseId}-search`} className="mb-1.5 block title-4 text-fg">
                 Search Expenses
@@ -371,7 +422,7 @@ export function ExpenseTrackerView({
                   type="search"
                   value={query}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Supplier, item, ref #..."
+                  placeholder="Supplier, GL code, item, ref #..."
                   className="min-h-11 w-full rounded-lg border border-border-strong bg-surface py-2 pr-3 pl-9 body-3 text-fg placeholder:text-fg-subtle focus-visible:outline-2"
                 />
               </div>
@@ -388,6 +439,23 @@ export function ExpenseTrackerView({
                 applyFilters({ category: next, page: 1 });
               }}
               placeholder="Filter category"
+            />
+
+            <Combobox
+              label="Payment Method"
+              allLabel="All Methods"
+              options={PAYMENT_METHOD_OPTIONS}
+              value={
+                paymentMethodFilter
+                  ? (METHOD_TO_LABEL[paymentMethodFilter as ExpensePaymentMethod] ?? "")
+                  : ""
+              }
+              onChange={(label) => {
+                const next = label ? (LABEL_TO_METHOD[label] ?? "") : "";
+                setPaymentMethodFilter(next);
+                applyFilters({ payment_method: next, page: 1 });
+              }}
+              placeholder="Filter method"
             />
 
             <div>
@@ -477,8 +545,9 @@ export function ExpenseTrackerView({
               <thead>
                 <tr className="border-b border-border bg-surface-muted/60 caption-1 text-fg-muted">
                   <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Category</th>
+                  <th className="px-4 py-3">Category &amp; GL Account</th>
                   <th className="px-4 py-3">Description &amp; Supplier</th>
+                  <th className="px-4 py-3">Payment Method</th>
                   <th className="px-4 py-3">Receipt</th>
                   <th className="px-4 py-3 text-right">Amount</th>
                   <th className="px-4 py-3 text-right">Actions</th>
@@ -494,6 +563,14 @@ export function ExpenseTrackerView({
                       <span className="inline-flex items-center rounded-full bg-surface-muted px-2.5 py-0.5 caption-5 font-semibold text-fg">
                         {EXPENSE_CATEGORY_LABELS[exp.category]}
                       </span>
+                      {exp.coa_code && exp.coa_name && (
+                        <p className="mt-1.5 inline-flex items-center gap-1 caption-5 font-medium text-accent-strong">
+                          <BookOpen aria-hidden="true" className="size-3.5 shrink-0" />
+                          <span>
+                            {exp.coa_code} &middot; {exp.coa_name}
+                          </span>
+                        </p>
+                      )}
                       {exp.subcategory && (
                         <p className="mt-1 caption-5 text-fg-muted">{exp.subcategory}</p>
                       )}
@@ -502,11 +579,18 @@ export function ExpenseTrackerView({
                       <p className="font-semibold text-fg">{exp.description}</p>
                       <p className="caption-5 text-fg-muted">
                         {exp.supplier_name || "No supplier"}
-                        {exp.payment_method
-                          ? ` • ${EXPENSE_PAYMENT_METHOD_LABELS[exp.payment_method]}`
-                          : ""}
                         {exp.reference_number ? ` • Ref: ${exp.reference_number}` : ""}
                       </p>
+                    </td>
+                    <td className="px-4 py-3.5 align-top">
+                      {exp.payment_method ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-muted/70 px-2.5 py-0.5 caption-5 font-medium text-fg">
+                          <CreditCard aria-hidden="true" className="size-3 text-accent-strong" />
+                          <span>{EXPENSE_PAYMENT_METHOD_LABELS[exp.payment_method]}</span>
+                        </span>
+                      ) : (
+                        <span className="caption-5 text-fg-muted">—</span>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 align-top">
                       {exp.receipt_path ? (
@@ -645,6 +729,24 @@ export function ExpenseTrackerView({
                   />
                 </div>
 
+                {coaOptions.length > 0 && (
+                  <div className="sm:col-span-2">
+                    <Combobox
+                      label="Chart of Accounts (GL Account)"
+                      allLabel="Select GL account (optional)"
+                      options={coaOptions}
+                      value={coaAccountId ? (coaIdToLabel.get(coaAccountId) ?? "") : ""}
+                      onChange={(label) => {
+                        setCoaAccountId(label ? (labelToCoaId.get(label) ?? null) : null);
+                      }}
+                      placeholder="Search GL code or account name (e.g. 5020 Freon, 6020 Fuel)..."
+                    />
+                    {fieldErrors.coa_account_id && (
+                      <p className="mt-1 caption-5 text-danger">{fieldErrors.coa_account_id}</p>
+                    )}
+                  </div>
+                )}
+
                 <div className="sm:col-span-2">
                   <label htmlFor={`${baseId}-desc`} className="mb-1.5 block title-4 text-fg">
                     Description <span className="text-danger">*</span>
@@ -713,15 +815,18 @@ export function ExpenseTrackerView({
 
                 <div>
                   <Combobox
-                    label="Payment Method"
-                    allLabel="Select method (optional)"
+                    label="Payment Method Used"
+                    allLabel="Select payment method"
                     options={PAYMENT_METHOD_OPTIONS}
                     value={paymentMethod ? (METHOD_TO_LABEL[paymentMethod] ?? "") : ""}
                     onChange={(label) =>
                       setPaymentMethod(label ? (LABEL_TO_METHOD[label] ?? "") : "")
                     }
-                    placeholder="Filter payment method"
+                    placeholder="Filter payment method (Cash, GCash, Maya, Bank...)"
                   />
+                  {fieldErrors.payment_method && (
+                    <p className="mt-1 caption-5 text-danger">{fieldErrors.payment_method}</p>
+                  )}
                 </div>
 
                 <div>

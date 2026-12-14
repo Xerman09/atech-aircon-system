@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ExpenseTrackerView } from "@/components/ExpenseTrackerView";
 import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { fetchChartOfAccounts } from "@/lib/coa";
 import { fetchTenantExpenses, type ExpenseFilters } from "@/lib/expenses";
 import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
 import { isValidSlug, tenantHref } from "@/lib/routing";
@@ -16,6 +17,7 @@ async function ExpensesContent({
   searchParams: Promise<{
     q?: string;
     category?: string;
+    payment_method?: string;
     date_from?: string;
     date_to?: string;
     page?: string;
@@ -37,12 +39,19 @@ async function ExpensesContent({
   const filters: ExpenseFilters = {
     q: query.q?.trim() || undefined,
     category: query.category?.trim() || undefined,
+    payment_method: query.payment_method?.trim() || undefined,
     date_from: query.date_from?.trim() || undefined,
     date_to: query.date_to?.trim() || undefined,
     page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
   };
 
-  const result = await fetchTenantExpenses(token ?? "", filters);
+  const [result, coaRes] = await Promise.all([
+    fetchTenantExpenses(token ?? "", filters),
+    isModuleEnabled(modules, "chart_of_accounts")
+      ? fetchChartOfAccounts(token ?? "", {})
+      : Promise.resolve({ data: null, error: null }),
+  ]);
+  const coaAccounts = (coaRes.data?.accounts ?? []).filter((acc) => acc.is_active);
 
   const expensesUrl = tenantHref(slug, mode, "/admin/expenses");
   const currency = user.business?.currency ?? "PHP";
@@ -55,7 +64,7 @@ async function ExpensesContent({
           <h1 className="heading-4 text-fg">Expense Tracker &amp; Supplier Receipts</h1>
           <p className="body-3 text-fg-muted">
             Categorize COGS &amp; parts, fuel &amp; field operations, and overhead expenses with
-            validated supplier receipt uploads.
+            Chart of Accounts (GL) mapping, payment method tracking, and supplier receipt uploads.
           </p>
         </section>
 
@@ -66,6 +75,7 @@ async function ExpensesContent({
           currency={currency}
           canDelete={user.role === "business_admin" || user.role === "super_admin"}
           expenses={result.items}
+          coaAccounts={coaAccounts}
           meta={result.meta}
           summary={result.summary}
           filters={filters}
@@ -84,6 +94,7 @@ export default function TenantExpensesPage({
   searchParams: Promise<{
     q?: string;
     category?: string;
+    payment_method?: string;
     date_from?: string;
     date_to?: string;
     page?: string;

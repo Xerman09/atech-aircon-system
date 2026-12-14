@@ -2,13 +2,24 @@ import { getBffSharedSecret, getServerApiUrl } from "@/lib/config";
 import type { PaginationMeta } from "@/lib/crm";
 
 export type ExpenseCategory = "cogs_parts" | "fuel_field_ops" | "overhead";
-export type ExpensePaymentMethod = "cash" | "gcash" | "bank_transfer" | "credit_card" | "other";
+export type ExpensePaymentMethod =
+  | "cash"
+  | "gcash"
+  | "maya"
+  | "bank_transfer"
+  | "check"
+  | "credit_card"
+  | "other";
 
 export interface TenantExpense {
   id: number;
   business_id: number;
   expense_date: string;
   category: ExpenseCategory;
+  coa_account_id: number | null;
+  coa_code: string | null;
+  coa_name: string | null;
+  coa_account_type: string | null;
   subcategory: string | null;
   description: string;
   supplier_name: string | null;
@@ -34,6 +45,7 @@ export interface ExpenseSummary {
 export interface ExpenseFilters {
   q?: string;
   category?: string;
+  payment_method?: string;
   date_from?: string;
   date_to?: string;
   page?: number;
@@ -48,7 +60,9 @@ export const EXPENSE_CATEGORY_LABELS: Record<ExpenseCategory, string> = {
 export const EXPENSE_PAYMENT_METHOD_LABELS: Record<ExpensePaymentMethod, string> = {
   cash: "Cash",
   gcash: "GCash",
+  maya: "Maya",
   bank_transfer: "Bank Transfer",
+  check: "Check",
   credit_card: "Credit Card",
   other: "Other",
 };
@@ -65,6 +79,7 @@ export async function fetchTenantExpenses(
   const qs = new URLSearchParams();
   if (filters.q) qs.set("q", filters.q);
   if (filters.category) qs.set("category", filters.category);
+  if (filters.payment_method) qs.set("payment_method", filters.payment_method);
   if (filters.date_from) qs.set("date_from", filters.date_from);
   if (filters.date_to) qs.set("date_to", filters.date_to);
   if (filters.page && filters.page > 1) qs.set("page", String(filters.page));

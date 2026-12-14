@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.33.0] - 2026-12-14
+### Added
+- **Expense Chart of Accounts & Payment Method selection (`ExpenseTrackerView.tsx`, `expenses/page.tsx`):**
+  - Added searchable **Chart of Accounts (GL Account)** dropdown to the Record / Edit Expense modal (prioritizing COGS and Operating Expense GL accounts) and displayed linked GL codes/names in the expenses ledger table.
+  - Expanded **Payment Method Used** options with **Maya** and **Check** (alongside Cash, GCash, Bank Transfer, Credit Card, and Other), added a dedicated **Payment Method** column in the expenses table, and added a searchable Payment Method filter.
+
 ## [0.32.0] - 2026-12-14
 ### Added
 - **Chart of Accounts (Aircon Business GL) module (`/admin/chart-of-accounts`):**

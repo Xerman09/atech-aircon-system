@@ -9,6 +9,7 @@ import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/ses
 export interface SaveExpenseInput {
   expense_date: string;
   category: ExpenseCategory;
+  coa_account_id: number | null;
   subcategory: string | null;
   description: string;
   supplier_name: string | null;
