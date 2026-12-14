@@ -79,6 +79,7 @@ export interface StorefrontBuilderProps {
   cityLabel?: string;
   customCss?: string;
   onCustomCssChange?: (next: string) => void;
+  onApplyDesign?: (design: { primaryColor: string; accentColor: string }) => void;
   logoUrl?: string | null;
   primaryColor: string;
   accentColor: string;
@@ -136,6 +137,7 @@ export function StorefrontBuilder({
   cityLabel = "",
   customCss = "",
   onCustomCssChange,
+  onApplyDesign,
   logoUrl = null,
   primaryColor,
   accentColor,
@@ -155,8 +157,15 @@ export function StorefrontBuilder({
   const [jsonError, setJsonError] = useState<string | null>(null);
   const [aiPrompt, setAiPrompt] = useState<string>("");
   const [aiPreset, setAiPreset] = useState<AiStylePreset>("modern-hvac");
+  const [aiApplyTheme, setAiApplyTheme] = useState(true);
   const [aiGenerating, setAiGenerating] = useState(false);
-  const [aiFeedback, setAiFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+  const [aiFeedback, setAiFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+    primaryColor?: string;
+    accentColor?: string;
+    designLabel?: string;
+  } | null>(null);
   const blockSeqRef = useRef(blocks.length + 1);
 
   const selectedBlock = blocks.find((b) => b.id === selectedId) ?? blocks[0] ?? null;
@@ -1056,6 +1065,16 @@ export function StorefrontBuilder({
                       />
                     </div>
 
+                    <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-muted/40 px-2.5 py-2 text-xs text-fg">
+                      <input
+                        type="checkbox"
+                        checked={aiApplyTheme}
+                        onChange={(e) => setAiApplyTheme(e.target.checked)}
+                        className="size-4 accent-primary"
+                      />
+                      <span>Also update brand colors &amp; visual design</span>
+                    </label>
+
                     <button
                       type="button"
                       disabled={aiGenerating || aiPrompt.trim().length < 6}
@@ -1068,11 +1087,21 @@ export function StorefrontBuilder({
                         setAiGenerating(false);
                         if (res.ok && res.result) {
                           onChange(res.result.blocks);
-                          if (res.result.customCss) {
+                          if (aiApplyTheme) {
                             onCustomCssChange?.(res.result.customCss);
+                            onApplyDesign?.({
+                              primaryColor: res.result.primaryColor,
+                              accentColor: res.result.accentColor,
+                            });
                           }
                           setSelectedId(res.result.blocks[0]?.id ?? "");
-                          setAiFeedback({ type: "success", message: res.result.summary });
+                          setAiFeedback({
+                            type: "success",
+                            message: res.result.summary,
+                            primaryColor: aiApplyTheme ? res.result.primaryColor : undefined,
+                            accentColor: aiApplyTheme ? res.result.accentColor : undefined,
+                            designLabel: aiApplyTheme ? res.result.designLabel : undefined,
+                          });
                         } else {
                           setAiFeedback({
                             type: "error",
@@ -1091,16 +1120,35 @@ export function StorefrontBuilder({
                     </button>
 
                     {aiFeedback && (
-                      <p
+                      <div
                         role={aiFeedback.type === "error" ? "alert" : "status"}
-                        className={`rounded-lg border p-2.5 text-xs ${
+                        className={`flex flex-col gap-2 rounded-lg border p-2.5 text-xs ${
                           aiFeedback.type === "error"
                             ? "border-destructive/40 text-destructive"
                             : "border-success/40 text-fg"
                         }`}
                       >
-                        {aiFeedback.message}
-                      </p>
+                        <p>{aiFeedback.message}</p>
+                        {aiFeedback.primaryColor && aiFeedback.accentColor && (
+                          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2 text-[11px] text-fg-muted">
+                            <span className="font-semibold text-fg">{aiFeedback.designLabel}:</span>
+                            <span className="inline-flex items-center gap-1">
+                              <span
+                                className="inline-block size-3.5 rounded-sm border border-border"
+                                style={{ backgroundColor: aiFeedback.primaryColor }}
+                              />
+                              <code>{aiFeedback.primaryColor}</code>
+                            </span>
+                            <span className="inline-flex items-center gap-1">
+                              <span
+                                className="inline-block size-3.5 rounded-sm border border-border"
+                                style={{ backgroundColor: aiFeedback.accentColor }}
+                              />
+                              <code>{aiFeedback.accentColor}</code>
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </>
                 )}

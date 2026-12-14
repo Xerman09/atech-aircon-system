@@ -14,6 +14,9 @@ export interface AiStorefrontRequest {
 export interface AiStorefrontResult {
   blocks: StorefrontBlock[];
   customCss: string;
+  primaryColor: string;
+  accentColor: string;
+  designLabel: string;
   summary: string;
   engine: "gemini" | "smart-local";
 }
@@ -51,6 +54,76 @@ export const AI_PROMPT_IDEAS: { label: string; prompt: string; preset: AiStylePr
 function extractDiscount(prompt: string): string | null {
   const match = prompt.match(/(\d{1,2}%|₱\s?[\d,]+)/i);
   return match ? match[1].trim() : null;
+}
+
+function pickAiDesignPalette(
+  prompt: string,
+  preset: AiStylePreset,
+): { primaryColor: string; accentColor: string; designLabel: string; designCss: string } {
+  const lower = prompt.toLowerCase();
+
+  // Explicit color requests in the user's prompt override preset defaults
+  let primaryColor: string;
+  let accentColor: string;
+  let designLabel: string;
+
+  if (/\b(green|emerald|eco|nature|forest)\b/.test(lower)) {
+    primaryColor = "#064E3B";
+    accentColor = "#059669";
+    designLabel = "Eco Emerald";
+  } else if (/\b(purple|violet|indigo|royal)\b/.test(lower)) {
+    primaryColor = "#312E81";
+    accentColor = "#6366F1";
+    designLabel = "Royal Indigo";
+  } else if (/\b(red|crimson|ruby|bold red)\b/.test(lower)) {
+    primaryColor = "#7F1D1D";
+    accentColor = "#DC2626";
+    designLabel = "Bold Crimson";
+  } else if (/\b(orange|amber|warm|gold|sun)\b/.test(lower)) {
+    primaryColor = "#1E3A8A";
+    accentColor = "#D97706";
+    designLabel = "Warm Amber & Navy";
+  } else if (/\b(teal|aqua|mint|frost|ice)\b/.test(lower)) {
+    primaryColor = "#134E4A";
+    accentColor = "#0D9488";
+    designLabel = "Arctic Teal";
+  } else if (/\b(black|obsidian|monochrome|minimal|luxury)\b/.test(lower) || preset === "luxury-minimal") {
+    primaryColor = "#0F172A";
+    accentColor = "#0F766E";
+    designLabel = "Obsidian Minimal";
+  } else if (preset === "promo-focused") {
+    primaryColor = "#1E3A8A";
+    accentColor = "#EA580C";
+    designLabel = "High-Impact Promo";
+  } else if (preset === "commercial-b2b") {
+    primaryColor = "#1E293B";
+    accentColor = "#0369A1";
+    designLabel = "Corporate Slate";
+  } else {
+    primaryColor = "#0F294A";
+    accentColor = "#0284C7";
+    designLabel = "Modern HVAC Blue";
+  }
+
+  let designCss: string;
+  if (preset === "luxury-minimal") {
+    designCss = `.storefront-canvas h1, .storefront-canvas h2 { letter-spacing: -0.03em; font-weight: 700; }
+.storefront-canvas article { border-radius: 1.5rem; border-color: rgba(148, 163, 184, 0.35); }
+.storefront-canvas section { padding-top: 1.25rem; }`;
+  } else if (preset === "promo-focused") {
+    designCss = `.storefront-canvas h1, .storefront-canvas h2 { letter-spacing: -0.02em; }
+.storefront-canvas article { border-radius: 1.25rem; border-width: 1.5px; }
+.storefront-canvas a, .storefront-canvas button { border-radius: 9999px; }`;
+  } else if (preset === "commercial-b2b") {
+    designCss = `.storefront-canvas h1, .storefront-canvas h2 { letter-spacing: -0.015em; }
+.storefront-canvas article { border-radius: 0.5rem; }
+.storefront-canvas a, .storefront-canvas button { border-radius: 0.375rem; }`;
+  } else {
+    designCss = `.storefront-canvas h1, .storefront-canvas h2 { letter-spacing: -0.02em; }
+.storefront-canvas article { border-radius: 1rem; }`;
+  }
+
+  return { primaryColor, accentColor, designLabel, designCss };
 }
 
 /** Deterministic, zero-config HVAC storefront AI synthesizer (used when GEMINI_API_KEY is unset or unavailable). */
@@ -216,17 +289,15 @@ export function synthesizeStorefrontLocally(req: AiStorefrontRequest): AiStorefr
   blocks.push(ctaBlock);
   blocks.push({ id: "blk-inquiry", type: "inquiry_form", visible: true, data: {} });
 
-  const customCss =
-    req.stylePreset === "luxury-minimal"
-      ? `.storefront-canvas h1, .storefront-canvas h2 { letter-spacing: -0.025em; }\n.storefront-canvas article { border-radius: 1.25rem; }`
-      : req.stylePreset === "promo-focused"
-        ? `.storefront-canvas h1 { letter-spacing: -0.02em; }`
-        : "";
+  const design = pickAiDesignPalette(req.prompt, req.stylePreset);
 
   return {
     blocks,
-    customCss,
-    summary: `Generated a ${blocks.length}-section ${AI_STYLE_PRESETS.find((p) => p.id === req.stylePreset)?.label ?? "Modern HVAC"} storefront tailored to your prompt.`,
+    customCss: design.designCss,
+    primaryColor: design.primaryColor,
+    accentColor: design.accentColor,
+    designLabel: design.designLabel,
+    summary: `Generated a ${blocks.length}-section ${AI_STYLE_PRESETS.find((p) => p.id === req.stylePreset)?.label ?? "Modern HVAC"} storefront with the ${design.designLabel} design.`,
     engine: "smart-local",
   };
 }

@@ -17,6 +17,8 @@ function BuilderHarness({
 }) {
   const [blocks, setBlocks] = useState<StorefrontBlock[]>(DEFAULT_STOREFRONT_LAYOUT);
   const [customCss, setCustomCss] = useState("");
+  const [primaryColor, setPrimaryColor] = useState("#0F294A");
+  const [accentColor, setAccentColor] = useState("#0284C7");
   return (
     <StorefrontBuilder
       enabled={enabled}
@@ -43,8 +45,12 @@ function BuilderHarness({
       cityLabel="Pasig, Metro Manila"
       customCss={customCss}
       onCustomCssChange={setCustomCss}
-      primaryColor="#0F294A"
-      accentColor="#0284C7"
+      onApplyDesign={(design) => {
+        setPrimaryColor(design.primaryColor);
+        setAccentColor(design.accentColor);
+      }}
+      primaryColor={primaryColor}
+      accentColor={accentColor}
       ratesCount={0}
       catalogCount={0}
       coverageCount={0}
@@ -177,11 +183,14 @@ describe("StorefrontBuilder", () => {
     expect(screen.getByText(/Enterprise Tier Exclusive/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Generate Storefront with AI/i })).not.toBeInTheDocument();
 
-    // Enterprise tier unlocks prompt generation onto the actual website canvas
+    // Enterprise tier unlocks prompt generation + live visual design/color transformation
     rerender(<BuilderHarness enabled={true} aiEnabled={true} />);
     await user.click(screen.getByRole("button", { name: "Summer Promo" }));
     await user.click(screen.getByRole("button", { name: /Generate Storefront with AI/i }));
-    expect(screen.getByRole("status")).toHaveTextContent(/Generated a/i);
+    const statusBox = screen.getByRole("status");
+    expect(statusBox).toHaveTextContent(/Generated a/i);
+    expect(statusBox).toHaveTextContent(/#1E3A8A/i);
+    expect(statusBox).toHaveTextContent(/#EA580C/i);
     const websiteCanvas = screen.getByLabelText("Live storefront output preview");
     expect(within(websiteCanvas).getByText(/Save 15% on multi-unit aircon servicing/i)).toBeInTheDocument();
   });

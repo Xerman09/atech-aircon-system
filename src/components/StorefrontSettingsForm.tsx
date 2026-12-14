@@ -330,6 +330,11 @@ export function StorefrontSettingsForm({
             setCustomCss(next);
             setLayoutDirty(true);
           }}
+          onApplyDesign={(design) => {
+            setPrimaryColor(design.primaryColor);
+            setAccentColor(design.accentColor);
+            setLayoutDirty(true);
+          }}
           logoUrl={logoUrl}
           primaryColor={primaryColor}
           accentColor={accentColor}

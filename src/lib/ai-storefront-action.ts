@@ -29,9 +29,9 @@ async function tryGeminiGenerate(req: AiStorefrontRequest): Promise<AiStorefront
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return null;
 
-  const systemInstruction = `You are an HVAC storefront page builder AI. Return ONLY valid JSON with shape:
-{"summary": "short 1-sentence summary", "customCss": "optional safe CSS targeting .storefront-canvas", "blocks": [{"id": "blk-1", "type": "hero|services|ac_catalog|coverage_areas|inquiry_form|promo_banner|rich_text|faq|cta_callout|custom_html", "visible": true, "data": {"badge": "...", "heading": "...", "body": "...", "cta_label": "...", "cta_target": "#book-service", "tone": "primary|accent|surface", "items": [{"question":"...","answer":"..."}], "html": "...", "css": "..."}}]}
-Rules: Include hero, services, coverage_areas, and inquiry_form. Keep copy concise, trustworthy, and tailored to Philippine aircon sales & servicing. Never use <script> or event handlers.`;
+  const systemInstruction = `You are an HVAC storefront page builder & visual designer AI. Return ONLY valid JSON with shape:
+{"summary": "short 1-sentence summary", "designLabel": "2-3 word theme name", "primaryColor": "#0F294A", "accentColor": "#0284C7", "customCss": "safe CSS targeting .storefront-canvas for typography, card radius, and visual polish", "blocks": [{"id": "blk-1", "type": "hero|services|ac_catalog|coverage_areas|inquiry_form|promo_banner|rich_text|faq|cta_callout|custom_html", "visible": true, "data": {"badge": "...", "heading": "...", "body": "...", "cta_label": "...", "cta_target": "#book-service", "tone": "primary|accent|surface", "items": [{"question":"...","answer":"..."}], "html": "...", "css": "..."}}]}
+Rules: Pick high-contrast 6-digit hex primaryColor and accentColor matching the user's requested vibe/design. Include hero, services, coverage_areas, and inquiry_form. Keep copy concise and tailored to Philippine aircon sales & servicing. Never use <script> or event handlers.`;
 
   try {
     const res = await fetch(
@@ -64,6 +64,9 @@ Rules: Include hero, services, coverage_areas, and inquiry_form. Keep copy conci
 
     const parsed = JSON.parse(rawText) as {
       summary?: string;
+      designLabel?: string;
+      primaryColor?: string;
+      accentColor?: string;
       customCss?: string;
       blocks?: Array<Record<string, unknown>>;
     };
@@ -114,12 +117,19 @@ Rules: Include hero, services, coverage_areas, and inquiry_form. Keep copy conci
     }
     if (cleanBlocks.length === 0) return null;
 
+    const isHex = (v: unknown): v is string => typeof v === "string" && /^#[0-9A-Fa-f]{6}$/.test(v.trim());
     return {
       blocks: cleanBlocks,
       customCss: sanitizeStorefrontCss(parsed.customCss ?? "", 15000),
+      primaryColor: isHex(parsed.primaryColor) ? parsed.primaryColor.trim().toUpperCase() : "#0F294A",
+      accentColor: isHex(parsed.accentColor) ? parsed.accentColor.trim().toUpperCase() : "#0284C7",
+      designLabel:
+        typeof parsed.designLabel === "string" && parsed.designLabel.trim()
+          ? parsed.designLabel.trim().slice(0, 40)
+          : "AI Custom Theme",
       summary: typeof parsed.summary === "string" && parsed.summary.trim()
         ? parsed.summary.trim()
-        : `Generated a ${cleanBlocks.length}-section storefront layout with Gemini AI.`,
+        : `Generated a ${cleanBlocks.length}-section storefront layout and visual design with Gemini AI.`,
       engine: "gemini",
     };
   } catch {
