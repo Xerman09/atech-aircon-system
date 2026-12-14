@@ -1,5 +1,3 @@
-import { appConfig } from "@/lib/config";
-
 export interface LocatedAddress {
   province: string | null;
   city: string | null;
@@ -38,7 +36,7 @@ export function currentPosition(
 }
 
 export async function reverseGeocode(lat: number, lng: number): Promise<LocatedAddress> {
-  const url = `${appConfig.publicApiUrl}/public/geo/reverse?lat=${encodeURIComponent(lat.toFixed(5))}&lng=${encodeURIComponent(lng.toFixed(5))}`;
+  const url = `/api/geo/reverse?lat=${encodeURIComponent(lat.toFixed(5))}&lng=${encodeURIComponent(lng.toFixed(5))}`;
   const res = await fetch(url, { headers: { Accept: "application/json" } });
   const json = (await res.json().catch(() => null)) as {
     success?: boolean;

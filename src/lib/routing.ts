@@ -97,11 +97,12 @@ export function extractSubdomainSlug(hostHeader: string | null | undefined, root
 export type ProxyDecision =
   | { type: "rewrite"; destination: string; slug: string; mode: "subdomain" }
   | { type: "not_found"; slug: string; mode: "subdomain" }
-  | { type: "next"; slug: string | null; mode: "path" };
+  | { type: "next"; slug: string | null; mode: RoutingMode };
 
 /**
  * Pure routing decision used by `src/proxy.ts`.
  * - Subdomain requests rewrite `/` -> `/sites/{slug}` and `/admin/login` -> `/sites/{slug}/admin/login`.
+ * - `/api/*` and `/ph-address/*` pass through untouched on both path and subdomain hosts.
  * - `/super-admin` on a tenant subdomain is blocked (404) so super-admin is only reachable on platform hosts.
  * - Path-based requests (`/sites/{slug}...`, `/super-admin...`, `/`) pass through untouched.
  */
@@ -114,6 +115,14 @@ export function resolveProxyDecision(input: {
   const subSlug = extractSubdomainSlug(input.host, input.rootDomain);
 
   if (subSlug) {
+    if (
+      pathname === "/api" ||
+      pathname.startsWith("/api/") ||
+      pathname === "/ph-address" ||
+      pathname.startsWith("/ph-address/")
+    ) {
+      return { type: "next", slug: subSlug, mode: "subdomain" };
+    }
     if (pathname === "/super-admin" || pathname.startsWith("/super-admin/")) {
       return { type: "not_found", slug: subSlug, mode: "subdomain" };
     }

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.33.1] - 2026-12-14
+### Fixed
+- **Subdomain PSGC Address & GPS Reverse-Geocode Fix (`proxy.ts`, `routing.ts`, `geo.ts`, `/api/geo/reverse`):**
+  - Excluded `/ph-address/*` and `.json` static assets from `proxy.ts` rewriting and passed `/api/*` and `/ph-address/*` through untouched in `resolveProxyDecision()` so subdomain hosts (`{slug}.localhost` / `{slug}.aircon.atech.com`) load PSGC province/city/barangay JSON files instead of 404ing.
+  - Added same-origin BFF route `/api/geo/reverse` and switched `reverseGeocode()` in `src/lib/geo.ts` to call it, eliminating cross-origin CORS failures on local HTTP subdomains (`http://{slug}.localhost:3012`).
+
 ## [0.33.0] - 2026-12-14
 ### Added
 - **Expense Chart of Accounts & Payment Method selection (`ExpenseTrackerView.tsx`, `expenses/page.tsx`):**

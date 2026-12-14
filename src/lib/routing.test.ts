@@ -95,6 +95,32 @@ describe("resolveProxyDecision", () => {
     });
   });
 
+  it("passes /api and /ph-address through without rewriting on tenant subdomains", () => {
+    expect(
+      resolveProxyDecision({
+        host: "coolair.localhost:3012",
+        pathname: "/ph-address/index.json",
+        rootDomain: "aircon.atech.com",
+      }),
+    ).toEqual({
+      type: "next",
+      slug: "coolair",
+      mode: "subdomain",
+    });
+
+    expect(
+      resolveProxyDecision({
+        host: "coolair.localhost:3012",
+        pathname: "/api/geo/reverse",
+        rootDomain: "aircon.atech.com",
+      }),
+    ).toEqual({
+      type: "next",
+      slug: "coolair",
+      mode: "subdomain",
+    });
+  });
+
   it("blocks /super-admin on tenant subdomains", () => {
     expect(
       resolveProxyDecision({
