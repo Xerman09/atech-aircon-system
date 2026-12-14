@@ -45,6 +45,7 @@ describe("TenantAdminShell", () => {
       "Web inquiries",
       "Customers & AC units",
       "Service history & PMS",
+      "Quotations",
       "Invoices",
       "Payments",
       "Expenses",

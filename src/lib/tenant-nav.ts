@@ -17,6 +17,7 @@ const NAV: readonly { heading: string; items: readonly NavSpec[] }[] = [
   {
     heading: "Money",
     items: [
+      { label: "Quotations", path: "/admin/quotations", icon: "quotations", module: "invoicing" },
       { label: "Invoices", path: "/admin/invoices", icon: "invoices", module: "invoicing" },
       { label: "Payments", path: "/admin/payments", icon: "payments", module: "ar_payments" },
       { label: "Expenses", path: "/admin/expenses", icon: "expenses", module: "expense_tracker" },

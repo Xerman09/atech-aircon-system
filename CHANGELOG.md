@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.36.0] - 2026-12-14
+### Added
+- **AC Maintenance Quotations module (`/admin/quotations`):**
+  - Added **Quotations** sidebar item under **Money** in `tenant-nav.ts` & `TenantAdminShell.tsx`.
+  - Added `src/lib/quotations.ts`, `src/lib/quotation-actions.ts`, `src/components/QuotationsView.tsx`, `src/components/QuotationPrintPreview.tsx`, `src/components/QuotationsView.test.tsx`, and `src/app/sites/[slug]/admin/(workspace)/quotations/page.tsx`.
+  - Includes pre-loaded **Office Airconditioning Maintenance** template (Cleaning Rate table, Service Rate schedule, Inclusions, Terms & Conditions, Signatory), formal letterhead **Print / Save as PDF** preview, and 1-click **Convert to Invoice**.
+
 ## [0.35.0] - 2026-12-14
 ### Added
 - **Customer Services Done tab inside AC Units Modal (`CustomerUnitsModal.tsx`, `services.ts`, `service-actions.ts`):**
