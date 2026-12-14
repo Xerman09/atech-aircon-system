@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.40.0] - 2026-12-14
+### Added
+- **Printable Aircon Service Report & Service Charge Invoice (`ServiceReportPrintPreview.tsx`, `InvoicePrintPreview.tsx`, `amount-words.ts`):**
+  - Added printable **Service Report** preview (client/unit metadata grid, interactive Works Performed checklist, Unit Condition after service, Notes/Recommendations, Service Result, Technician & Client Acknowledgment signatures) wired into both the Customer Workspace modal (`Services Done` tab) and the `Service History & PMS` page.
+  - Added printable **Service Charge Invoice** preview (Invoice No. / Date Issued / Payment Due / Bill To / Billing Address, numbered `01, 02...` service & charge rows, automatic **Amount in Words** conversion via `amountToWords()`, Payment Method checkboxes, Subtotal/Discount/Tax/Total Due, customer Payment Terms, Remarks, and Prepared By / Received By signature blocks) wired into `SalesInvoicingView.tsx`.
+  - Added unit tests in `src/lib/amount-words.test.ts`.
+
 ## [0.39.0] - 2026-12-14
 ### Added
 - **Customer Payment Terms (`CustomerCrmView.tsx`, `crm.ts`, `crm-actions.ts`):**

@@ -61,6 +61,7 @@ async function ServicesContent({
         <ServiceHistoryView
           basePath={servicesUrl}
           customersUrl={customersUrl}
+          businessName={user.business?.name ?? "Aircon Shop"}
           logs={items}
           meta={meta}
           error={error}

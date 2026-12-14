@@ -26,6 +26,7 @@ import {
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { QuotationPrintPreview } from "@/components/QuotationPrintPreview";
+import { ServiceReportPrintPreview } from "@/components/ServiceReportPrintPreview";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import type { TenantCustomer } from "@/lib/crm";
@@ -151,6 +152,7 @@ export function CustomerUnitsModal({
   const [quotationsError, setQuotationsError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const [previewQuote, setPreviewQuote] = useState<TenantQuotation | null>(null);
+  const [previewServiceLog, setPreviewServiceLog] = useState<ServiceLog | null>(null);
 
   // Inline Add / Edit AC Unit form
   const [unitFormOpen, setUnitFormOpen] = useState(false);
@@ -1473,12 +1475,22 @@ export function CustomerUnitsModal({
                           </p>
                         </div>
 
-                        {log.next_pms_due_date && (
-                          <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-muted px-2.5 py-1 caption-5 font-medium text-fg">
-                            <Calendar aria-hidden="true" className="size-3.5 text-accent-strong" />
-                            <span>Next PMS: {formatDate(log.next_pms_due_date, timeZone)}</span>
-                          </span>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          {log.next_pms_due_date && (
+                            <span className="inline-flex items-center gap-1.5 rounded-md bg-surface-muted px-2.5 py-1 caption-5 font-medium text-fg">
+                              <Calendar aria-hidden="true" className="size-3.5 text-accent-strong" />
+                              <span>Next PMS: {formatDate(log.next_pms_due_date, timeZone)}</span>
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setPreviewServiceLog(log)}
+                            className={buttonClasses("secondary", "sm")}
+                          >
+                            <Printer aria-hidden="true" className="size-3.5 text-accent-strong" />
+                            <span>Service Report</span>
+                          </button>
+                        </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-2.5 caption-5 text-fg-muted">
@@ -1625,6 +1637,19 @@ export function CustomerUnitsModal({
           businessName={businessName}
           timezone={timeZone}
           onClose={() => setPreviewQuote(null)}
+        />
+      )}
+
+      {previewServiceLog && (
+        <ServiceReportPrintPreview
+          log={previewServiceLog}
+          businessName={businessName}
+          customerAddress={customerAddress || null}
+          unitHorsepower={
+            units.find((u) => u.id === previewServiceLog.customer_unit_id)?.horsepower ?? null
+          }
+          timeZone={timeZone}
+          onClose={() => setPreviewServiceLog(null)}
         />
       )}
     </>

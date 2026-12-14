@@ -10,6 +10,7 @@ import {
   FileText,
   Loader2,
   Plus,
+  Printer,
   RefreshCw,
   Search,
   Send,
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
+import { InvoicePrintPreview } from "@/components/InvoicePrintPreview";
 import { PostPaymentModal } from "@/components/PostPaymentModal";
 import { Combobox } from "@/components/ui/Combobox";
 import type { PaginationMeta, TenantCustomer } from "@/lib/crm";
@@ -137,6 +139,7 @@ function statusBadge(status: InvoiceStatus) {
 export interface SalesInvoicingViewProps {
   slug: string;
   basePath: string;
+  businessName?: string;
   timezone: string;
   currency: string;
   canVoid: boolean;
@@ -151,6 +154,7 @@ export interface SalesInvoicingViewProps {
 export function SalesInvoicingView({
   slug,
   basePath,
+  businessName = "Aircon Shop",
   timezone,
   currency,
   canVoid,
@@ -164,6 +168,7 @@ export function SalesInvoicingView({
   const router = useRouter();
   const baseId = useId();
   const [isPending, startTransition] = useTransition();
+  const [printInvoice, setPrintInvoice] = useState<TenantInvoice | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(
     null,
   );
@@ -1108,14 +1113,26 @@ export function SalesInvoicingView({
                   {detailInvoice.customer_code})
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setDetailInvoice(null)}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-muted hover:text-fg"
-                aria-label="Close details"
-              >
-                <X aria-hidden="true" className="size-5" />
-              </button>
+              <div className="flex items-center gap-2">
+                {!loadingDetail && (
+                  <button
+                    type="button"
+                    onClick={() => setPrintInvoice(detailInvoice)}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 caption-5 font-semibold text-fg hover:bg-surface-muted"
+                  >
+                    <Printer aria-hidden="true" className="size-4 text-accent-strong" />
+                    <span>Print Service Charge Invoice</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setDetailInvoice(null)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-muted hover:text-fg"
+                  aria-label="Close details"
+                >
+                  <X aria-hidden="true" className="size-5" />
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-6">
@@ -1342,6 +1359,18 @@ export function SalesInvoicingView({
             });
             router.refresh();
           }}
+        />
+      )}
+
+      {printInvoice && (
+        <InvoicePrintPreview
+          invoice={printInvoice}
+          businessName={businessName}
+          paymentTerms={
+            customers.find((c) => c.id === printInvoice.customer_id)?.payment_terms ?? null
+          }
+          timeZone={timezone}
+          onClose={() => setPrintInvoice(null)}
         />
       )}
     </div>

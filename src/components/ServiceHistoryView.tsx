@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   ExternalLink,
+  Printer,
   RefreshCw,
   Search,
   Snowflake,
@@ -19,6 +20,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { ServiceReportPrintPreview } from "@/components/ServiceReportPrintPreview";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
 import type { PaginationMeta } from "@/lib/crm";
@@ -91,6 +93,7 @@ export function PmsDueBadge({
 export interface ServiceHistoryViewProps {
   basePath: string;
   customersUrl: string;
+  businessName?: string;
   logs: ServiceLog[];
   meta: PaginationMeta;
   error: string | null;
@@ -101,6 +104,7 @@ export interface ServiceHistoryViewProps {
 export function ServiceHistoryView({
   basePath,
   customersUrl,
+  businessName = "Aircon Shop",
   logs,
   meta,
   error,
@@ -110,6 +114,7 @@ export function ServiceHistoryView({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [searchInput, setSearchInput] = useState(filters.q ?? "");
+  const [previewLog, setPreviewLog] = useState<ServiceLog | null>(null);
   const isFirstRender = useRef(true);
 
   function buildUrl(next: Partial<ServiceLogFilters>): string {
@@ -350,7 +355,15 @@ export function ServiceHistoryView({
                 </p>
               )}
 
-              <div className="flex justify-end">
+              <div className="flex flex-wrap justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewLog(log)}
+                  className={buttonClasses("secondary", "sm")}
+                >
+                  <Printer aria-hidden="true" className="size-3.5 text-accent-strong" />
+                  <span>Print Service Report</span>
+                </button>
                 <Link
                   href={`${customersUrl}/${log.customer_id}`}
                   className={buttonClasses("secondary", "sm")}
@@ -390,6 +403,15 @@ export function ServiceHistoryView({
             </nav>
           )}
         </div>
+      )}
+
+      {previewLog && (
+        <ServiceReportPrintPreview
+          log={previewLog}
+          businessName={businessName}
+          timeZone={timeZone}
+          onClose={() => setPreviewLog(null)}
+        />
       )}
     </div>
   );

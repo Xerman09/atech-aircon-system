@@ -67,6 +67,7 @@ async function InvoicesContent({
         <SalesInvoicingView
           slug={slug}
           basePath={invoicesUrl}
+          businessName={user.business?.name ?? "Aircon Shop"}
           timezone={user.timezone}
           currency={currency}
           canVoid={user.role === "business_admin" || user.role === "super_admin"}
