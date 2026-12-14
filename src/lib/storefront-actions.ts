@@ -32,6 +32,7 @@ export interface StorefrontUpdatePayload {
   service_rates: ServiceRateItem[];
   ac_catalog: AcCatalogItem[];
   storefront_layout?: StorefrontBlock[] | null;
+  storefront_custom_css?: string | null;
 }
 
 export async function updateStorefrontAction(

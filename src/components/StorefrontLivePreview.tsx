@@ -37,6 +37,7 @@ import {
   type StorefrontBlockData,
   type StorefrontBlockType,
 } from "@/lib/storefront-blocks";
+import { sanitizeStorefrontCss } from "@/lib/storefront-sanitize";
 import { businessInitials } from "@/lib/storefront-helpers";
 
 export type PreviewViewport = "desktop" | "tablet" | "mobile";
@@ -68,6 +69,7 @@ export interface StorefrontLivePreviewProps {
   phone?: string;
   email?: string;
   cityLabel?: string;
+  customCss?: string;
   logoUrl: string | null;
   primaryColor: string;
   accentColor: string;
@@ -145,6 +147,7 @@ export function StorefrontLivePreview({
   phone = "",
   email = "",
   cityLabel = "",
+  customCss = "",
   logoUrl,
   primaryColor,
   accentColor,
@@ -220,14 +223,17 @@ export function StorefrontLivePreview({
     );
   }
 
+  const safeGlobalCss = sanitizeStorefrontCss(customCss, 15000);
+
   return (
     <div
       aria-label="Live storefront output preview"
       className="overflow-hidden rounded-2xl border border-border bg-surface-muted/50 p-2 md:p-3"
     >
       <div
-        className={`overflow-hidden rounded-xl border border-border bg-canvas shadow-md transition-all duration-200 dark:shadow-none ${VIEWPORT_WIDTH_CLASS[viewport]}`}
+        className={`storefront-canvas overflow-hidden rounded-xl border border-border bg-canvas shadow-md transition-all duration-200 dark:shadow-none ${VIEWPORT_WIDTH_CLASS[viewport]}`}
       >
+        {safeGlobalCss && <style dangerouslySetInnerHTML={{ __html: safeGlobalCss }} />}
         {/* Top Utility Bar (Exact Public Website Header) */}
         {!isCompact && (
           <div style={{ backgroundColor: heroBg, color: heroFg }}>

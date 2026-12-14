@@ -32,6 +32,7 @@ import type { ServiceTypeCode } from "@/lib/inquiry-actions";
 import { isValidSlug, tenantHref } from "@/lib/routing";
 import { getRoutingMode } from "@/lib/session";
 import { resolveStorefrontLayout, type StorefrontBlock } from "@/lib/storefront-blocks";
+import { sanitizeStorefrontCss } from "@/lib/storefront-sanitize";
 import { businessInitials, inferServiceCodeFromName } from "@/lib/storefront-helpers";
 
 const CORE_SERVICES: {
@@ -166,9 +167,11 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
   const barangayCount = business.coverage_areas.reduce((sum, a) => sum + a.barangays.length, 0);
   const visibleBlocks = resolveStorefrontLayout(business.storefront_layout).filter((b) => b.visible);
   const hasVisibleServicesBlock = visibleBlocks.some((b) => b.type === "services");
+  const safeCustomCss = sanitizeStorefrontCss(business.storefront_custom_css, 15000);
 
   return (
-    <div className="flex flex-1 flex-col bg-canvas">
+    <div className="storefront-canvas flex flex-1 flex-col bg-canvas">
+      {safeCustomCss && <style dangerouslySetInnerHTML={{ __html: safeCustomCss }} />}
       {/* Top Utility Bar + Sticky Navigation Header */}
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur-md">
         <div className="hidden sm:block" style={{ backgroundColor: heroBg, color: heroFg }}>
@@ -290,7 +293,13 @@ async function StorefrontContent({ params }: { params: Promise<{ slug: string }>
 
       <main className="flex flex-1 flex-col gap-12 pb-12">
         {visibleBlocks.map((block: StorefrontBlock) => {
-          if (block.type === "promo_banner" || block.type === "rich_text" || block.type === "faq" || block.type === "cta_callout") {
+          if (
+            block.type === "promo_banner" ||
+            block.type === "rich_text" ||
+            block.type === "faq" ||
+            block.type === "cta_callout" ||
+            block.type === "custom_html"
+          ) {
             return (
               <div key={block.id} className="mx-auto w-full max-w-6xl px-4 md:px-6">
                 <CustomStorefrontBlock

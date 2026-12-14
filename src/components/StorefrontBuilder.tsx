@@ -3,6 +3,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Code2,
   Copy,
   ExternalLink,
   Eye,
@@ -63,6 +64,8 @@ export interface StorefrontBuilderProps {
   phone?: string;
   email?: string;
   cityLabel?: string;
+  customCss?: string;
+  onCustomCssChange?: (next: string) => void;
   logoUrl?: string | null;
   primaryColor: string;
   accentColor: string;
@@ -76,7 +79,7 @@ export interface StorefrontBuilderProps {
   storefrontUrl: string;
 }
 
-type SidebarTab = "elements" | "edit" | "layers";
+type SidebarTab = "elements" | "edit" | "layers" | "code";
 
 const TONE_OPTIONS: { value: BlockTone; label: string }[] = [
   { value: "primary", label: "Brand Primary" },
@@ -94,6 +97,8 @@ function blockIcon(type: StorefrontBlockType) {
       return HelpCircle;
     case "cta_callout":
       return Sparkles;
+    case "custom_html":
+      return Code2;
     default:
       return LayoutTemplate;
   }
@@ -114,6 +119,8 @@ export function StorefrontBuilder({
   phone = "",
   email = "",
   cityLabel = "",
+  customCss = "",
+  onCustomCssChange,
   logoUrl = null,
   primaryColor,
   accentColor,
@@ -129,6 +136,8 @@ export function StorefrontBuilder({
   const [viewport, setViewport] = useState<PreviewViewport>("desktop");
   const [dragPaletteType, setDragPaletteType] = useState<StorefrontBlockType | null>(null);
   const [layerDragIndex, setLayerDragIndex] = useState<number | null>(null);
+  const [jsonDraft, setJsonDraft] = useState<string>("");
+  const [jsonError, setJsonError] = useState<string | null>(null);
   const blockSeqRef = useRef(blocks.length + 1);
 
   const selectedBlock = blocks.find((b) => b.id === selectedId) ?? blocks[0] ?? null;
@@ -388,29 +397,29 @@ export function StorefrontBuilder({
         {!cleanPreview && (
           <aside className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-3.5 shadow-sm xl:sticky xl:top-20 xl:col-span-3 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto dark:shadow-none">
             {/* Sidebar Mode Tabs */}
-            <div role="tablist" aria-label="Builder sidebar panels" className="grid grid-cols-3 gap-1 rounded-lg bg-surface-muted p-1">
+            <div role="tablist" aria-label="Builder sidebar panels" className="grid grid-cols-4 gap-1 rounded-lg bg-surface-muted p-1">
               <button
                 type="button"
                 role="tab"
                 aria-selected={sidebarTab === "elements"}
                 onClick={() => setSidebarTab("elements")}
-                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
                   sidebarTab === "elements" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
                 }`}
               >
-                <Plus aria-hidden="true" className="size-3.5" />
-                <span>Elements</span>
+                <Plus aria-hidden="true" className="size-3" />
+                <span>Add</span>
               </button>
               <button
                 type="button"
                 role="tab"
                 aria-selected={sidebarTab === "edit"}
                 onClick={() => setSidebarTab("edit")}
-                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
                   sidebarTab === "edit" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
                 }`}
               >
-                <SlidersHorizontal aria-hidden="true" className="size-3.5" />
+                <SlidersHorizontal aria-hidden="true" className="size-3" />
                 <span>Edit</span>
               </button>
               <button
@@ -418,12 +427,28 @@ export function StorefrontBuilder({
                 role="tab"
                 aria-selected={sidebarTab === "layers"}
                 onClick={() => setSidebarTab("layers")}
-                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-2 text-xs font-semibold transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
                   sidebarTab === "layers" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
                 }`}
               >
-                <Layers aria-hidden="true" className="size-3.5" />
+                <Layers aria-hidden="true" className="size-3" />
                 <span>Layers{hiddenCount > 0 ? ` (${hiddenCount})` : ""}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={sidebarTab === "code"}
+                onClick={() => {
+                  setJsonDraft(JSON.stringify(blocks, null, 2));
+                  setJsonError(null);
+                  setSidebarTab("code");
+                }}
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
+                  sidebarTab === "code" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
+                }`}
+              >
+                <Code2 aria-hidden="true" className="size-3" />
+                <span>Code</span>
               </button>
             </div>
 
@@ -635,6 +660,44 @@ export function StorefrontBuilder({
                       </>
                     )}
 
+                    {selectedBlock.type === "custom_html" && (
+                      <div className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor="block-custom-html" className="caption-5 font-medium text-fg">
+                            HTML Markup
+                          </label>
+                          <textarea
+                            id="block-custom-html"
+                            rows={8}
+                            maxLength={8000}
+                            spellCheck={false}
+                            value={selectedBlock.data.html ?? ""}
+                            onChange={(e) => updateBlockData(selectedBlock.id, { html: e.target.value })}
+                            placeholder="<div class='custom-box'>...</div>"
+                            className="rounded-lg border border-border-strong bg-slate-950 p-3 font-mono text-xs text-sky-100 focus:outline-none focus:ring-2 focus:ring-ring"
+                          />
+                        </div>
+                        <div className="flex flex-col gap-1.5">
+                          <label htmlFor="block-custom-css" className="caption-5 font-medium text-fg">
+                            Block CSS (optional)
+                          </label>
+                          <textarea
+                            id="block-custom-css"
+                            rows={6}
+                            maxLength={4000}
+                            spellCheck={false}
+                            value={selectedBlock.data.css ?? ""}
+                            onChange={(e) => updateBlockData(selectedBlock.id, { css: e.target.value })}
+                            placeholder=".custom-box { padding: 1.5rem; }"
+                            className="rounded-lg border border-border-strong bg-slate-950 p-3 font-mono text-xs text-emerald-200 focus:outline-none focus:ring-2 focus:ring-ring"
+                          />
+                        </div>
+                        <p className="text-[11px] text-fg-muted">
+                          Scripts and inline event handlers are stripped automatically for security.
+                        </p>
+                      </div>
+                    )}
+
                     {selectedBlock.type === "faq" && (
                       <div className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
@@ -796,6 +859,83 @@ export function StorefrontBuilder({
                 })}
               </div>
             )}
+
+            {/* TAB 4: CODE (Global Additional CSS & Layout JSON Editor) */}
+            {sidebarTab === "code" && (
+              <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="storefront-global-css" className="caption-5 font-semibold text-fg">
+                      Additional CSS
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onCustomCssChange?.(
+                          `${customCss ? `${customCss}\n\n` : ""}.storefront-canvas h1, .storefront-canvas h2 {\n  letter-spacing: -0.02em;\n}`,
+                        )
+                      }
+                      className="text-[11px] font-semibold text-accent-strong hover:underline"
+                    >
+                      + Insert snippet
+                    </button>
+                  </div>
+                  <p className="text-xs text-fg-muted">
+                    Applies live to your storefront canvas (<code className="text-[11px]">.storefront-canvas</code>).
+                  </p>
+                  <textarea
+                    id="storefront-global-css"
+                    rows={8}
+                    maxLength={15000}
+                    spellCheck={false}
+                    value={customCss}
+                    onChange={(e) => onCustomCssChange?.(e.target.value)}
+                    placeholder={".storefront-canvas section {\n  /* Your custom styles */\n}"}
+                    className="rounded-lg border border-border-strong bg-slate-950 p-3 font-mono text-xs text-emerald-200 focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-1.5 border-t border-border pt-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="storefront-layout-json" className="caption-5 font-semibold text-fg">
+                      Page Layout JSON
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        try {
+                          const parsed = JSON.parse(jsonDraft) as unknown;
+                          if (!Array.isArray(parsed)) {
+                            setJsonError("Layout JSON must be an array of blocks.");
+                            return;
+                          }
+                          onChange(parsed as StorefrontBlock[]);
+                          setJsonError(null);
+                        } catch {
+                          setJsonError("Invalid JSON syntax. Please check brackets and quotes.");
+                        }
+                      }}
+                      className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-semibold text-on-primary hover:opacity-90"
+                    >
+                      Apply JSON
+                    </button>
+                  </div>
+                  <textarea
+                    id="storefront-layout-json"
+                    rows={8}
+                    spellCheck={false}
+                    value={jsonDraft}
+                    onChange={(e) => setJsonDraft(e.target.value)}
+                    className="rounded-lg border border-border-strong bg-slate-950 p-3 font-mono text-xs text-sky-100 focus:outline-none focus:ring-2 focus:ring-ring"
+                  />
+                  {jsonError && (
+                    <p role="alert" className="text-xs font-medium text-destructive">
+                      {jsonError}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
           </aside>
         )}
 
@@ -825,6 +965,7 @@ export function StorefrontBuilder({
             phone={phone}
             email={email}
             cityLabel={cityLabel}
+            customCss={customCss}
             logoUrl={logoUrl}
             primaryColor={primaryColor}
             accentColor={accentColor}

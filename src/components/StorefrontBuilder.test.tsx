@@ -7,6 +7,7 @@ import { StorefrontBuilder } from "./StorefrontBuilder";
 
 function BuilderHarness({ enabled = true, onSave = vi.fn() }: { enabled?: boolean; onSave?: () => void }) {
   const [blocks, setBlocks] = useState<StorefrontBlock[]>(DEFAULT_STOREFRONT_LAYOUT);
+  const [customCss, setCustomCss] = useState("");
   return (
     <StorefrontBuilder
       enabled={enabled}
@@ -20,6 +21,8 @@ function BuilderHarness({ enabled = true, onSave = vi.fn() }: { enabled?: boolea
       phone="0917-555-1234"
       email="hello@frostline.test"
       cityLabel="Pasig, Metro Manila"
+      customCss={customCss}
+      onCustomCssChange={setCustomCss}
       primaryColor="#0F294A"
       accentColor="#0284C7"
       ratesCount={0}
@@ -116,5 +119,32 @@ describe("StorefrontBuilder", () => {
     const reordered = within(layers).getAllByRole("listitem");
     expect(reordered[0]).toHaveTextContent("Core Services");
     expect(reordered[1]).toHaveTextContent("Hero Banner");
+  });
+
+  it("lets tenants add a Custom HTML/CSS block, strips unsafe scripts, and edit global CSS and Layout JSON in the Code tab", async () => {
+    const user = userEvent.setup();
+    render(<BuilderHarness enabled={true} />);
+
+    // Add Custom HTML / CSS block from sidebar
+    await user.click(screen.getByRole("button", { name: /Custom HTML \/ CSS/i }));
+    const htmlEditor = screen.getByLabelText("HTML Markup");
+    fireEvent.change(htmlEditor, {
+      target: { value: '<div class="deal"><script>alert(1)</script><p>Holiday Bundle 20% Off</p></div>' },
+    });
+
+    const websiteCanvas = screen.getByLabelText("Live storefront output preview");
+    expect(within(websiteCanvas).getByText("Holiday Bundle 20% Off")).toBeInTheDocument();
+    expect(websiteCanvas.innerHTML).not.toContain("<script>");
+
+    // Switch to Code tab and edit Additional CSS + validate Layout JSON
+    await user.click(screen.getByRole("tab", { name: /Code/i }));
+    const globalCss = screen.getByLabelText("Additional CSS");
+    fireEvent.change(globalCss, { target: { value: ".storefront-canvas h1 { letter-spacing: -0.02em; }" } });
+    expect(globalCss).toHaveValue(".storefront-canvas h1 { letter-spacing: -0.02em; }");
+
+    const jsonEditor = screen.getByLabelText("Page Layout JSON");
+    fireEvent.change(jsonEditor, { target: { value: "not-valid-json" } });
+    await user.click(screen.getByRole("button", { name: "Apply JSON" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/Invalid JSON syntax/i);
   });
 });

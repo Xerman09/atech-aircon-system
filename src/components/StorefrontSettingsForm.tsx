@@ -114,6 +114,7 @@ export function StorefrontSettingsForm({
   const [layoutBlocks, setLayoutBlocks] = useState<StorefrontBlock[]>(() =>
     resolveStorefrontLayout(initial.storefront_layout),
   );
+  const [customCss, setCustomCss] = useState<string>(initial.storefront_custom_css ?? "");
   const [layoutDirty, setLayoutDirty] = useState(false);
 
   // Status
@@ -186,7 +187,12 @@ export function StorefrontSettingsForm({
       coverage_areas: cleanCoverage,
       service_rates: rates,
       ac_catalog: catalog,
-      ...(includeLayout && builderEnabled ? { storefront_layout: layoutBlocks } : {}),
+      ...(includeLayout && builderEnabled
+        ? {
+            storefront_layout: layoutBlocks,
+            storefront_custom_css: customCss.trim() || null,
+          }
+        : {}),
     };
 
     const res = await updateStorefrontAction(slug, payload);
@@ -307,6 +313,11 @@ export function StorefrontSettingsForm({
           phone={phone}
           email={email}
           cityLabel={[barangay, city, province].filter(Boolean).join(", ")}
+          customCss={customCss}
+          onCustomCssChange={(next) => {
+            setCustomCss(next);
+            setLayoutDirty(true);
+          }}
           logoUrl={logoUrl}
           primaryColor={primaryColor}
           accentColor={accentColor}

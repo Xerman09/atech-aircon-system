@@ -6,7 +6,7 @@ export type BuiltInBlockType =
   | "coverage_areas"
   | "inquiry_form";
 
-export type CustomBlockType = "promo_banner" | "rich_text" | "faq" | "cta_callout";
+export type CustomBlockType = "promo_banner" | "rich_text" | "faq" | "cta_callout" | "custom_html";
 
 export type StorefrontBlockType = BuiltInBlockType | CustomBlockType;
 
@@ -25,6 +25,8 @@ export interface StorefrontBlockData {
   cta_target?: string;
   tone?: BlockTone;
   items?: FaqItem[];
+  html?: string;
+  css?: string;
 }
 
 export interface StorefrontBlock {
@@ -109,6 +111,12 @@ export const BLOCK_DEFINITIONS: BlockDefinition[] = [
     type: "cta_callout",
     label: "Call-to-Action Strip",
     description: "Full-width conversion banner pointing visitors to your booking form.",
+    category: "custom",
+  },
+  {
+    type: "custom_html",
+    label: "Custom HTML / CSS",
+    description: "Write your own HTML and scoped CSS code block with live rendering.",
     category: "custom",
   },
 ];
@@ -196,6 +204,17 @@ export function createStorefrontBlock(type: StorefrontBlockType, suffix?: string
           cta_label: "Schedule Now",
           cta_target: "#book-service",
           tone: "primary",
+        },
+      };
+    case "custom_html":
+      return {
+        id,
+        type,
+        visible: true,
+        data: {
+          heading: "Custom HTML Block",
+          html: `<div class="custom-card">\n  <h3>Same-Day Express Aircon Cleaning</h3>\n  <p>Book before 11:00 AM for priority afternoon dispatch across our service areas.</p>\n  <a class="custom-btn" href="#inquire">Reserve Slot &rarr;</a>\n</div>`,
+          css: `.custom-card { padding: 1.5rem; border-radius: 1rem; border: 1px solid #cbd5e1; background: linear-gradient(135deg, #f8fafc, #e0f2fe); color: #0f172a; }\n.custom-card h3 { font-size: 1.25rem; font-weight: 700; margin: 0 0 0.5rem; }\n.custom-card p { margin: 0 0 1rem; opacity: 0.85; }\n.custom-btn { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 0.5rem; background: #0f294a; color: #ffffff; font-weight: 600; text-decoration: none; }`,
         },
       };
     default:

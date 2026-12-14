@@ -1,5 +1,6 @@
 import { ArrowRight, ChevronDown, HelpCircle, Megaphone, Sparkles } from "lucide-react";
 import type { StorefrontBlock } from "@/lib/storefront-blocks";
+import { sanitizeStorefrontCss, sanitizeStorefrontHtml } from "@/lib/storefront-sanitize";
 
 export interface CustomStorefrontBlockProps {
   block: StorefrontBlock;
@@ -116,6 +117,19 @@ export function CustomStorefrontBlock({
             </details>
           ))}
         </div>
+      </section>
+    );
+  }
+
+  if (block.type === "custom_html") {
+    const safeHtml = sanitizeStorefrontHtml(data.html);
+    const safeCss = sanitizeStorefrontCss(data.css, 4000);
+    if (!safeHtml) return null;
+
+    return (
+      <section aria-label={data.heading || "Custom HTML section"} className="storefront-custom-html">
+        {safeCss && <style dangerouslySetInnerHTML={{ __html: safeCss }} />}
+        <div dangerouslySetInnerHTML={{ __html: safeHtml }} />
       </section>
     );
   }

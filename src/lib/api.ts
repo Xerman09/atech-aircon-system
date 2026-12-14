@@ -68,6 +68,7 @@ export interface PublicBusiness {
   service_rates: ServiceRateItem[];
   ac_catalog: AcCatalogItem[];
   storefront_layout?: StorefrontBlock[] | null;
+  storefront_custom_css?: string | null;
 }
 
 export interface TenantBusiness extends PublicBusiness {

@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.26.0] - 2026-12-14
+### Added
+- **Custom HTML / CSS Block & Code Editor (`Studio` / `Enterprise`):**
+  - Added `custom_html` block type in `src/lib/storefront-blocks.ts` with live sanitized HTML + scoped CSS rendering in `CustomStorefrontBlock.tsx`, `StorefrontLivePreview.tsx`, and the public storefront (`src/app/sites/[slug]/page.tsx`).
+  - Added `src/lib/storefront-sanitize.ts` (matching the PHP sanitizer to strip `<script>`, embedded tags, `on*=` event handlers, `javascript:`, `@import`, and `</style>`).
+  - Added the **Code** tab in `StorefrontBuilder.tsx` with a live **Additional CSS** editor (`storefront_custom_css`) and a **Page Layout JSON** editor with live validation.
+
 ## [0.25.1] - 2026-12-14
 ### Fixed
 - **Reliable HTML5 Drag & Drop on the Website Canvas & Layers:**
