@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { STOREFRONT_SELECT_EVENT, type StorefrontSelectDetail } from "@/components/StorefrontActionLink";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
+import { PhAddressFields } from "@/components/ui/PhAddressFields";
 import { appConfig } from "@/lib/config";
 import { formatDate } from "@/lib/format";
 import {
@@ -42,6 +43,7 @@ export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }
   const [email, setEmail] = useState("");
   const [serviceLabel, setServiceLabel] = useState("Aircon Cleaning");
   const [preferredDate, setPreferredDate] = useState("");
+  const [province, setProvince] = useState("");
   const [city, setCity] = useState("");
   const [barangay, setBarangay] = useState("");
   const [addressLine, setAddressLine] = useState("");
@@ -326,35 +328,21 @@ export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }
           )}
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-city`} className="title-4 text-fg">
-            City / Municipality
-          </label>
-          <input
-            id={`${id}-city`}
-            type="text"
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            placeholder="Makati"
-            className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg placeholder:text-fg-muted"
+        <div className="sm:col-span-2">
+          <PhAddressFields
+            province={province}
+            city={city}
+            barangay={barangay}
+            showLocateButton={true}
+            onChange={(next) => {
+              setProvince(next.province);
+              setCity(next.city);
+              setBarangay(next.barangay);
+            }}
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={`${id}-barangay`} className="title-4 text-fg">
-            Barangay
-          </label>
-          <input
-            id={`${id}-barangay`}
-            type="text"
-            value={barangay}
-            onChange={(e) => setBarangay(e.target.value)}
-            placeholder="Poblacion"
-            className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg placeholder:text-fg-muted"
-          />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label htmlFor={`${id}-address`} className="title-4 text-fg">
             Street / Unit / Building
           </label>

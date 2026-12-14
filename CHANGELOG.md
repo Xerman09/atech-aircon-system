@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.30.0] - 2026-12-14
+### Added
+- **Cascading Philippine PSGC Address Selector (`PhAddressFields.tsx`) across all address forms:**
+  - Synced static PSGC dataset (`public/ph-address/`) and ported `src/lib/ph-address.ts` and `src/lib/geo.ts` from `marketing-site/`.
+  - Replaced plain text Province/City/Barangay inputs with searchable cascading **Province / Metro Manila → City / Municipality → Barangay** dropdowns (plus auto-filled Postal Code and **"Use my current location"** GPS lookup) in `CustomerCrmView.tsx` (also pins the OpenStreetMap marker), `StorefrontSettingsForm.tsx`, and `PublicInquiryForm.tsx`.
+  - Added unit tests in `src/components/ui/PhAddressFields.test.tsx`.
+
 ## [0.29.1] - 2026-12-14
 ### Fixed
 - Fixed top/bottom clipping in the **Register New Customer** modal (`CustomerCrmView.tsx`) by using a `max-h-[88dvh]` flex container with a fixed header, independently scrollable form & OpenStreetMap body, and sticky footer action bar.

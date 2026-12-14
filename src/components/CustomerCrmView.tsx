@@ -24,6 +24,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
+import { PhAddressFields } from "@/components/ui/PhAddressFields";
 import { Combobox } from "@/components/ui/Combobox";
 import {
   buildNavigationUrl,
@@ -624,42 +625,21 @@ export function CustomerCrmView({
                   />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="cust-barangay" className="title-4 text-fg">
-                    Barangay
-                  </label>
-                  <input
-                    id="cust-barangay"
-                    type="text"
-                    value={barangay}
-                    onChange={(e) => setBarangay(e.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label htmlFor="cust-city" className="title-4 text-fg">
-                    City / Municipality
-                  </label>
-                  <input
-                    id="cust-city"
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <label htmlFor="cust-province" className="title-4 text-fg">
-                    Province / Region
-                  </label>
-                  <input
-                    id="cust-province"
-                    type="text"
-                    value={province}
-                    onChange={(e) => setProvince(e.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
+                <div className="sm:col-span-2">
+                  <PhAddressFields
+                    province={province}
+                    city={city}
+                    barangay={barangay}
+                    showLocateButton={true}
+                    onChange={(next) => {
+                      setProvince(next.province);
+                      setCity(next.city);
+                      setBarangay(next.barangay);
+                    }}
+                    onCoordinatesLocated={({ lat, lng }) => {
+                      setLatInput(lat.toFixed(6));
+                      setLngInput(lng.toFixed(6));
+                    }}
                   />
                 </div>
               </div>

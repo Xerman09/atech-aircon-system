@@ -22,6 +22,7 @@ import { useState, useTransition } from "react";
 import { StorefrontBuilder } from "@/components/StorefrontBuilder";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
+import { PhAddressFields } from "@/components/ui/PhAddressFields";
 import type { AcCatalogItem, ServiceRateItem, TenantBusiness } from "@/lib/api";
 import {
   contrastRatio,
@@ -623,56 +624,22 @@ export function StorefrontSettingsForm({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
-            <label htmlFor="biz-barangay" className="title-4 text-fg">
-              Barangay
-            </label>
-            <input
-              id="biz-barangay"
-              type="text"
-              value={barangay}
-              onChange={(e) => setBarangay(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="biz-city" className="title-4 text-fg">
-              City / Municipality
-            </label>
-            <input
-              id="biz-city"
-              type="text"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="biz-province" className="title-4 text-fg">
-              Province / Region
-            </label>
-            <input
-              id="biz-province"
-              type="text"
-              value={province}
-              onChange={(e) => setProvince(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label htmlFor="biz-postal" className="title-4 text-fg">
-              Postal Code
-            </label>
-            <input
-              id="biz-postal"
-              type="text"
-              maxLength={10}
-              value={postalCode}
-              onChange={(e) => setPostalCode(e.target.value)}
-              className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
+          <div className="sm:col-span-2 lg:col-span-3">
+            <PhAddressFields
+              province={province}
+              city={city}
+              barangay={barangay}
+              postalCode={postalCode}
+              showPostalCode={true}
+              showLocateButton={true}
+              onChange={(next) => {
+                setProvince(next.province);
+                setCity(next.city);
+                setBarangay(next.barangay);
+                if (typeof next.postalCode === "string") {
+                  setPostalCode(next.postalCode);
+                }
+              }}
             />
           </div>
 
