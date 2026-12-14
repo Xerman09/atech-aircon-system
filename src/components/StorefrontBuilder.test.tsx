@@ -2,15 +2,35 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { synthesizeStorefrontLocally } from "@/lib/ai-storefront-generator";
 import { DEFAULT_STOREFRONT_LAYOUT, type StorefrontBlock } from "@/lib/storefront-blocks";
 import { StorefrontBuilder } from "./StorefrontBuilder";
 
-function BuilderHarness({ enabled = true, onSave = vi.fn() }: { enabled?: boolean; onSave?: () => void }) {
+function BuilderHarness({
+  enabled = true,
+  aiEnabled = false,
+  onSave = vi.fn(),
+}: {
+  enabled?: boolean;
+  aiEnabled?: boolean;
+  onSave?: () => void;
+}) {
   const [blocks, setBlocks] = useState<StorefrontBlock[]>(DEFAULT_STOREFRONT_LAYOUT);
   const [customCss, setCustomCss] = useState("");
   return (
     <StorefrontBuilder
       enabled={enabled}
+      aiEnabled={aiEnabled}
+      onGenerateAi={async (prompt, stylePreset) => ({
+        ok: true,
+        result: synthesizeStorefrontLocally({
+          prompt,
+          stylePreset,
+          businessName: "Frostline Aircon",
+          cityLabel: "Pasig, Metro Manila",
+        }),
+        error: null,
+      })}
       blocks={blocks}
       onChange={setBlocks}
       onReset={() => setBlocks(DEFAULT_STOREFRONT_LAYOUT)}
@@ -146,5 +166,23 @@ describe("StorefrontBuilder", () => {
     fireEvent.change(jsonEditor, { target: { value: "not-valid-json" } });
     await user.click(screen.getByRole("button", { name: "Apply JSON" }));
     expect(screen.getByRole("alert")).toHaveTextContent(/Invalid JSON syntax/i);
+  });
+
+  it("gates the AI Storefront Builder to Enterprise and generates a full storefront layout when unlocked", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<BuilderHarness enabled={true} aiEnabled={false} />);
+
+    // Studio tier sees Enterprise upgrade gate in the AI tab
+    await user.click(screen.getByRole("tab", { name: /^AI$/i }));
+    expect(screen.getByText(/Enterprise Tier Exclusive/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Generate Storefront with AI/i })).not.toBeInTheDocument();
+
+    // Enterprise tier unlocks prompt generation onto the actual website canvas
+    rerender(<BuilderHarness enabled={true} aiEnabled={true} />);
+    await user.click(screen.getByRole("button", { name: "Summer Promo" }));
+    await user.click(screen.getByRole("button", { name: /Generate Storefront with AI/i }));
+    expect(screen.getByRole("status")).toHaveTextContent(/Generated a/i);
+    const websiteCanvas = screen.getByLabelText("Live storefront output preview");
+    expect(within(websiteCanvas).getByText(/Save 15% on multi-unit aircon servicing/i)).toBeInTheDocument();
   });
 });

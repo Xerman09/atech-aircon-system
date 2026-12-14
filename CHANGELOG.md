@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.27.0] - 2026-12-14
+### Added
+- **Enterprise AI Storefront Builder (`ai_storefront_builder`):**
+  - Added `src/lib/ai-storefront-generator.ts` (smart zero-config HVAC storefront synthesizer + prompt ideas & style presets) and `src/lib/ai-storefront-action.ts` (server action enforcing `business_admin` + `ai_storefront_builder` Enterprise entitlement, with automatic Google Gemini `gemini-2.5-flash` upgrade when `GEMINI_API_KEY` is configured).
+  - Added the **AI** tab in `StorefrontBuilder.tsx` (shows an **Enterprise Tier Exclusive** gate on Free/Starter/Pro/Studio; generates and applies a full multi-section storefront + custom CSS directly onto the website canvas on Enterprise).
+
 ## [0.26.0] - 2026-12-14
 ### Added
 - **Custom HTML / CSS Block & Code Editor (`Studio` / `Enterprise`):**

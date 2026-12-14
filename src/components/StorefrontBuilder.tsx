@@ -26,6 +26,7 @@ import {
   Tablet,
   Trash2,
   Type,
+  Wand2,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import {
@@ -35,6 +36,12 @@ import {
 } from "@/components/StorefrontLivePreview";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
+import {
+  AI_PROMPT_IDEAS,
+  AI_STYLE_PRESETS,
+  type AiStorefrontResult,
+  type AiStylePreset,
+} from "@/lib/ai-storefront-generator";
 import type { AcCatalogItem, ServiceRateItem } from "@/lib/api";
 import {
   BLOCK_DEFINITIONS,
@@ -51,6 +58,12 @@ import {
 
 export interface StorefrontBuilderProps {
   enabled: boolean;
+  aiEnabled?: boolean;
+  onGenerateAi?: (prompt: string, stylePreset: AiStylePreset) => Promise<{
+    ok: boolean;
+    result: AiStorefrontResult | null;
+    error: string | null;
+  }>;
   blocks: StorefrontBlock[];
   onChange: (next: StorefrontBlock[]) => void;
   onReset: () => void;
@@ -79,7 +92,7 @@ export interface StorefrontBuilderProps {
   storefrontUrl: string;
 }
 
-type SidebarTab = "elements" | "edit" | "layers" | "code";
+type SidebarTab = "elements" | "edit" | "layers" | "code" | "ai";
 
 const TONE_OPTIONS: { value: BlockTone; label: string }[] = [
   { value: "primary", label: "Brand Primary" },
@@ -106,6 +119,8 @@ function blockIcon(type: StorefrontBlockType) {
 
 export function StorefrontBuilder({
   enabled,
+  aiEnabled = false,
+  onGenerateAi,
   blocks,
   onChange,
   onReset,
@@ -138,6 +153,10 @@ export function StorefrontBuilder({
   const [layerDragIndex, setLayerDragIndex] = useState<number | null>(null);
   const [jsonDraft, setJsonDraft] = useState<string>("");
   const [jsonError, setJsonError] = useState<string | null>(null);
+  const [aiPrompt, setAiPrompt] = useState<string>("");
+  const [aiPreset, setAiPreset] = useState<AiStylePreset>("modern-hvac");
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiFeedback, setAiFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
   const blockSeqRef = useRef(blocks.length + 1);
 
   const selectedBlock = blocks.find((b) => b.id === selectedId) ?? blocks[0] ?? null;
@@ -296,7 +315,6 @@ export function StorefrontBuilder({
 
   const customDefs = BLOCK_DEFINITIONS.filter((d) => d.category === "custom");
   const builtInDefs = BLOCK_DEFINITIONS.filter((d) => d.category === "built_in");
-  const hiddenCount = blocks.filter((b) => !b.visible).length;
 
   return (
     <section className="flex flex-col gap-4">
@@ -397,13 +415,13 @@ export function StorefrontBuilder({
         {!cleanPreview && (
           <aside className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-3.5 shadow-sm xl:sticky xl:top-20 xl:col-span-3 xl:max-h-[calc(100dvh-6rem)] xl:overflow-y-auto dark:shadow-none">
             {/* Sidebar Mode Tabs */}
-            <div role="tablist" aria-label="Builder sidebar panels" className="grid grid-cols-4 gap-1 rounded-lg bg-surface-muted p-1">
+            <div role="tablist" aria-label="Builder sidebar panels" className="grid grid-cols-5 gap-1 rounded-lg bg-surface-muted p-1">
               <button
                 type="button"
                 role="tab"
                 aria-selected={sidebarTab === "elements"}
                 onClick={() => setSidebarTab("elements")}
-                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1 text-[11px] font-semibold transition-colors ${
                   sidebarTab === "elements" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
                 }`}
               >
@@ -415,7 +433,7 @@ export function StorefrontBuilder({
                 role="tab"
                 aria-selected={sidebarTab === "edit"}
                 onClick={() => setSidebarTab("edit")}
-                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1 text-[11px] font-semibold transition-colors ${
                   sidebarTab === "edit" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
                 }`}
               >
@@ -427,12 +445,12 @@ export function StorefrontBuilder({
                 role="tab"
                 aria-selected={sidebarTab === "layers"}
                 onClick={() => setSidebarTab("layers")}
-                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1 text-[11px] font-semibold transition-colors ${
                   sidebarTab === "layers" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
                 }`}
               >
                 <Layers aria-hidden="true" className="size-3" />
-                <span>Layers{hiddenCount > 0 ? ` (${hiddenCount})` : ""}</span>
+                <span>Layers</span>
               </button>
               <button
                 type="button"
@@ -443,12 +461,24 @@ export function StorefrontBuilder({
                   setJsonError(null);
                   setSidebarTab("code");
                 }}
-                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-semibold transition-colors ${
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1 text-[11px] font-semibold transition-colors ${
                   sidebarTab === "code" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
                 }`}
               >
                 <Code2 aria-hidden="true" className="size-3" />
                 <span>Code</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={sidebarTab === "ai"}
+                onClick={() => setSidebarTab("ai")}
+                className={`inline-flex min-h-9 items-center justify-center gap-1 rounded-md px-1 text-[11px] font-semibold transition-colors ${
+                  sidebarTab === "ai" ? "bg-primary text-on-primary shadow-xs" : "text-accent-strong hover:text-fg"
+                }`}
+              >
+                <Wand2 aria-hidden="true" className="size-3" />
+                <span>AI</span>
               </button>
             </div>
 
@@ -934,6 +964,146 @@ export function StorefrontBuilder({
                     </p>
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* TAB 5: AI STOREFRONT BUILDER (Enterprise Tier Only) */}
+            {sidebarTab === "ai" && (
+              <div className="flex flex-col gap-4">
+                {!aiEnabled ? (
+                  <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-muted/60 p-4">
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex size-8 items-center justify-center rounded-lg bg-primary text-on-primary">
+                        <Lock aria-hidden="true" className="size-4 text-sky-300" />
+                      </span>
+                      <div>
+                        <p className="text-sm font-bold text-fg">AI Storefront Builder</p>
+                        <span className="inline-flex rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold text-accent-strong">
+                          Enterprise Tier Exclusive
+                        </span>
+                      </div>
+                    </div>
+                    <p className="text-xs text-fg-muted">
+                      Upgrade to the <strong className="text-fg">Enterprise</strong> plan to generate complete
+                      multi-section storefronts, tailored HVAC promo banners, FAQs, and custom CSS from a plain-English
+                      prompt in one click.
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <Wand2 aria-hidden="true" className="size-4 text-accent-strong" />
+                        <span className="caption-5 font-semibold text-fg">AI Storefront Builder</span>
+                      </div>
+                      <span className="rounded-md bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-accent-strong">
+                        Enterprise
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="text-[11px] font-semibold text-fg-muted">Quick Prompt Ideas</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {AI_PROMPT_IDEAS.map((idea) => (
+                          <button
+                            key={idea.label}
+                            type="button"
+                            onClick={() => {
+                              setAiPrompt(idea.prompt);
+                              setAiPreset(idea.preset);
+                              setAiFeedback(null);
+                            }}
+                            className="rounded-md border border-border bg-surface-muted/60 px-2 py-1 text-[11px] font-medium text-fg hover:border-accent-strong hover:text-accent-strong"
+                          >
+                            {idea.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <span className="caption-5 font-medium text-fg">Style Preset</span>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {AI_STYLE_PRESETS.map((preset) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => setAiPreset(preset.id)}
+                            className={`min-h-9 rounded-lg border px-2 py-1.5 text-left text-[11px] font-semibold transition-colors ${
+                              aiPreset === preset.id
+                                ? "border-primary bg-primary text-on-primary"
+                                : "border-border bg-surface text-fg hover:bg-surface-muted"
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="ai-storefront-prompt" className="caption-5 font-medium text-fg">
+                        Describe your storefront
+                      </label>
+                      <textarea
+                        id="ai-storefront-prompt"
+                        rows={4}
+                        maxLength={800}
+                        value={aiPrompt}
+                        onChange={(e) => setAiPrompt(e.target.value)}
+                        placeholder="e.g. Create a summer promo storefront with 15% off 2+ split-type units, 30-day warranty story, and inverter cleaning FAQs..."
+                        className="rounded-lg border border-border-strong bg-surface p-2.5 text-xs text-fg focus:outline-none focus:ring-2 focus:ring-ring"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={aiGenerating || aiPrompt.trim().length < 6}
+                      aria-busy={aiGenerating}
+                      onClick={async () => {
+                        if (!onGenerateAi) return;
+                        setAiFeedback(null);
+                        setAiGenerating(true);
+                        const res = await onGenerateAi(aiPrompt, aiPreset);
+                        setAiGenerating(false);
+                        if (res.ok && res.result) {
+                          onChange(res.result.blocks);
+                          if (res.result.customCss) {
+                            onCustomCssChange?.(res.result.customCss);
+                          }
+                          setSelectedId(res.result.blocks[0]?.id ?? "");
+                          setAiFeedback({ type: "success", message: res.result.summary });
+                        } else {
+                          setAiFeedback({
+                            type: "error",
+                            message: res.error ?? "Unable to generate storefront layout right now.",
+                          });
+                        }
+                      }}
+                      className={buttonClasses("primary", "sm", "w-full justify-center disabled:opacity-60")}
+                    >
+                      {aiGenerating ? (
+                        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+                      ) : (
+                        <Wand2 aria-hidden="true" className="size-4" />
+                      )}
+                      <span>{aiGenerating ? "Generating Website..." : "Generate Storefront with AI"}</span>
+                    </button>
+
+                    {aiFeedback && (
+                      <p
+                        role={aiFeedback.type === "error" ? "alert" : "status"}
+                        className={`rounded-lg border p-2.5 text-xs ${
+                          aiFeedback.type === "error"
+                            ? "border-destructive/40 text-destructive"
+                            : "border-success/40 text-fg"
+                        }`}
+                      >
+                        {aiFeedback.message}
+                      </p>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </aside>

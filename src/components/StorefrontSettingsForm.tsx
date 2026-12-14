@@ -29,6 +29,7 @@ import {
   pickReadableForeground,
   resolveAssetUrl,
 } from "@/lib/color";
+import { generateAiStorefrontAction } from "@/lib/ai-storefront-action";
 import { isModuleEnabled } from "@/lib/entitlements";
 import {
   DEFAULT_STOREFRONT_LAYOUT,
@@ -108,8 +109,9 @@ export function StorefrontSettingsForm({
   // AC Unit Catalog
   const [catalog, setCatalog] = useState<AcCatalogItem[]>(initial.ac_catalog);
 
-  // Drag & Drop Storefront Builder (Studio / Enterprise)
+  // Drag & Drop Storefront Builder (Studio / Enterprise) + AI Builder (Enterprise)
   const builderEnabled = isModuleEnabled(initial.modules, "storefront_builder");
+  const aiBuilderEnabled = isModuleEnabled(initial.modules, "ai_storefront_builder");
   const [activeTab, setActiveTab] = useState<"general" | "builder">("general");
   const [layoutBlocks, setLayoutBlocks] = useState<StorefrontBlock[]>(() =>
     resolveStorefrontLayout(initial.storefront_layout),
@@ -294,6 +296,16 @@ export function StorefrontSettingsForm({
       {activeTab === "builder" ? (
         <StorefrontBuilder
           enabled={builderEnabled}
+          aiEnabled={aiBuilderEnabled}
+          onGenerateAi={(prompt, stylePreset) =>
+            generateAiStorefrontAction(slug, {
+              prompt,
+              stylePreset,
+              businessName: name,
+              cityLabel: [barangay, city, province].filter(Boolean).join(", "),
+              tagline,
+            })
+          }
           blocks={layoutBlocks}
           onChange={(next) => {
             setLayoutBlocks(next);
