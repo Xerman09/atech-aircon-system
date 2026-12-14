@@ -2,6 +2,7 @@
 
 import {
   AlertCircle,
+  Building2,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -16,6 +17,7 @@ import {
   RefreshCw,
   Search,
   Snowflake,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -79,6 +81,8 @@ export function CustomerCrmView({
   // Modal state (null = closed; object = creating/editing)
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | undefined>(undefined);
+  const [customerType, setCustomerType] = useState<"person" | "company">("person");
+  const [companyName, setCompanyName] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -139,6 +143,8 @@ export function CustomerCrmView({
 
   function openNewModal() {
     setEditingId(undefined);
+    setCustomerType("person");
+    setCompanyName("");
     setFullName("");
     setPhone("");
     setEmail("");
@@ -157,7 +163,10 @@ export function CustomerCrmView({
 
   function openEditModal(c: TenantCustomer) {
     setEditingId(c.id);
-    setFullName(c.full_name);
+    const isCompany = c.customer_type === "company" || Boolean(c.company_name);
+    setCustomerType(isCompany ? "company" : "person");
+    setCompanyName(c.company_name ?? "");
+    setFullName(isCompany && c.company_name && c.full_name === c.company_name ? "" : c.full_name);
     setPhone(c.phone ?? "");
     setEmail(c.email ?? "");
     setAddressLine(c.address_line ?? "");
@@ -199,7 +208,12 @@ export function CustomerCrmView({
     setModalError(null);
     setFieldErrors({});
 
-    if (!fullName.trim()) {
+    if (customerType === "company") {
+      if (!companyName.trim()) {
+        setFieldErrors({ company_name: "Company name is required." });
+        return;
+      }
+    } else if (!fullName.trim()) {
       setFieldErrors({ full_name: "Customer full name is required." });
       return;
     }
@@ -221,7 +235,9 @@ export function CustomerCrmView({
     setSaving(true);
     const res = await saveCustomerAction(slug, {
       id: editingId,
-      full_name: fullName.trim(),
+      customer_type: customerType,
+      company_name: customerType === "company" ? companyName.trim() : null,
+      full_name: customerType === "company" ? (fullName.trim() || companyName.trim()) : fullName.trim(),
       phone: phone.trim() || null,
       email: email.trim() || null,
       address_line: addressLine.trim() || null,
@@ -563,23 +579,105 @@ export function CustomerCrmView({
                 <div className="flex flex-col gap-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <label htmlFor="cust-full-name" className="title-4 text-fg">
-                    Full Name / Company <span className="text-destructive">*</span>
-                  </label>
-                  <input
-                    id="cust-full-name"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    aria-invalid={fieldErrors.full_name ? "true" : undefined}
-                    placeholder="Maria Clara / Summit Tower Corp."
-                    className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
-                  />
-                  {fieldErrors.full_name && (
-                    <span className="caption-5 text-destructive">{fieldErrors.full_name}</span>
-                  )}
+                  <span className="title-4 text-fg">Customer Type</span>
+                  <div
+                    role="group"
+                    aria-label="Customer type"
+                    className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-surface-muted p-1"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={customerType === "person"}
+                      onClick={() => {
+                        setCustomerType("person");
+                        setFieldErrors((prev) => ({ ...prev, company_name: "" }));
+                      }}
+                      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                        customerType === "person"
+                          ? "bg-primary text-on-primary shadow-xs"
+                          : "text-fg-muted hover:bg-surface hover:text-fg"
+                      }`}
+                    >
+                      <UserRound aria-hidden="true" className="size-4" />
+                      <span>Person</span>
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={customerType === "company"}
+                      onClick={() => {
+                        setCustomerType("company");
+                        setFieldErrors((prev) => ({ ...prev, full_name: "" }));
+                      }}
+                      className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+                        customerType === "company"
+                          ? "bg-primary text-on-primary shadow-xs"
+                          : "text-fg-muted hover:bg-surface hover:text-fg"
+                      }`}
+                    >
+                      <Building2 aria-hidden="true" className="size-4" />
+                      <span>Company</span>
+                    </button>
+                  </div>
                 </div>
+
+                {customerType === "company" ? (
+                  <>
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label htmlFor="cust-company-name" className="title-4 text-fg">
+                        Company Name <span className="text-destructive">*</span>
+                      </label>
+                      <input
+                        id="cust-company-name"
+                        type="text"
+                        required
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        aria-invalid={fieldErrors.company_name ? "true" : undefined}
+                        placeholder="Summit Tower Corp."
+                        className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
+                      />
+                      {fieldErrors.company_name && (
+                        <span className="caption-5 text-destructive">{fieldErrors.company_name}</span>
+                      )}
+                    </div>
+                    <div className="flex flex-col gap-1.5 sm:col-span-2">
+                      <label htmlFor="cust-full-name" className="title-4 text-fg">
+                        Contact Person (optional)
+                      </label>
+                      <input
+                        id="cust-full-name"
+                        type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                        aria-invalid={fieldErrors.full_name ? "true" : undefined}
+                        placeholder="Maria Clara"
+                        className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
+                      />
+                      {fieldErrors.full_name && (
+                        <span className="caption-5 text-destructive">{fieldErrors.full_name}</span>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                    <label htmlFor="cust-full-name" className="title-4 text-fg">
+                      Full Name <span className="text-destructive">*</span>
+                    </label>
+                    <input
+                      id="cust-full-name"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      aria-invalid={fieldErrors.full_name ? "true" : undefined}
+                      placeholder="Maria Clara"
+                      className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-4 py-2 text-base text-fg"
+                    />
+                    {fieldErrors.full_name && (
+                      <span className="caption-5 text-destructive">{fieldErrors.full_name}</span>
+                    )}
+                  </div>
+                )}
 
                 <div className="flex flex-col gap-1.5">
                   <label htmlFor="cust-phone" className="title-4 text-fg">

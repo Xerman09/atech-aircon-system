@@ -25,10 +25,14 @@ export interface TenantInquiry {
   created_at: string | null;
 }
 
+export type CustomerType = "person" | "company";
+
 export interface TenantCustomer {
   id: number;
   business_id: number;
   customer_code: string | null;
+  customer_type?: CustomerType;
+  company_name?: string | null;
   full_name: string;
   phone: string | null;
   email: string | null;

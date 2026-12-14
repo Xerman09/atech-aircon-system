@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api";
-import type { InquiryStatus, TenantCustomer, TenantInquiry } from "@/lib/crm";
+import type { CustomerType, InquiryStatus, TenantCustomer, TenantInquiry } from "@/lib/crm";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
 
 export async function updateInquiryStatusAction(
@@ -76,6 +76,8 @@ export async function convertInquiryToCustomerAction(
 
 export interface SaveCustomerInput {
   id?: number;
+  customer_type?: CustomerType;
+  company_name?: string | null;
   full_name: string;
   phone: string | null;
   email: string | null;
@@ -111,6 +113,8 @@ export async function saveCustomerAction(
     method,
     token,
     body: {
+      customer_type: input.customer_type ?? "person",
+      company_name: input.company_name ?? null,
       full_name: input.full_name,
       phone: input.phone,
       email: input.email,

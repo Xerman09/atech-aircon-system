@@ -80,7 +80,13 @@ describe("CustomerCrmView", () => {
     await user.click(screen.getByRole("button", { name: /Add Customer/i }));
     expect(screen.getByRole("dialog")).toHaveTextContent(/Register New Customer/i);
 
-    await user.type(screen.getByLabelText(/Full Name \/ Company/i), "New Geotagged Client");
+    // Switch to Company, confirm separate Company Name & Contact Person fields, then switch back to Person
+    await user.click(screen.getByRole("button", { name: /^Company$/i }));
+    expect(screen.getByLabelText(/Company Name/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Contact Person/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Person$/i }));
+
+    await user.type(screen.getByLabelText(/Full Name/i), "New Geotagged Client");
     await user.click(screen.getByRole("button", { name: /Mock OpenStreetMap Click/i }));
     expect(screen.getByLabelText("Latitude")).toHaveValue("14.5547");
     expect(screen.getByLabelText("Longitude")).toHaveValue("121.0244");
@@ -89,6 +95,8 @@ describe("CustomerCrmView", () => {
     expect(saveCustomerMock).toHaveBeenCalledWith(
       "cool-air",
       expect.objectContaining({
+        customer_type: "person",
+        company_name: null,
         full_name: "New Geotagged Client",
         latitude: 14.5547,
         longitude: 121.0244,

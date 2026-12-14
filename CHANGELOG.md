@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.31.0] - 2026-12-14
+### Added
+- **Person vs. Company Customer Type toggle (`CustomerCrmView.tsx`):** Replaced the combined `Full Name / Company` field with a **Person / Company** button switcher. Selecting **Person** shows `Full Name *`; selecting **Company** shows `Company Name *` and `Contact Person (optional)`, persisted via `customer_type` and `company_name`.
+
 ## [0.30.0] - 2026-12-14
 ### Added
 - **Cascading Philippine PSGC Address Selector (`PhAddressFields.tsx`) across all address forms:**
