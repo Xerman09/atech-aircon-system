@@ -1027,6 +1027,18 @@ export function StorefrontBuilder({
             blocks={blocks}
             selectedBlockId={selectedBlock?.id ?? null}
             onSelectBlock={(id) => setSelectedId(id)}
+            editable={true}
+            onUpdateBlockData={(id, patch) => updateBlockData(id, patch)}
+            onMoveBlock={(from, to) => moveBlock(from, to)}
+            onToggleVisibility={(id) => {
+              const target = blocks.find((b) => b.id === id);
+              if (target) updateBlock(id, { visible: !target.visible });
+            }}
+            onDuplicateBlock={(idx) => duplicateBlock(idx)}
+            onRemoveBlock={(idx) => removeBlock(idx)}
+            onInsertBlockAt={(type, idx) => addBlock(type, idx)}
+            dragPaletteType={dragPaletteType}
+            onClearPaletteDrag={clearDragState}
             viewport={viewport}
             businessName={businessName}
             tagline={tagline}

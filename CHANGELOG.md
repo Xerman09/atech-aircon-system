@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.24.0] - 2026-12-14
+### Added
+- **Direct WYSIWYG Inline Editing in `StorefrontLivePreview.tsx`:** click any section right inside the live storefront preview to edit headings, badges, body copy, CTA button labels, tone pills, and FAQ Q&As in place, drag sections directly on the live preview to reorder, or use the floating section toolbar (Move Up/Down, `+ Add block below` inserter, Duplicate, Hide, Remove).
+
 ## [0.23.0] - 2026-12-14
 ### Added
 - **Real-time Storefront Output Preview (`src/components/StorefrontLivePreview.tsx`):** renders the actual storefront header, hero, service rates/core services, AC unit catalog, coverage areas, inquiry form, and custom blocks live as you drag, edit, or toggle sections.

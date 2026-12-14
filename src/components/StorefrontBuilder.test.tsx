@@ -45,18 +45,20 @@ describe("StorefrontBuilder", () => {
     const canvas = screen.getByRole("list", { name: "Storefront page blocks" });
     expect(within(canvas).getAllByRole("listitem")).toHaveLength(7);
 
-    // Edit the selected Promo Banner heading and confirm Live Output Preview updates immediately
-    const headingInput = screen.getByLabelText("Heading");
-    await user.clear(headingInput);
-    await user.type(headingInput, "Rainy Season Cleaning Discount");
+    // Edit the selected Promo Banner heading directly inline inside the live visual preview
+    const inlineHeading = screen.getByLabelText("Inline edit Promo Banner heading");
+    await user.clear(inlineHeading);
+    await user.type(inlineHeading, "Rainy Season Cleaning Discount");
     expect(within(canvas).getByText("Rainy Season Cleaning Discount")).toBeInTheDocument();
 
-    const preview = screen.getByLabelText("Live storefront output preview");
-    expect(within(preview).getByText("Rainy Season Cleaning Discount")).toBeInTheDocument();
+    // Also test inline "+ Add block below" inserter directly inside the live preview
+    await user.click(screen.getByRole("button", { name: "Add block below Promo Banner" }));
+    await user.click(within(screen.getByLabelText("Live storefront output preview")).getByRole("button", { name: "FAQ Accordion" }));
+    expect(within(canvas).getAllByRole("listitem")).toHaveLength(8);
 
     // Switch preview viewport to Mobile and toggle Full Preview mode
     await user.click(screen.getByRole("button", { name: "Mobile" }));
-    expect(screen.getByText(/Live Output Preview · Mobile/i)).toBeInTheDocument();
+    expect(screen.getByText(/Visual Editor · Click any text to edit or drag sections · Mobile/i)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Full Preview" }));
     expect(screen.queryByRole("list", { name: "Storefront page blocks" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Editor + Preview" }));
