@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.29.1] - 2026-12-14
+### Fixed
+- Fixed top/bottom clipping in the **Register New Customer** modal (`CustomerCrmView.tsx`) by using a `max-h-[88dvh]` flex container with a fixed header, independently scrollable form & OpenStreetMap body, and sticky footer action bar.
+
 ## [0.29.0] - 2026-12-14
 ### Added
 - **AI Visual Design & Color Palette Transformation (`ai-storefront-generator.ts`, `ai-storefront-action.ts`, `StorefrontBuilder.tsx`):** AI storefront generation now also updates brand `primaryColor` & `accentColor` (reacting to style presets and color keywords in the prompt like emerald, indigo, crimson, amber, teal, or obsidian) plus visual design CSS (card corners, button shape, typography), with an **"Also update brand colors & visual design"** toggle and generated color swatch preview.

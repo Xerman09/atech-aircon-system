@@ -524,10 +524,13 @@ export function CustomerCrmView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="customer-modal-title"
-          className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[var(--overlay)] p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[var(--overlay)] p-4 backdrop-blur-xs"
         >
-          <div className="my-auto max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-lg sm:p-8">
-            <div className="flex items-start justify-between gap-4">
+          <div className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 py-4">
               <div>
                 <p className="caption-3 text-accent-strong">Customer CRM &amp; Geotagging</p>
                 <h2 id="customer-modal-title" className="mt-1 heading-6 text-fg">
@@ -538,23 +541,25 @@ export function CustomerCrmView({
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setModalOpen(false)}
-                className="inline-flex size-11 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-muted hover:text-fg"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-fg-muted hover:bg-surface-muted hover:text-fg"
               >
                 <X aria-hidden="true" className="size-5" />
               </button>
             </div>
 
-            {modalError && (
-              <div
-                role="alert"
-                className="mt-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-surface-muted p-3.5 body-6 text-destructive"
-              >
-                <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-                <span>{modalError}</span>
-              </div>
-            )}
+            <form onSubmit={handleSaveCustomer} noValidate className="flex min-h-0 flex-1 flex-col">
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                {modalError && (
+                  <div
+                    role="alert"
+                    className="mb-4 flex items-start gap-2.5 rounded-lg border border-destructive/40 bg-surface-muted p-3.5 body-6 text-destructive"
+                  >
+                    <AlertCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    <span>{modalError}</span>
+                  </div>
+                )}
 
-            <form onSubmit={handleSaveCustomer} noValidate className="mt-5 flex flex-col gap-5">
+                <div className="flex flex-col gap-5">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5 sm:col-span-2">
                   <label htmlFor="cust-full-name" className="title-4 text-fg">
@@ -737,17 +742,19 @@ export function CustomerCrmView({
                 <label htmlFor="cust-notes" className="title-4 text-fg">
                   Gate / Landmark / Servicing Notes
                 </label>
-                <textarea
-                  id="cust-notes"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g., Green gate beside bakery; guard pass required on weekends."
-                  className="w-full rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-base text-fg"
-                />
+                  <textarea
+                    id="cust-notes"
+                    rows={2}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="e.g., Green gate beside bakery; guard pass required on weekends."
+                    className="w-full rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-base text-fg"
+                  />
+                </div>
+                </div>
               </div>
 
-              <div className="flex flex-wrap justify-end gap-3 pt-2">
+              <div className="flex shrink-0 flex-wrap justify-end gap-3 border-t border-border bg-surface px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
