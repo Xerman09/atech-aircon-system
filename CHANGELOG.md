@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.28.0] - 2026-12-14
+### Added
+- Desktop **Hide / Show sidebar** toggle button (`PanelLeftClose` / `PanelLeftOpen`) in both `TenantAdminShell` and `SuperAdminShell` top navigation bars so users can collapse the sidebar for a full-width workspace.
+
 ## [0.27.0] - 2026-12-14
 ### Added
 - **Enterprise AI Storefront Builder (`ai_storefront_builder`):**

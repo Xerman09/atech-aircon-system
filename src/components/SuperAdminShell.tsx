@@ -11,6 +11,8 @@ import {
   Layers,
   LayoutDashboard,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   ScrollText,
   ShieldCheck,
   TrendingUp,
@@ -43,6 +45,7 @@ export function SuperAdminShell({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(false);
 
   const statusFilter = searchParams.get("status") ?? "";
   const subStatusFilter = searchParams.get("subscription_status") ?? "";
@@ -255,9 +258,11 @@ export function SuperAdminShell({
   return (
     <div className="flex min-h-dvh flex-1 bg-canvas">
       {/* Desktop Fixed Sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-border lg:sticky lg:top-0 lg:block lg:h-dvh lg:overflow-y-auto">
-        {renderSidebarContent(false)}
-      </aside>
+      {!sidebarHidden && (
+        <aside className="hidden w-64 shrink-0 border-r border-border lg:sticky lg:top-0 lg:block lg:h-dvh lg:overflow-y-auto">
+          {renderSidebarContent(false)}
+        </aside>
+      )}
 
       {/* Mobile Slide-Over Drawer */}
       {drawerOpen && (
@@ -290,6 +295,20 @@ export function SuperAdminShell({
                 className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-fg hover:bg-surface-muted lg:hidden"
               >
                 <Menu aria-hidden="true" className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setSidebarHidden((prev) => !prev)}
+                aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
+                aria-pressed={sidebarHidden}
+                title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}
+                className="hidden size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-fg transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:inline-flex"
+              >
+                {sidebarHidden ? (
+                  <PanelLeftOpen aria-hidden="true" className="size-5" />
+                ) : (
+                  <PanelLeftClose aria-hidden="true" className="size-5" />
+                )}
               </button>
               <div className="flex min-w-0 items-center gap-1.5 text-fg-muted">
                 <span className="hidden caption-5 font-medium sm:inline">Platform Control</span>

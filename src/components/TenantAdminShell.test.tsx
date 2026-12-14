@@ -113,6 +113,18 @@ describe("TenantAdminShell", () => {
     await user.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Payments" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("hides and restores the desktop sidebar from the top bar toggle button", async () => {
+    const user = userEvent.setup();
+    renderShell();
+    expect(screen.getByRole("navigation", { name: "Shop admin" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Hide sidebar" }));
+    expect(screen.queryByRole("navigation", { name: "Shop admin" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Show sidebar" }));
+    expect(screen.getByRole("navigation", { name: "Shop admin" })).toBeInTheDocument();
+  });
 });
 
 describe("isNavActive", () => {
