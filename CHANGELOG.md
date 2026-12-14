@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.25.0] - 2026-12-14
+### Changed
+- **Full-Fidelity Actual Website Canvas (`StorefrontLivePreview.tsx` & `StorefrontBuilder.tsx`):**
+  - Replaced the compact preview cards with the exact public website layout—including the real top utility bar, sticky storefront header, photo-led hero (`/images/hero-ac-service.jpg` + unit types strip + shop readiness card), real photo-backed Core Services / Service Rates cards, AC Unit Catalog, About & Coverage Areas, Direct Shop Booking section, custom blocks, and real footer.
+  - Switched `StorefrontBuilder` to an Elementor-style layout with a sticky left sidebar (**Elements**, **Edit**, **Layers**) and the **actual full-width website canvas** on the right, plus a **Clean Preview** toggle and **Desktop / Tablet / Mobile** viewport controls.
+
 ## [0.24.0] - 2026-12-14
 ### Added
 - **Direct WYSIWYG Inline Editing in `StorefrontLivePreview.tsx`:** click any section right inside the live storefront preview to edit headings, badges, body copy, CTA button labels, tone pills, and FAQ Q&As in place, drag sections directly on the live preview to reorder, or use the floating section toolbar (Move Up/Down, `+ Add block below` inserter, Duplicate, Hide, Remove).

@@ -304,6 +304,9 @@ export function StorefrontSettingsForm({
           tagline={tagline}
           about={about}
           businessHours={businessHours}
+          phone={phone}
+          email={email}
+          cityLabel={[barangay, city, province].filter(Boolean).join(", ")}
           logoUrl={logoUrl}
           primaryColor={primaryColor}
           accentColor={accentColor}

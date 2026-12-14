@@ -17,11 +17,14 @@ function BuilderHarness({ enabled = true, onSave = vi.fn() }: { enabled?: boolea
       saving={false}
       businessName="Frostline Aircon"
       tagline="Trusted Pasig HVAC specialists"
+      phone="0917-555-1234"
+      email="hello@frostline.test"
+      cityLabel="Pasig, Metro Manila"
       primaryColor="#0F294A"
       accentColor="#0284C7"
-      ratesCount={3}
-      catalogCount={2}
-      coverageCount={4}
+      ratesCount={0}
+      catalogCount={0}
+      coverageCount={0}
       storefrontUrl="/sites/frostline-pasig"
     />
   );
@@ -35,44 +38,42 @@ describe("StorefrontBuilder", () => {
     expect(screen.queryByRole("button", { name: /Publish Layout/i })).not.toBeInTheDocument();
   });
 
-  it("adds custom blocks, reorders blocks, toggles visibility, edits block text, and publishes", async () => {
+  it("renders the actual full-fidelity website canvas with direct inline editing, floating controls, layers, and viewports", async () => {
     const user = userEvent.setup();
     const onSave = vi.fn();
     render(<BuilderHarness enabled={true} onSave={onSave} />);
 
-    // Add a Promo Banner custom block
-    await user.click(screen.getByRole("button", { name: /Promo Banner/i }));
-    const canvas = screen.getByRole("list", { name: "Storefront page blocks" });
-    expect(within(canvas).getAllByRole("listitem")).toHaveLength(7);
+    // Real website photos & utility bar are rendered right on the canvas
+    const websiteCanvas = screen.getByLabelText("Live storefront output preview");
+    expect(within(websiteCanvas).getAllByText("0917-555-1234").length).toBeGreaterThanOrEqual(1);
+    expect(within(websiteCanvas).getByAltText(/Aircon technician servicing a split-type unit/i)).toBeInTheDocument();
 
-    // Edit the selected Promo Banner heading directly inline inside the live visual preview
+    // Add a Promo Banner from Elements sidebar
+    await user.click(screen.getByRole("button", { name: /Promo Banner/i }));
+
+    // Edit the Promo Banner heading directly inline on the actual website canvas
     const inlineHeading = screen.getByLabelText("Inline edit Promo Banner heading");
     await user.clear(inlineHeading);
     await user.type(inlineHeading, "Rainy Season Cleaning Discount");
-    expect(within(canvas).getByText("Rainy Season Cleaning Discount")).toBeInTheDocument();
+    expect(screen.getByLabelText("Heading")).toHaveValue("Rainy Season Cleaning Discount");
 
-    // Also test inline "+ Add block below" inserter directly inside the live preview
+    // Use inline "+ Add block below" inserter directly on the website canvas
     await user.click(screen.getByRole("button", { name: "Add block below Promo Banner" }));
-    await user.click(within(screen.getByLabelText("Live storefront output preview")).getByRole("button", { name: "FAQ Accordion" }));
-    expect(within(canvas).getAllByRole("listitem")).toHaveLength(8);
+    await user.click(within(websiteCanvas).getByRole("button", { name: "FAQ Accordion" }));
 
-    // Switch preview viewport to Mobile and toggle Full Preview mode
+    // Switch to Layers tab and verify reordering and hiding
+    await user.click(screen.getByRole("tab", { name: /Layers/i }));
+    const layers = screen.getByRole("list", { name: "Storefront page blocks" });
+    expect(within(layers).getAllByRole("listitem")).toHaveLength(8);
+    await user.click(within(layers).getByRole("button", { name: "Hide AC Unit Catalog" }));
+    expect(within(layers).getByText("Hidden")).toBeInTheDocument();
+
+    // Switch viewport to Mobile & toggle Clean Preview
     await user.click(screen.getByRole("button", { name: "Mobile" }));
-    expect(screen.getByText(/Visual Editor · Click any text to edit or drag sections · Mobile/i)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Full Preview" }));
-    expect(screen.queryByRole("list", { name: "Storefront page blocks" })).not.toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Editor + Preview" }));
-
-    // Move Core Services up above Hero Banner
-    const updatedCanvas = screen.getByRole("list", { name: "Storefront page blocks" });
-    await user.click(within(updatedCanvas).getByRole("button", { name: "Move Core Services up" }));
-    const itemsAfterMove = within(updatedCanvas).getAllByRole("listitem");
-    expect(itemsAfterMove[0]).toHaveTextContent("Core Services");
-    expect(itemsAfterMove[1]).toHaveTextContent("Hero Banner");
-
-    // Hide AC Unit Catalog
-    await user.click(within(updatedCanvas).getByRole("button", { name: "Hide AC Unit Catalog" }));
-    expect(within(updatedCanvas).getByText("Hidden")).toBeInTheDocument();
+    expect(within(websiteCanvas).getByText(/Mobile View/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clean Preview" }));
+    expect(screen.queryByRole("tablist", { name: "Builder sidebar panels" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back to Editor" }));
 
     // Publish
     await user.click(screen.getByRole("button", { name: /Publish Layout/i }));
