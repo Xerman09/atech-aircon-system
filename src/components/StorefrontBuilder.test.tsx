@@ -45,21 +45,32 @@ describe("StorefrontBuilder", () => {
     const canvas = screen.getByRole("list", { name: "Storefront page blocks" });
     expect(within(canvas).getAllByRole("listitem")).toHaveLength(7);
 
-    // Edit the selected Promo Banner heading
+    // Edit the selected Promo Banner heading and confirm Live Output Preview updates immediately
     const headingInput = screen.getByLabelText("Heading");
     await user.clear(headingInput);
     await user.type(headingInput, "Rainy Season Cleaning Discount");
     expect(within(canvas).getByText("Rainy Season Cleaning Discount")).toBeInTheDocument();
 
+    const preview = screen.getByLabelText("Live storefront output preview");
+    expect(within(preview).getByText("Rainy Season Cleaning Discount")).toBeInTheDocument();
+
+    // Switch preview viewport to Mobile and toggle Full Preview mode
+    await user.click(screen.getByRole("button", { name: "Mobile" }));
+    expect(screen.getByText(/Live Output Preview · Mobile/i)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Full Preview" }));
+    expect(screen.queryByRole("list", { name: "Storefront page blocks" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Editor + Preview" }));
+
     // Move Core Services up above Hero Banner
-    await user.click(within(canvas).getByRole("button", { name: "Move Core Services up" }));
-    const itemsAfterMove = within(canvas).getAllByRole("listitem");
+    const updatedCanvas = screen.getByRole("list", { name: "Storefront page blocks" });
+    await user.click(within(updatedCanvas).getByRole("button", { name: "Move Core Services up" }));
+    const itemsAfterMove = within(updatedCanvas).getAllByRole("listitem");
     expect(itemsAfterMove[0]).toHaveTextContent("Core Services");
     expect(itemsAfterMove[1]).toHaveTextContent("Hero Banner");
 
     // Hide AC Unit Catalog
-    await user.click(within(canvas).getByRole("button", { name: "Hide AC Unit Catalog" }));
-    expect(within(canvas).getByText("Hidden")).toBeInTheDocument();
+    await user.click(within(updatedCanvas).getByRole("button", { name: "Hide AC Unit Catalog" }));
+    expect(within(updatedCanvas).getByText("Hidden")).toBeInTheDocument();
 
     // Publish
     await user.click(screen.getByRole("button", { name: /Publish Layout/i }));

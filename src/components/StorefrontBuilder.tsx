@@ -3,6 +3,7 @@
 import {
   ArrowDown,
   ArrowUp,
+  Columns2,
   Copy,
   ExternalLink,
   Eye,
@@ -13,16 +14,25 @@ import {
   Loader2,
   Lock,
   Megaphone,
+  Monitor,
   Plus,
   RotateCcw,
   Save,
+  Smartphone,
   Sparkles,
+  Tablet,
   Trash2,
   Type,
 } from "lucide-react";
 import { useRef, useState } from "react";
+import {
+  type PreviewCoverageArea,
+  type PreviewViewport,
+  StorefrontLivePreview,
+} from "@/components/StorefrontLivePreview";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
+import type { AcCatalogItem, ServiceRateItem } from "@/lib/api";
 import { isValidHexColor, pickReadableForeground } from "@/lib/color";
 import {
   BLOCK_DEFINITIONS,
@@ -44,15 +54,25 @@ export interface StorefrontBuilderProps {
   onReset: () => void;
   onSave: () => void;
   saving: boolean;
+  hasUnsavedChanges?: boolean;
   businessName: string;
   tagline: string;
+  about?: string;
+  businessHours?: string;
+  logoUrl?: string | null;
   primaryColor: string;
   accentColor: string;
+  currency?: string;
+  rates?: ServiceRateItem[];
+  catalog?: AcCatalogItem[];
+  coverage?: PreviewCoverageArea[];
   ratesCount: number;
   catalogCount: number;
   coverageCount: number;
   storefrontUrl: string;
 }
+
+type BuilderViewMode = "split" | "editor" | "preview";
 
 const TONE_OPTIONS: { value: BlockTone; label: string }[] = [
   { value: "primary", label: "Brand Primary" },
@@ -82,16 +102,26 @@ export function StorefrontBuilder({
   onReset,
   onSave,
   saving,
+  hasUnsavedChanges = false,
   businessName,
   tagline,
+  about = "",
+  businessHours = "",
+  logoUrl = null,
   primaryColor,
   accentColor,
+  currency = "PHP",
+  rates = [],
+  catalog = [],
+  coverage = [],
   ratesCount,
   catalogCount,
   coverageCount,
   storefrontUrl,
 }: StorefrontBuilderProps) {
   const [selectedId, setSelectedId] = useState<string>(blocks[0]?.id ?? "");
+  const [viewMode, setViewMode] = useState<BuilderViewMode>("split");
+  const [viewport, setViewport] = useState<PreviewViewport>("desktop");
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragPaletteType, setDragPaletteType] = useState<StorefrontBlockType | null>(null);
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null);
@@ -239,6 +269,23 @@ export function StorefrontBuilder({
             })}
           </div>
         </div>
+
+        <StorefrontLivePreview
+          blocks={blocks}
+          selectedBlockId={null}
+          viewport="desktop"
+          businessName={businessName}
+          tagline={tagline}
+          about={about}
+          businessHours={businessHours}
+          logoUrl={logoUrl}
+          primaryColor={primaryColor}
+          accentColor={accentColor}
+          currency={currency}
+          rates={rates}
+          catalog={catalog}
+          coverage={coverage}
+        />
       </section>
     );
   }
@@ -255,19 +302,65 @@ export function StorefrontBuilder({
             <LayoutTemplate aria-hidden="true" className="size-4 text-sky-300" />
           </span>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="title-3 text-fg">Visual Page Builder</h2>
               <span className="inline-flex rounded-md bg-surface-muted px-2 py-0.5 text-xs font-semibold text-accent-strong">
                 Studio
               </span>
+              {hasUnsavedChanges && (
+                <span className="inline-flex rounded-md bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning">
+                  Unsaved changes
+                </span>
+              )}
             </div>
             <p className="caption-5 text-fg-muted">
-              Drag blocks to reorder, drag from the library to insert, or click any block to edit its content.
+              Drag blocks to reorder, click any section in the live preview to edit, then publish when ready.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {/* View Mode Switcher */}
+          <div
+            role="group"
+            aria-label="Builder view mode"
+            className="inline-flex rounded-lg border border-border bg-surface-muted p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode("split")}
+              aria-pressed={viewMode === "split"}
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                viewMode === "split" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
+              }`}
+            >
+              <Columns2 aria-hidden="true" className="size-3.5" />
+              <span>Editor + Preview</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("editor")}
+              aria-pressed={viewMode === "editor"}
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                viewMode === "editor" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
+              }`}
+            >
+              <LayoutTemplate aria-hidden="true" className="size-3.5" />
+              <span>Blocks Only</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("preview")}
+              aria-pressed={viewMode === "preview"}
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                viewMode === "preview" ? "bg-surface text-fg shadow-xs" : "text-fg-muted hover:text-fg"
+              }`}
+            >
+              <Eye aria-hidden="true" className="size-3.5" />
+              <span>Full Preview</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={onReset}
@@ -283,7 +376,7 @@ export function StorefrontBuilder({
             className={buttonClasses("secondary", "sm")}
           >
             <ExternalLink aria-hidden="true" className="size-4" />
-            <span>Preview Live</span>
+            <span>Open Live URL</span>
           </a>
           <button
             type="button"
@@ -302,7 +395,62 @@ export function StorefrontBuilder({
         </div>
       </div>
 
+      {/* Live Output Preview (shown in Full Preview mode at top, or alongside Editor in Split mode below) */}
+      {viewMode === "preview" && (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="caption-5 font-semibold tracking-wider text-fg-muted uppercase">
+              Full Storefront Output Preview
+            </p>
+            <div role="group" aria-label="Preview viewport size" className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+              {(
+                [
+                  { id: "desktop", label: "Desktop", Icon: Monitor },
+                  { id: "tablet", label: "Tablet", Icon: Tablet },
+                  { id: "mobile", label: "Mobile", Icon: Smartphone },
+                ] as const
+              ).map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewport(id)}
+                  aria-pressed={viewport === id}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                    viewport === id ? "bg-primary text-on-primary" : "text-fg-muted hover:text-fg"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="size-3.5" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <StorefrontLivePreview
+            blocks={blocks}
+            selectedBlockId={selectedBlock?.id ?? null}
+            onSelectBlock={(id) => {
+              setSelectedId(id);
+              setViewMode("split");
+            }}
+            viewport={viewport}
+            businessName={businessName}
+            tagline={tagline}
+            about={about}
+            businessHours={businessHours}
+            logoUrl={logoUrl}
+            primaryColor={primaryColor}
+            accentColor={accentColor}
+            currency={currency}
+            rates={rates}
+            catalog={catalog}
+            coverage={coverage}
+          />
+        </div>
+      )}
+
       {/* 3-Pane WordPress-style Builder */}
+      {viewMode !== "preview" && (
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Left Pane: Block Library */}
         <aside className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 shadow-sm xl:col-span-3 dark:shadow-none">
@@ -837,6 +985,63 @@ export function StorefrontBuilder({
           )}
         </aside>
       </div>
+      )}
+
+      {/* Live Output Preview Panel (Split View) */}
+      {viewMode === "split" && (
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="caption-5 font-semibold tracking-wider text-fg-muted uppercase">
+                Live Storefront Output Preview
+              </p>
+              <p className="text-xs text-fg-muted">
+                Updates in real time as you drag, edit, or hide blocks. Click any section below to select it in Block Settings.
+              </p>
+            </div>
+            <div role="group" aria-label="Preview viewport size" className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+              {(
+                [
+                  { id: "desktop", label: "Desktop", Icon: Monitor },
+                  { id: "tablet", label: "Tablet", Icon: Tablet },
+                  { id: "mobile", label: "Mobile", Icon: Smartphone },
+                ] as const
+              ).map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setViewport(id)}
+                  aria-pressed={viewport === id}
+                  className={`inline-flex min-h-9 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold transition-colors ${
+                    viewport === id ? "bg-primary text-on-primary" : "text-fg-muted hover:text-fg"
+                  }`}
+                >
+                  <Icon aria-hidden="true" className="size-3.5" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <StorefrontLivePreview
+            blocks={blocks}
+            selectedBlockId={selectedBlock?.id ?? null}
+            onSelectBlock={(id) => setSelectedId(id)}
+            viewport={viewport}
+            businessName={businessName}
+            tagline={tagline}
+            about={about}
+            businessHours={businessHours}
+            logoUrl={logoUrl}
+            primaryColor={primaryColor}
+            accentColor={accentColor}
+            currency={currency}
+            rates={rates}
+            catalog={catalog}
+            coverage={coverage}
+          />
+        </div>
+      )}
     </section>
   );
 }

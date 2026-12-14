@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.23.0] - 2026-12-14
+### Added
+- **Real-time Storefront Output Preview (`src/components/StorefrontLivePreview.tsx`):** renders the actual storefront header, hero, service rates/core services, AC unit catalog, coverage areas, inquiry form, and custom blocks live as you drag, edit, or toggle sections.
+- **View Mode & Viewport Switchers in `StorefrontBuilder.tsx`:** switch between **Editor + Preview**, **Blocks Only**, and **Full Preview**, test **Desktop / Tablet / Mobile** layouts, click any section inside the preview to select it in the Block Inspector, and see an **Unsaved changes** indicator before publishing.
+
 ## [0.22.0] - 2026-12-14
 ### Added
 - **Studio tier & WordPress-style Drag & Drop Storefront Builder:**

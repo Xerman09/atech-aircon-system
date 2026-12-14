@@ -299,10 +299,26 @@ export function StorefrontSettingsForm({
           }}
           onSave={() => void saveStorefront(true)}
           saving={saving}
+          hasUnsavedChanges={layoutDirty}
           businessName={name}
           tagline={tagline}
+          about={about}
+          businessHours={businessHours}
+          logoUrl={logoUrl}
           primaryColor={primaryColor}
           accentColor={accentColor}
+          currency={currency}
+          rates={rates}
+          catalog={catalog}
+          coverage={coverage
+            .map((c) => ({
+              city: c.city.trim(),
+              barangays: c.barangaysText
+                .split(",")
+                .map((b) => b.trim())
+                .filter(Boolean),
+            }))
+            .filter((c) => c.city !== "")}
           ratesCount={rates.length}
           catalogCount={catalog.length}
           coverageCount={coverage.filter((c) => c.city.trim() !== "").length}
