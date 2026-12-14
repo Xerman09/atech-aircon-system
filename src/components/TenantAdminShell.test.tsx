@@ -84,7 +84,20 @@ describe("TenantAdminShell", () => {
     expect(within(nav).getByRole("link", { name: "Sales & net income (not in your plan)" })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: "Invoices" })).toBeInTheDocument();
     expect(within(nav).queryByRole("link", { name: /Storefront settings/ })).not.toBeInTheDocument();
-    expect(screen.getByText("Staff")).toBeInTheDocument();
+    expect(screen.getAllByText("Staff").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("opens the top-bar profile dropdown with shop actions, theme toggle, and sign out", async () => {
+    const user = userEvent.setup();
+    renderShell();
+    const banner = screen.getByRole("banner");
+    await user.click(within(banner).getByRole("button", { name: "Profile menu for Maria Santos" }));
+    const menu = screen.getByRole("menu", { name: "Profile options" });
+    expect(within(menu).getByRole("menuitem", { name: "Dashboard" })).toHaveAttribute("href", "/sites/cool-breeze/admin");
+    expect(within(menu).getByRole("menuitem", { name: "Storefront settings" })).toHaveAttribute("href", "/sites/cool-breeze/admin/settings");
+    expect(within(menu).getByRole("menuitem", { name: "View booking page" })).toHaveAttribute("href", "/sites/cool-breeze");
+    expect(within(menu).getByRole("menuitem", { name: /Switch to dark theme/i })).toBeInTheDocument();
+    expect(within(menu).getByRole("menuitem", { name: "Sign out" })).toBeInTheDocument();
   });
 
   it("opens the menu on small screens and closes it with Escape or after choosing a page", async () => {

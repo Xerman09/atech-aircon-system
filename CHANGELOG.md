@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.21.0] - 2026-12-14
+### Added
+- Top-bar profile dropdown (`src/components/ProfileMenu.tsx`) with user initials avatar, name, role badge, and a dropdown list of action buttons (quick links, light/dark theme toggle, and sign out). Closes on Escape, outside click, or item selection.
+- Unit tests in `src/components/ProfileMenu.test.tsx` and dropdown coverage in `src/components/TenantAdminShell.test.tsx`.
+
+### Changed
+- Replaced the standalone Sign out and Theme toggle buttons in `TenantAdminShell` and `SuperAdminShell` top navigation bars with `ProfileMenu`.
+
 ## [0.20.0] - 2026-12-11
 ### Added
 - Shop admin sidebar (`src/components/TenantAdminShell.tsx`). Every shop admin page now shares one menu, grouped as Overview, Customers, Money, Reports and Settings, plus a "View booking page" link and a card showing who is signed in. The current page is highlighted and named in the top bar. On phones the menu opens from a button and closes with Escape, a tap outside it, or after choosing a page. Pages outside the shop's plan show a lock. Staff do not see Storefront settings.

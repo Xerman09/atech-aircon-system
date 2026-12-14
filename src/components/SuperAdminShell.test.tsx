@@ -63,9 +63,9 @@ describe("SuperAdminShell", () => {
     expect(screen.getByText("Plans & Modules")).toBeInTheDocument();
     expect(screen.getByText("Activity Log")).toBeInTheDocument();
     expect(screen.getByText("System Health")).toBeInTheDocument();
-    expect(screen.getByText("ATech Platform Admin")).toBeInTheDocument();
+    expect(screen.getAllByText("ATech Platform Admin").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/^Manila time/)).toBeInTheDocument();
-    expect(screen.getByText("Platform administrator")).toBeInTheDocument();
+    expect(screen.getAllByText("Platform administrator").length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText("super_admin")).not.toBeInTheDocument();
     expect(screen.getByText("Inner dashboard")).toBeInTheDocument();
   });

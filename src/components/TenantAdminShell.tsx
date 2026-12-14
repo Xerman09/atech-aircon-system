@@ -22,8 +22,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { SignOutButton } from "@/components/SignOutButton";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ProfileMenu, type ProfileMenuItem } from "@/components/ProfileMenu";
 
 const ICONS = {
   dashboard: LayoutDashboard,
@@ -90,6 +89,12 @@ export function TenantAdminShell({ businessName, userName, userEmail, roleLabel,
   const allItems = groups.flatMap((g) => g.items);
   const activeTitle = allItems.find((item) => isNavActive(pathname, item.match))?.label ?? "Dashboard";
   const dashboardHref = allItems.find((item) => item.match === "/admin")?.href ?? loginUrl;
+  const settingsHref = allItems.find((item) => item.match === "/admin/settings")?.href;
+  const profileItems: ProfileMenuItem[] = [
+    { label: "Dashboard", href: dashboardHref, icon: "dashboard" },
+    ...(settingsHref ? [{ label: "Storefront settings", href: settingsHref, icon: "settings" as const }] : []),
+    { label: "View booking page", href: storefrontUrl, icon: "external", external: true },
+  ];
 
   function renderSidebar(isMobile: boolean) {
     return (
@@ -226,8 +231,13 @@ export function TenantAdminShell({ businessName, userName, userEmail, roleLabel,
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <SignOutButton redirectTo={loginUrl} />
-              <ThemeToggle />
+              <ProfileMenu
+                userName={userName}
+                userEmail={userEmail}
+                roleLabel={roleLabel}
+                items={profileItems}
+                loginUrl={loginUrl}
+              />
             </div>
           </div>
         </header>

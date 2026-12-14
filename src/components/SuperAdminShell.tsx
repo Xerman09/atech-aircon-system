@@ -20,8 +20,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
-import { SignOutButton } from "@/components/SignOutButton";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ProfileMenu, type ProfileMenuItem } from "@/components/ProfileMenu";
 import { formatTimeZoneLabel } from "@/lib/format";
 
 export interface SuperAdminShellProps {
@@ -304,8 +303,19 @@ export function SuperAdminShell({
                 <Clock aria-hidden="true" className="size-3.5 text-accent-strong" />
                 <span>{formatTimeZoneLabel(timeZone)}</span>
               </span>
-              <SignOutButton redirectTo="/super-admin/login" />
-              <ThemeToggle />
+              <ProfileMenu
+                userName={userName}
+                userEmail={userEmail}
+                roleLabel="Platform administrator"
+                items={
+                  [
+                    { label: "Overview", href: "/super-admin", icon: "dashboard" },
+                    { label: "System Health", href: "/super-admin/settings", icon: "activity" },
+                    { label: "Public Site", href: marketingUrl, icon: "external", external: true },
+                  ] satisfies ProfileMenuItem[]
+                }
+                loginUrl="/super-admin/login"
+              />
             </div>
           </div>
         </header>
