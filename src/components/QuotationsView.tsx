@@ -24,6 +24,7 @@ import { useEffect, useId, useMemo, useRef, useState, useTransition } from "reac
 import { QuotationPrintPreview } from "@/components/QuotationPrintPreview";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
+import { ImageUploadPreview } from "@/components/ui/ImageUploadPreview";
 import type { PaginationMeta, TenantCustomer } from "@/lib/crm";
 import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
 import {
@@ -1117,20 +1118,15 @@ export function QuotationsView({
                     <span className="caption-5 text-fg-muted">JPEG / PNG / WebP &le; 5MB</span>
                   </div>
 
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor={`${baseId}-photos`} className="mb-1 block caption-5 font-medium text-fg">
-                        Attach Photo(s)
-                      </label>
-                      <input
-                        id={`${baseId}-photos`}
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        multiple
-                        onChange={(e) => setPendingPhotos(Array.from(e.target.files ?? []).slice(0, 6))}
-                        className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 body-6 text-fg file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-2.5 file:py-1 file:caption-5 file:font-semibold file:text-fg"
-                      />
-                    </div>
+                  <div className="mt-3 flex flex-col gap-3">
+                    <ImageUploadPreview
+                      id={`${baseId}-photos`}
+                      label="Attach Photo(s)"
+                      files={pendingPhotos}
+                      multiple
+                      maxFiles={6}
+                      onChange={setPendingPhotos}
+                    />
                     <div>
                       <label htmlFor={`${baseId}-photo-cap`} className="mb-1 block caption-5 font-medium text-fg">
                         Photo Caption (Optional)
@@ -1145,12 +1141,6 @@ export function QuotationsView({
                       />
                     </div>
                   </div>
-
-                  {pendingPhotos.length > 0 && (
-                    <p className="mt-2 caption-5 font-medium text-accent-strong">
-                      Ready to upload: {pendingPhotos.map((f) => f.name).join(", ")}
-                    </p>
-                  )}
 
                   {existingAttachments.length > 0 && editing && (
                     <div className="mt-3 grid gap-3 sm:grid-cols-3">

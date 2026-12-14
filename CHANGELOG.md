@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.41.0] - 2026-12-14
+### Added
+- **Image Upload Dropzone with Live Thumbnail Previews (`ImageUploadPreview.tsx`):**
+  - Created reusable `ImageUploadPreview` dropzone with drag-and-drop, instant thumbnail previews, file size badges, per-image remove buttons, and automatic object URL cleanup.
+  - Applied to Quotation inspection/damage photo uploads (`QuotationsView.tsx`, `CustomerUnitsModal.tsx`) and Expense supplier receipt uploads (`ExpenseTrackerView.tsx`).
+  - Added unit tests in `src/components/ui/ImageUploadPreview.test.tsx`.
+
 ## [0.40.0] - 2026-12-14
 ### Added
 - **Printable Aircon Service Report & Service Charge Invoice (`ServiceReportPrintPreview.tsx`, `InvoicePrintPreview.tsx`, `amount-words.ts`):**

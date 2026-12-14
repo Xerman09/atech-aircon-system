@@ -4,7 +4,6 @@ import {
   AlertCircle,
   ArrowRightLeft,
   Calendar,
-  Camera,
   CheckCircle2,
   ClipboardList,
   Edit3,
@@ -29,6 +28,7 @@ import { QuotationPrintPreview } from "@/components/QuotationPrintPreview";
 import { ServiceReportPrintPreview } from "@/components/ServiceReportPrintPreview";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Combobox } from "@/components/ui/Combobox";
+import { ImageUploadPreview } from "@/components/ui/ImageUploadPreview";
 import type { TenantCustomer } from "@/lib/crm";
 import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
 import {
@@ -1206,21 +1206,15 @@ export function CustomerUnitsModal({
                 </div>
 
                 {/* Inspection / Damage Photos */}
-                <div className="grid gap-3 rounded-lg border border-border bg-surface p-3 sm:grid-cols-2">
-                  <div className="flex flex-col gap-1">
-                    <label htmlFor="modal-q-photos" className="inline-flex items-center gap-1.5 caption-5 font-semibold text-fg">
-                      <Camera aria-hidden="true" className="size-3.5 text-accent-strong" />
-                      <span>Inspection / Damage Photos (Optional)</span>
-                    </label>
-                    <input
-                      id="modal-q-photos"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      multiple
-                      onChange={(e) => setQuotePhotos(Array.from(e.target.files ?? []).slice(0, 6))}
-                      className="min-h-10 rounded-lg border border-border-strong bg-surface px-2.5 py-1.5 caption-5 text-fg"
-                    />
-                  </div>
+                <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-3">
+                  <ImageUploadPreview
+                    id="modal-q-photos"
+                    label="Inspection / Damage Photos (Optional)"
+                    files={quotePhotos}
+                    multiple
+                    maxFiles={6}
+                    onChange={setQuotePhotos}
+                  />
                   <div className="flex flex-col gap-1">
                     <label htmlFor="modal-q-cap" className="caption-5 font-semibold text-fg">
                       Photo Caption (Optional)

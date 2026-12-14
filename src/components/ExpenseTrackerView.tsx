@@ -16,12 +16,12 @@ import {
   RefreshCw,
   Search,
   Trash2,
-  Upload,
   X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { Combobox } from "@/components/ui/Combobox";
+import { ImageUploadPreview } from "@/components/ui/ImageUploadPreview";
 import { COA_TYPE_LABELS, type CoaAccount } from "@/lib/coa";
 import type { PaginationMeta } from "@/lib/crm";
 import {
@@ -843,25 +843,15 @@ export function ExpenseTrackerView({
                   />
                 </div>
 
-                <div>
-                  <label htmlFor={`${baseId}-receipt`} className="mb-1.5 block title-4 text-fg">
-                    Supplier Receipt Image (JPEG/PNG/WebP &le; 5MB)
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      id={`${baseId}-receipt`}
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => setReceiptFile(e.target.files?.[0] ?? null)}
-                      className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 body-6 text-fg file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-2.5 file:py-1 file:caption-5 file:font-semibold file:text-fg"
-                    />
-                  </div>
-                  {receiptFile && (
-                    <p className="mt-1 flex items-center gap-1 caption-5 text-accent-strong">
-                      <Upload aria-hidden="true" className="size-3.5" />
-                      <span>Selected: {receiptFile.name}</span>
-                    </p>
-                  )}
+                <div className="sm:col-span-2">
+                  <ImageUploadPreview
+                    id={`${baseId}-receipt`}
+                    label="Supplier Receipt Image"
+                    hint="JPEG, PNG, or WebP up to 5 MB"
+                    files={receiptFile ? [receiptFile] : []}
+                    multiple={false}
+                    onChange={(next) => setReceiptFile(next[0] ?? null)}
+                  />
                 </div>
               </div>
 
