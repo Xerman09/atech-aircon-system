@@ -15,6 +15,8 @@ vi.mock("@/lib/quotation-actions", () => ({
   saveQuotationAction: (...args: unknown[]) => saveQuotationMock(...args),
   convertQuotationToInvoiceAction: vi.fn(),
   deleteQuotationAction: vi.fn(),
+  uploadQuotationAttachmentAction: vi.fn().mockResolvedValue({ ok: true, quotation: null, error: null }),
+  deleteQuotationAttachmentAction: vi.fn().mockResolvedValue({ ok: true, quotation: null, error: null }),
 }));
 
 const SAMPLE_QUOTE: TenantQuotation = {
@@ -98,8 +100,8 @@ describe("QuotationsView", () => {
     expect(within(previewDialog).getByText("LESTER M. FERNANDEZ")).toBeInTheDocument();
     await user.click(within(previewDialog).getByRole("button", { name: /Close preview/i }));
 
-    // Create a new quotation using the pre-loaded AC maintenance template
-    await user.click(screen.getByRole("button", { name: /New Quotation/i }));
+    // Create a new repair quotation using the Repair Template
+    await user.click(screen.getByRole("button", { name: /New Repair Quote/i }));
     const createDialog = screen.getByRole("dialog");
     await user.type(within(createDialog).getByLabelText(/Client \/ Company Name/i), "BGC Office Tower");
     await user.click(within(createDialog).getByRole("button", { name: /Save & Preview Quotation/i }));
@@ -108,8 +110,9 @@ describe("QuotationsView", () => {
       "cool-air",
       expect.objectContaining({
         client_name: "BGC Office Tower",
-        subject: "QUOTATION FOR OFFICE AIRCONDITIONING MAINTENANCE",
-        rate_section_title: "CLEANING RATE",
+        quotation_type: "repair",
+        subject: "REPAIR OF AIRCONDITIONING UNIT",
+        rate_section_title: "REPAIR & REPLACEMENT",
       }),
     );
   });

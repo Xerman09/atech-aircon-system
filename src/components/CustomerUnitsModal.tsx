@@ -4,6 +4,7 @@ import {
   AlertCircle,
   ArrowRightLeft,
   Calendar,
+  Camera,
   CheckCircle2,
   ClipboardList,
   Edit3,
@@ -15,6 +16,7 @@ import {
   Printer,
   RefreshCw,
   Snowflake,
+  Sparkles,
   Trash2,
   UserRound,
   Wrench,
@@ -32,10 +34,13 @@ import {
   convertQuotationToInvoiceAction,
   loadCustomerQuotationsAction,
   saveQuotationAction,
+  uploadQuotationAttachmentAction,
 } from "@/lib/quotation-actions";
 import {
   AC_MAINTENANCE_QUOTE_TEMPLATE,
+  AC_REPAIR_QUOTE_TEMPLATE,
   QUOTATION_STATUS_LABELS,
+  type QuotationType,
   type TenantQuotation,
 } from "@/lib/quotations";
 import { createUnitServiceLogAction, loadCustomerServiceLogsAction } from "@/lib/service-actions";
@@ -179,6 +184,7 @@ export function CustomerUnitsModal({
 
   // Inline Create Quotation form
   const [quoteFormOpen, setQuoteFormOpen] = useState(false);
+  const [quoteType, setQuoteType] = useState<QuotationType>("maintenance");
   const [quoteDate, setQuoteDate] = useState(todayIso);
   const [quoteValidUntil, setQuoteValidUntil] = useState(() => addDaysIso(todayIso, 15));
   const [quoteSubject, setQuoteSubject] = useState(AC_MAINTENANCE_QUOTE_TEMPLATE.subject);
@@ -202,6 +208,8 @@ export function CustomerUnitsModal({
   const [quoteTerms, setQuoteTerms] = useState(AC_MAINTENANCE_QUOTE_TEMPLATE.terms.join("\n"));
   const [quoteSignatory, setQuoteSignatory] = useState(defaultSignatoryName);
   const [quoteSignatoryTitle, setQuoteSignatoryTitle] = useState(AC_MAINTENANCE_QUOTE_TEMPLATE.signatory_title);
+  const [quotePhotos, setQuotePhotos] = useState<File[]>([]);
+  const [quotePhotoCaption, setQuotePhotoCaption] = useState("");
 
   const customerAddress = useMemo(
     () =>
@@ -337,32 +345,40 @@ export function CustomerUnitsModal({
     setServiceFormOpen(true);
   }
 
-  function openNewQuoteForm() {
-    closeAllForms();
-    setActiveTab("quotations");
-    setQuoteDate(todayIso);
-    setQuoteValidUntil(addDaysIso(todayIso, 15));
-    setQuoteSubject(AC_MAINTENANCE_QUOTE_TEMPLATE.subject);
-    setQuoteIntro(AC_MAINTENANCE_QUOTE_TEMPLATE.intro_text);
-    setQuoteRateHeading(AC_MAINTENANCE_QUOTE_TEMPLATE.rate_section_title);
+  function applyQuoteTemplate(kind: "maintenance" | "repair") {
+    const tpl = kind === "repair" ? AC_REPAIR_QUOTE_TEMPLATE : AC_MAINTENANCE_QUOTE_TEMPLATE;
+    setQuoteType(tpl.quotation_type);
+    setQuoteSubject(tpl.subject);
+    setQuoteIntro(tpl.intro_text);
+    setQuoteRateHeading(tpl.rate_section_title);
     setQuoteItems(
-      AC_MAINTENANCE_QUOTE_TEMPLATE.items.map((it) => ({
+      tpl.items.map((it) => ({
         description: it.description,
         quantity: String(it.quantity),
         unit_price: String(it.unit_price),
       })),
     );
     setQuoteServiceRates(
-      AC_MAINTENANCE_QUOTE_TEMPLATE.service_rates.map((r) => ({
+      tpl.service_rates.map((r) => ({
         description: r.description,
         unit_label: r.unit_label,
         unit_rate: String(r.unit_rate),
       })),
     );
-    setQuoteInclusions(AC_MAINTENANCE_QUOTE_TEMPLATE.inclusions.join("\n"));
-    setQuoteTerms(AC_MAINTENANCE_QUOTE_TEMPLATE.terms.join("\n"));
+    setQuoteInclusions(tpl.inclusions.join("\n"));
+    setQuoteTerms(tpl.terms.join("\n"));
+    setQuoteSignatoryTitle(tpl.signatory_title);
+  }
+
+  function openNewQuoteForm(kind: "maintenance" | "repair" = "maintenance") {
+    closeAllForms();
+    setActiveTab("quotations");
+    setQuoteDate(todayIso);
+    setQuoteValidUntil(addDaysIso(todayIso, 15));
+    applyQuoteTemplate(kind);
     setQuoteSignatory(defaultSignatoryName);
-    setQuoteSignatoryTitle(AC_MAINTENANCE_QUOTE_TEMPLATE.signatory_title);
+    setQuotePhotos([]);
+    setQuotePhotoCaption("");
     setFeedback(null);
     setQuoteFormOpen(true);
   }
@@ -476,6 +492,7 @@ export function CustomerUnitsModal({
       quote_date: quoteDate,
       valid_until: quoteValidUntil || null,
       status: "draft",
+      quotation_type: quoteType,
       client_name: customer.company_name || customer.full_name,
       client_address: customerAddress || null,
       subject: quoteSubject.trim(),
@@ -495,19 +512,33 @@ export function CustomerUnitsModal({
       signatory_title: quoteSignatoryTitle.trim() || null,
     });
 
-    setSaving(false);
     if (!res.ok || !res.quotation) {
+      setSaving(false);
       setFieldErrors(res.fieldErrors);
       setFeedback({ type: "error", message: res.error ?? "Unable to create quotation." });
       return;
     }
 
+    let latestQuote = res.quotation;
+    for (const file of quotePhotos) {
+      const fd = new FormData();
+      fd.append("photo", file);
+      if (quotePhotoCaption.trim()) {
+        fd.append("caption", quotePhotoCaption.trim());
+      }
+      const up = await uploadQuotationAttachmentAction(slug, latestQuote.id, fd);
+      if (up.ok && up.quotation) {
+        latestQuote = up.quotation;
+      }
+    }
+
+    setSaving(false);
     setQuoteFormOpen(false);
     setFeedback({
       type: "success",
-      message: `Created quotation ${res.quotation.quote_number} (${formatMoney(res.quotation.total_amount, currency)}).`,
+      message: `Created quotation ${latestQuote.quote_number} (${formatMoney(latestQuote.total_amount, currency)}).`,
     });
-    setPreviewQuote(res.quotation);
+    setPreviewQuote(latestQuote);
     await fetchData();
     onUnitsChanged();
   }
@@ -574,7 +605,7 @@ export function CustomerUnitsModal({
                 </button>
               )}
               {activeTab === "quotations" && !quoteFormOpen && (
-                <button type="button" onClick={openNewQuoteForm} className={buttonClasses("primary", "sm")}>
+                <button type="button" onClick={() => openNewQuoteForm("maintenance")} className={buttonClasses("primary", "sm")}>
                   <Plus aria-hidden="true" className="size-4" />
                   <span>Create Quotation</span>
                 </button>
@@ -1010,22 +1041,40 @@ export function CustomerUnitsModal({
                 onSubmit={handleSaveQuotation}
                 className="flex flex-col gap-4 rounded-xl border border-border bg-surface-muted/40 p-4"
               >
-                <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                   <div>
                     <h3 className="title-3 font-semibold text-fg">
-                      New AC Maintenance Quotation — {customer.company_name || customer.full_name}
+                      New Quotation — {customer.company_name || customer.full_name}
                     </h3>
                     {customerAddress && (
                       <p className="caption-5 text-fg-muted">{customerAddress}</p>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setQuoteFormOpen(false)}
-                    className="caption-5 font-medium text-fg-muted hover:text-fg"
-                  >
-                    Cancel
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => applyQuoteTemplate("maintenance")}
+                      className={buttonClasses(quoteType === "maintenance" ? "primary" : "secondary", "sm")}
+                    >
+                      <Sparkles aria-hidden="true" className="size-3.5" />
+                      <span>Maintenance</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => applyQuoteTemplate("repair")}
+                      className={buttonClasses(quoteType === "repair" ? "primary" : "secondary", "sm")}
+                    >
+                      <Wrench aria-hidden="true" className="size-3.5" />
+                      <span>Repair</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQuoteFormOpen(false)}
+                      className="caption-5 font-medium text-fg-muted hover:text-fg"
+                    >
+                      Cancel
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid gap-3.5 sm:grid-cols-2">
@@ -1151,6 +1200,37 @@ export function CustomerUnitsModal({
                     <span className="title-2 font-bold tabular-nums text-fg">
                       {formatMoney(quoteDraftTotal, currency)}
                     </span>
+                  </div>
+                </div>
+
+                {/* Inspection / Damage Photos */}
+                <div className="grid gap-3 rounded-lg border border-border bg-surface p-3 sm:grid-cols-2">
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="modal-q-photos" className="inline-flex items-center gap-1.5 caption-5 font-semibold text-fg">
+                      <Camera aria-hidden="true" className="size-3.5 text-accent-strong" />
+                      <span>Inspection / Damage Photos (Optional)</span>
+                    </label>
+                    <input
+                      id="modal-q-photos"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      onChange={(e) => setQuotePhotos(Array.from(e.target.files ?? []).slice(0, 6))}
+                      className="min-h-10 rounded-lg border border-border-strong bg-surface px-2.5 py-1.5 caption-5 text-fg"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label htmlFor="modal-q-cap" className="caption-5 font-semibold text-fg">
+                      Photo Caption (Optional)
+                    </label>
+                    <input
+                      id="modal-q-cap"
+                      type="text"
+                      value={quotePhotoCaption}
+                      onChange={(e) => setQuotePhotoCaption(e.target.value)}
+                      placeholder="e.g. Damaged communication wire"
+                      className="min-h-10 rounded-lg border border-border-strong bg-surface px-3 py-1.5 body-6 text-fg"
+                    />
                   </div>
                 </div>
 
@@ -1452,7 +1532,7 @@ export function CustomerUnitsModal({
                   service rates, inclusions, and printable PDF layout.
                 </p>
                 {!quoteFormOpen && (
-                  <button type="button" onClick={openNewQuoteForm} className={buttonClasses("primary", "sm")}>
+                  <button type="button" onClick={() => openNewQuoteForm("maintenance")} className={buttonClasses("primary", "sm")}>
                     <Plus aria-hidden="true" className="size-4" />
                     <span>Create First Quotation</span>
                   </button>

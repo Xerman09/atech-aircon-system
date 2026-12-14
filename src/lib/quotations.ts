@@ -2,6 +2,15 @@ import { getBffSharedSecret, getServerApiUrl } from "@/lib/config";
 import type { PaginationMeta } from "@/lib/crm";
 
 export type QuotationStatus = "draft" | "sent" | "approved" | "declined" | "converted";
+export type QuotationType = "maintenance" | "repair" | "installation" | "other";
+
+export interface QuotationAttachment {
+  filename: string;
+  caption: string | null;
+  mime: string;
+  size_bytes: number;
+  url: string;
+}
 
 export interface QuotationItem {
   description: string;
@@ -24,6 +33,7 @@ export interface TenantQuotation {
   quote_date: string;
   valid_until: string | null;
   status: QuotationStatus;
+  quotation_type?: QuotationType;
   client_name: string;
   client_address: string | null;
   subject: string;
@@ -33,6 +43,7 @@ export interface TenantQuotation {
   service_rates: QuotationServiceRate[];
   inclusions: string[];
   terms: string[];
+  attachments?: QuotationAttachment[];
   signatory_name: string | null;
   signatory_title: string | null;
   currency: string;
@@ -67,8 +78,16 @@ export const QUOTATION_STATUS_LABELS: Record<QuotationStatus, string> = {
   converted: "Converted to Invoice",
 };
 
+export const QUOTATION_TYPE_LABELS: Record<QuotationType, string> = {
+  maintenance: "Maintenance & Cleaning",
+  repair: "Repair & Replacement",
+  installation: "Installation & Relocation",
+  other: "Custom Quotation",
+};
+
 /** Pre-filled Philippine Office Aircon Maintenance Quotation template. */
 export const AC_MAINTENANCE_QUOTE_TEMPLATE = {
+  quotation_type: "maintenance" as QuotationType,
   subject: "QUOTATION FOR OFFICE AIRCONDITIONING MAINTENANCE",
   intro_text:
     "We are pleased to submit our quotation for the preventive maintenance and cleaning of your office air-conditioning units.",
@@ -98,6 +117,35 @@ export const AC_MAINTENANCE_QUOTE_TEMPLATE = {
   ],
   signatory_title: "Head Aircon Technician",
 };
+
+/** Pre-filled Aircon Repair / Replacement Quotation template with photo support. */
+export const AC_REPAIR_QUOTE_TEMPLATE = {
+  quotation_type: "repair" as QuotationType,
+  subject: "REPAIR OF AIRCONDITIONING UNIT",
+  intro_text:
+    "We are pleased to submit our quotation for the repair and replacement of the defective air-conditioning unit components.",
+  rate_section_title: "REPAIR & REPLACEMENT",
+  items: [
+    {
+      description: "Repair & Replacement of Communication Wire (5M) and Labor (1 unit)",
+      quantity: 1,
+      unit_price: 3000,
+    },
+  ],
+  service_rates: [] as QuotationServiceRate[],
+  inclusions: [] as string[],
+  terms: [
+    "Quotation is valid for fifteen (15) days.",
+    "Additional repairs and replacement of parts are not included.",
+    "Any additional work requires prior approval from the client.",
+    "Payment terms: Upon completion of service and submission of invoice.",
+  ],
+  signatory_title: "Head Aircon Technician",
+};
+
+export function quotationAttachmentSrc(quotationId: number, filename: string): string {
+  return `/api/quotations/${quotationId}/attachments/${encodeURIComponent(filename)}`;
+}
 
 export async function fetchTenantQuotations(
   token: string,

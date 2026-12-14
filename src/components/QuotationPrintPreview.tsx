@@ -4,7 +4,7 @@ import { Printer, X } from "lucide-react";
 import { useEffect } from "react";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { formatDate, formatMoney } from "@/lib/format";
-import type { TenantQuotation } from "@/lib/quotations";
+import { quotationAttachmentSrc, type TenantQuotation } from "@/lib/quotations";
 
 export interface QuotationPrintPreviewProps {
   quotation: TenantQuotation;
@@ -167,6 +167,39 @@ export function QuotationPrintPreview({
                 </tbody>
               </table>
             </section>
+
+            {/* Inspection / Damage Photos (e.g. Repair Quotations) */}
+            {quotation.attachments && quotation.attachments.length > 0 && (
+              <section className="mt-6">
+                <h3 className="mb-2 text-xs font-bold tracking-wider text-[#0F294A] uppercase">
+                  INSPECTION / DAMAGE PHOTOS
+                </h3>
+                <div
+                  className={`grid gap-4 ${
+                    quotation.attachments.length === 1 ? "grid-cols-1 max-w-md" : "grid-cols-2"
+                  }`}
+                >
+                  {quotation.attachments.map((att) => (
+                    <figure
+                      key={att.filename}
+                      className="overflow-hidden rounded-lg border border-slate-300 bg-slate-50"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated tenant-scoped BFF image */}
+                      <img
+                        src={quotationAttachmentSrc(quotation.id, att.filename)}
+                        alt={att.caption || `Inspection photo for ${quotation.quote_number}`}
+                        className="max-h-72 w-full object-contain bg-white"
+                      />
+                      {att.caption && (
+                        <figcaption className="border-t border-slate-200 px-3 py-1.5 text-xs text-slate-700">
+                          {att.caption}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )}
 
             {/* Optional Service Rate Table */}
             {quotation.service_rates.length > 0 && (

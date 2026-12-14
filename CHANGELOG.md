@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.38.0] - 2026-12-14
+### Added
+- **Repair Quotation Template & Inspection/Damage Photo Attachments (`QuotationsView.tsx`, `CustomerUnitsModal.tsx`, `QuotationPrintPreview.tsx`, `/api/quotations/[id]/attachments/[filename]`):**
+  - Added **Repair Template** (`AC_REPAIR_QUOTE_TEMPLATE` — `REPAIR OF AIRCONDITIONING UNIT`, `REPAIR & REPLACEMENT` table, Terms & Conditions) alongside **Maintenance Template** in both the Quotations workspace and Customer Workspace modal.
+  - Added multi-photo **Inspection / Damage Photo** upload (JPEG/PNG/WebP `<= 5MB`) with optional captions, authenticated BFF image proxy, thumbnail management, and embedded photo gallery inside the formal printable quotation preview.
+
 ## [0.37.0] - 2026-12-14
 ### Added
 - **In-Modal Log Service & Create Quotation (`CustomerUnitsModal.tsx`, `quotation-actions.ts`):**

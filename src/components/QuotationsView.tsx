@@ -3,6 +3,7 @@
 import {
   AlertCircle,
   ArrowRightLeft,
+  Camera,
   CheckCircle2,
   FileSpreadsheet,
   FileText,
@@ -14,6 +15,7 @@ import {
   Search,
   Sparkles,
   Trash2,
+  Wrench,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,15 +29,22 @@ import { formatDate, formatMoney, todayInTimeZone } from "@/lib/format";
 import {
   convertQuotationToInvoiceAction,
   deleteQuotationAction,
+  deleteQuotationAttachmentAction,
   saveQuotationAction,
+  uploadQuotationAttachmentAction,
 } from "@/lib/quotation-actions";
 import {
   AC_MAINTENANCE_QUOTE_TEMPLATE,
+  AC_REPAIR_QUOTE_TEMPLATE,
   QUOTATION_STATUS_LABELS,
+  QUOTATION_TYPE_LABELS,
+  quotationAttachmentSrc,
+  type QuotationAttachment,
   type QuotationFilters,
   type QuotationServiceRate,
   type QuotationStatus,
   type QuotationSummary,
+  type QuotationType,
   type TenantQuotation,
 } from "@/lib/quotations";
 
@@ -138,6 +147,7 @@ export function QuotationsView({
   const [quoteDate, setQuoteDate] = useState(todayIso);
   const [validUntil, setValidUntil] = useState(() => addDaysIso(todayIso, 15));
   const [status, setStatus] = useState<QuotationStatus>("draft");
+  const [quotationType, setQuotationType] = useState<QuotationType>("maintenance");
   const [clientName, setClientName] = useState("");
   const [clientAddress, setClientAddress] = useState("");
   const [subject, setSubject] = useState(AC_MAINTENANCE_QUOTE_TEMPLATE.subject);
@@ -161,6 +171,9 @@ export function QuotationsView({
   const [termsText, setTermsText] = useState(AC_MAINTENANCE_QUOTE_TEMPLATE.terms.join("\n"));
   const [signatoryName, setSignatoryName] = useState(defaultSignatoryName);
   const [signatoryTitle, setSignatoryTitle] = useState(AC_MAINTENANCE_QUOTE_TEMPLATE.signatory_title);
+  const [existingAttachments, setExistingAttachments] = useState<QuotationAttachment[]>([]);
+  const [pendingPhotos, setPendingPhotos] = useState<File[]>([]);
+  const [photoCaption, setPhotoCaption] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const customerOptions = useMemo(
@@ -229,6 +242,7 @@ export function QuotationsView({
   }
 
   function applyMaintenanceTemplate() {
+    setQuotationType("maintenance");
     setSubject(AC_MAINTENANCE_QUOTE_TEMPLATE.subject);
     setIntroText(AC_MAINTENANCE_QUOTE_TEMPLATE.intro_text);
     setRateSectionTitle(AC_MAINTENANCE_QUOTE_TEMPLATE.rate_section_title);
@@ -253,7 +267,27 @@ export function QuotationsView({
     }
   }
 
-  function openCreate() {
+  function applyRepairTemplate() {
+    setQuotationType("repair");
+    setSubject(AC_REPAIR_QUOTE_TEMPLATE.subject);
+    setIntroText(AC_REPAIR_QUOTE_TEMPLATE.intro_text);
+    setRateSectionTitle(AC_REPAIR_QUOTE_TEMPLATE.rate_section_title);
+    setItems(
+      AC_REPAIR_QUOTE_TEMPLATE.items.map((it) => ({
+        description: it.description,
+        quantity: String(it.quantity),
+        unit_price: String(it.unit_price),
+      })),
+    );
+    setServiceRates([]);
+    setInclusionsText("");
+    setTermsText(AC_REPAIR_QUOTE_TEMPLATE.terms.join("\n"));
+    if (!signatoryTitle.trim()) {
+      setSignatoryTitle(AC_REPAIR_QUOTE_TEMPLATE.signatory_title);
+    }
+  }
+
+  function openCreate(kind: "maintenance" | "repair" = "maintenance") {
     setEditing(null);
     setCustomerId(null);
     setQuoteDate(todayIso);
@@ -261,9 +295,16 @@ export function QuotationsView({
     setStatus("draft");
     setClientName("");
     setClientAddress("");
-    applyMaintenanceTemplate();
+    if (kind === "repair") {
+      applyRepairTemplate();
+    } else {
+      applyMaintenanceTemplate();
+    }
     setSignatoryName(defaultSignatoryName);
     setSignatoryTitle(AC_MAINTENANCE_QUOTE_TEMPLATE.signatory_title);
+    setExistingAttachments([]);
+    setPendingPhotos([]);
+    setPhotoCaption("");
     setFieldErrors({});
     setModalOpen(true);
   }
@@ -274,6 +315,7 @@ export function QuotationsView({
     setQuoteDate(q.quote_date);
     setValidUntil(q.valid_until ?? "");
     setStatus(q.status === "converted" ? "approved" : q.status);
+    setQuotationType(q.quotation_type ?? "maintenance");
     setClientName(q.client_name);
     setClientAddress(q.client_address ?? "");
     setSubject(q.subject);
@@ -299,6 +341,9 @@ export function QuotationsView({
     setTermsText(q.terms.join("\n"));
     setSignatoryName(q.signatory_name ?? "");
     setSignatoryTitle(q.signatory_title ?? "");
+    setExistingAttachments(q.attachments ?? []);
+    setPendingPhotos([]);
+    setPhotoCaption("");
     setFieldErrors({});
     setModalOpen(true);
   }
@@ -350,6 +395,7 @@ export function QuotationsView({
         quote_date: quoteDate,
         valid_until: validUntil || null,
         status,
+        quotation_type: quotationType,
         client_name: clientName.trim(),
         client_address: clientAddress.trim() || null,
         subject: subject.trim(),
@@ -369,15 +415,41 @@ export function QuotationsView({
         return;
       }
 
+      let latestQuote = res.quotation;
+      for (const file of pendingPhotos) {
+        const fd = new FormData();
+        fd.append("photo", file);
+        if (photoCaption.trim()) {
+          fd.append("caption", photoCaption.trim());
+        }
+        const up = await uploadQuotationAttachmentAction(slug, latestQuote.id, fd);
+        if (up.ok && up.quotation) {
+          latestQuote = up.quotation;
+        }
+      }
+
       setModalOpen(false);
       setFeedback({
         type: "success",
         message: editing
-          ? `Updated quotation ${res.quotation.quote_number} for ${res.quotation.client_name}.`
-          : `Created quotation ${res.quotation.quote_number} (${formatMoney(res.quotation.total_amount, currency)}).`,
+          ? `Updated quotation ${latestQuote.quote_number} for ${latestQuote.client_name}.`
+          : `Created quotation ${latestQuote.quote_number} (${formatMoney(latestQuote.total_amount, currency)}).`,
       });
-      setPreviewQuote(res.quotation);
+      setPreviewQuote(latestQuote);
       router.refresh();
+    });
+  }
+
+  function handleRemoveAttachment(filename: string) {
+    if (!editing) return;
+    startTransition(async () => {
+      const res = await deleteQuotationAttachmentAction(slug, editing.id, filename);
+      if (res.ok && res.quotation) {
+        setExistingAttachments(res.quotation.attachments ?? []);
+        router.refresh();
+      } else {
+        setFeedback({ type: "error", message: res.error ?? "Unable to remove photo." });
+      }
     });
   }
 
@@ -519,10 +591,16 @@ export function QuotationsView({
             />
           </div>
 
-          <button type="button" onClick={openCreate} className={buttonClasses("primary", "md")}>
-            <Plus aria-hidden="true" className="size-4" />
-            <span>New Quotation</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => openCreate("repair")} className={buttonClasses("secondary", "md")}>
+              <Wrench aria-hidden="true" className="size-4 text-accent-strong" />
+              <span>New Repair Quote</span>
+            </button>
+            <button type="button" onClick={() => openCreate("maintenance")} className={buttonClasses("primary", "md")}>
+              <Plus aria-hidden="true" className="size-4" />
+              <span>New Quotation</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -548,7 +626,7 @@ export function QuotationsView({
             Create an office or residential AC maintenance quotation with pre-built cleaning rates,
             service rates, inclusions, and terms &amp; conditions.
           </p>
-          <button type="button" onClick={openCreate} className={`mt-2 ${buttonClasses("primary", "sm")}`}>
+          <button type="button" onClick={() => openCreate("maintenance")} className={`mt-2 ${buttonClasses("primary", "sm")}`}>
             <Plus aria-hidden="true" className="size-4" />
             <span>Create First Quotation</span>
           </button>
@@ -574,7 +652,20 @@ export function QuotationsView({
                       <p className="caption-5 text-fg-muted">{formatDate(q.quote_date, timezone)}</p>
                     </td>
                     <td className="px-4 py-3.5 align-top">
-                      <p className="font-semibold text-fg">{q.client_name}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-semibold text-fg">{q.client_name}</p>
+                        {q.quotation_type && (
+                          <span className="rounded-md bg-surface-muted px-2 py-0.5 caption-5 font-medium text-fg-muted">
+                            {QUOTATION_TYPE_LABELS[q.quotation_type] ?? q.quotation_type}
+                          </span>
+                        )}
+                        {q.attachments && q.attachments.length > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-accent/15 px-2 py-0.5 caption-5 font-semibold text-accent-strong">
+                            <Camera aria-hidden="true" className="size-3" />
+                            <span>{q.attachments.length}</span>
+                          </span>
+                        )}
+                      </div>
                       <p className="caption-5 text-fg-muted">{q.subject}</p>
                       {q.client_address && (
                         <p className="mt-0.5 caption-5 text-fg-subtle">{q.client_address}</p>
@@ -700,14 +791,22 @@ export function QuotationsView({
                   Customize cleaning rates, service rate schedule, inclusions, and terms &amp; conditions.
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={applyMaintenanceTemplate}
-                  className={buttonClasses("secondary", "sm")}
+                  className={buttonClasses(quotationType === "maintenance" ? "primary" : "secondary", "sm")}
                 >
-                  <Sparkles aria-hidden="true" className="size-3.5 text-accent-strong" />
-                  <span>Load AC Maintenance Template</span>
+                  <Sparkles aria-hidden="true" className="size-3.5" />
+                  <span>Maintenance Template</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={applyRepairTemplate}
+                  className={buttonClasses(quotationType === "repair" ? "primary" : "secondary", "sm")}
+                >
+                  <Wrench aria-hidden="true" className="size-3.5" />
+                  <span>Repair Template</span>
                 </button>
                 <button
                   type="button"
@@ -1004,6 +1103,85 @@ export function QuotationsView({
                       </div>
                     ))}
                   </div>
+                </div>
+
+                {/* Inspection / Damage Photos */}
+                <div className="rounded-xl border border-border bg-surface-muted/30 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Camera aria-hidden="true" className="size-4 text-accent-strong" />
+                      <p className="title-4 font-bold text-fg uppercase">
+                        Inspection / Damage Photos (Optional — shown on printed quotation)
+                      </p>
+                    </div>
+                    <span className="caption-5 text-fg-muted">JPEG / PNG / WebP &le; 5MB</span>
+                  </div>
+
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor={`${baseId}-photos`} className="mb-1 block caption-5 font-medium text-fg">
+                        Attach Photo(s)
+                      </label>
+                      <input
+                        id={`${baseId}-photos`}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        onChange={(e) => setPendingPhotos(Array.from(e.target.files ?? []).slice(0, 6))}
+                        className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 body-6 text-fg file:mr-3 file:rounded-md file:border-0 file:bg-surface-muted file:px-2.5 file:py-1 file:caption-5 file:font-semibold file:text-fg"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor={`${baseId}-photo-cap`} className="mb-1 block caption-5 font-medium text-fg">
+                        Photo Caption (Optional)
+                      </label>
+                      <input
+                        id={`${baseId}-photo-cap`}
+                        type="text"
+                        value={photoCaption}
+                        onChange={(e) => setPhotoCaption(e.target.value)}
+                        placeholder="e.g. Burnt communication wire at CEO Office unit"
+                        className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 py-2 text-base text-fg"
+                      />
+                    </div>
+                  </div>
+
+                  {pendingPhotos.length > 0 && (
+                    <p className="mt-2 caption-5 font-medium text-accent-strong">
+                      Ready to upload: {pendingPhotos.map((f) => f.name).join(", ")}
+                    </p>
+                  )}
+
+                  {existingAttachments.length > 0 && editing && (
+                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                      {existingAttachments.map((att) => (
+                        <div
+                          key={att.filename}
+                          className="relative overflow-hidden rounded-lg border border-border bg-surface"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element -- authenticated tenant-scoped BFF image */}
+                          <img
+                            src={quotationAttachmentSrc(editing.id, att.filename)}
+                            alt={att.caption || "Quotation photo"}
+                            className="h-28 w-full object-cover"
+                          />
+                          <div className="flex items-center justify-between gap-1 px-2 py-1.5">
+                            <span className="truncate caption-5 text-fg-muted">
+                              {att.caption || att.filename}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${att.filename}`}
+                              onClick={() => handleRemoveAttachment(att.filename)}
+                              className="inline-flex size-7 shrink-0 items-center justify-center rounded text-fg-muted hover:text-destructive"
+                            >
+                              <Trash2 aria-hidden="true" className="size-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Inclusions & Terms */}
