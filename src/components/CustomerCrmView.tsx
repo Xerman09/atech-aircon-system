@@ -22,9 +22,9 @@ import {
   X,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { CustomerUnitsModal } from "@/components/CustomerUnitsModal";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { PhAddressFields } from "@/components/ui/PhAddressFields";
 import { Combobox } from "@/components/ui/Combobox";
@@ -80,6 +80,7 @@ export function CustomerCrmView({
 
   // Modal state (null = closed; object = creating/editing)
   const [modalOpen, setModalOpen] = useState(false);
+  const [unitsModalCustomer, setUnitsModalCustomer] = useState<TenantCustomer | null>(null);
   const [editingId, setEditingId] = useState<number | undefined>(undefined);
   const [customerType, setCustomerType] = useState<"person" | "company">("person");
   const [companyName, setCompanyName] = useState("");
@@ -474,13 +475,14 @@ export function CustomerCrmView({
                 </div>
 
                 <div className="flex flex-wrap items-center justify-end gap-2">
-                  <Link
-                    href={`${basePath}/${c.id}`}
+                  <button
+                    type="button"
+                    onClick={() => setUnitsModalCustomer(c)}
                     className={buttonClasses("primary", "sm")}
                   >
                     <Snowflake aria-hidden="true" className="size-4" />
                     <span>Manage AC Units ({c.unit_count})</span>
-                  </Link>
+                  </button>
                   {hasGeo && c.latitude !== null && c.longitude !== null && (
                     <a
                       href={buildNavigationUrl(c.latitude, c.longitude)}
@@ -859,6 +861,18 @@ export function CustomerCrmView({
             </form>
           </div>
         </div>
+      )}
+
+      {/* Customer AC Units Pop-up Modal */}
+      {unitsModalCustomer && (
+        <CustomerUnitsModal
+          slug={slug}
+          basePath={basePath}
+          customer={unitsModalCustomer}
+          timeZone={timeZone}
+          onClose={() => setUnitsModalCustomer(null)}
+          onUnitsChanged={() => startTransition(() => router.refresh())}
+        />
       )}
     </div>
   );

@@ -3,7 +3,29 @@
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api";
 import { getRoutingMode, getSessionToken, requireTenantSession } from "@/lib/session";
-import type { CustomerUnit, UnitStatus, UnitTypeCode } from "@/lib/units";
+import { fetchCustomerUnits, type CustomerUnit, type UnitStatus, type UnitTypeCode } from "@/lib/units";
+
+export async function loadCustomerUnitsAction(
+  slug: string,
+  customerId: number,
+): Promise<{
+  ok: boolean;
+  units: CustomerUnit[];
+  error: string | null;
+}> {
+  const mode = await getRoutingMode();
+  await requireTenantSession(slug, mode);
+  const token = await getSessionToken();
+  if (!token) {
+    return { ok: false, units: [], error: "Session expired. Please sign in again." };
+  }
+
+  const res = await fetchCustomerUnits(token, customerId);
+  if (res.error) {
+    return { ok: false, units: [], error: res.error };
+  }
+  return { ok: true, units: res.units, error: null };
+}
 
 export interface SaveCustomerUnitInput {
   id?: number;

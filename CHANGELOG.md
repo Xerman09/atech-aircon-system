@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.34.0] - 2026-12-14
+### Added
+- **Customer AC Units Pop-up Modal (`CustomerUnitsModal.tsx`, `CustomerCrmView.tsx`, `unit-actions.ts`):**
+  - Clicking **Manage AC Units (N)** on a customer card now opens an interactive pop-up modal displaying all registered AC units for that customer (brand, model, type, HP, inverter status, serial number, room location, install date, service count, last service date, and next PMS due date).
+  - Supports inline **Add AC Unit** and **Edit** forms right inside the modal with automatic list & counter refresh, plus a quick link to open the full AC registry & service history page.
+
 ## [0.33.1] - 2026-12-14
 ### Fixed
 - **Subdomain PSGC Address & GPS Reverse-Geocode Fix (`proxy.ts`, `routing.ts`, `geo.ts`, `/api/geo/reverse`):**

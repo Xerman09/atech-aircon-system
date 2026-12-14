@@ -27,6 +27,38 @@ vi.mock("@/lib/crm-actions", () => ({
   saveCustomerAction: (...args: unknown[]) => saveCustomerMock(...args),
 }));
 
+const loadCustomerUnitsMock = vi.fn().mockResolvedValue({
+  ok: true,
+  units: [
+    {
+      id: 41,
+      business_id: 2,
+      customer_id: 8,
+      brand: "Daikin",
+      model: "FTKC35TVM",
+      unit_type: "split",
+      horsepower: 1.5,
+      is_inverter: true,
+      serial_number: "SN-9910",
+      room_location: "Master Bedroom",
+      install_date: "2025-05-10",
+      warranty_until: null,
+      status: "active",
+      notes: null,
+      created_at: null,
+      service_count: 2,
+      last_service_date: "2026-09-01",
+      next_pms_date: "2027-01-01",
+    },
+  ],
+  error: null,
+});
+
+vi.mock("@/lib/unit-actions", () => ({
+  loadCustomerUnitsAction: (...args: unknown[]) => loadCustomerUnitsMock(...args),
+  saveCustomerUnitAction: vi.fn().mockResolvedValue({ ok: true, unit: null, error: null, fieldErrors: {} }),
+}));
+
 const SAMPLE_CUSTOMER: TenantCustomer = {
   id: 8,
   business_id: 2,
@@ -102,5 +134,11 @@ describe("CustomerCrmView", () => {
         longitude: 121.0244,
       }),
     );
+
+    // Open the AC Units pop-up modal for the customer and verify units are shown
+    await user.click(screen.getByRole("button", { name: /Manage AC Units \(3\)/i }));
+    expect(loadCustomerUnitsMock).toHaveBeenCalledWith("cool-air", 8);
+    expect(await screen.findByText("Daikin FTKC35TVM")).toBeInTheDocument();
+    expect(screen.getByText("Master Bedroom")).toBeInTheDocument();
   });
 });
