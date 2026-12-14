@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.32.0] - 2026-12-14
+### Added
+- **Chart of Accounts (Aircon Business GL) module (`/admin/chart-of-accounts`):**
+  - Added `chart_of_accounts` entitlement and **Chart of accounts** sidebar item under **Money** in `tenant-nav.ts` & `TenantAdminShell.tsx`.
+  - Added `src/lib/coa.ts`, `src/lib/coa-actions.ts`, `src/components/ChartOfAccountsView.tsx`, `src/components/ChartOfAccountsView.test.tsx`, and `src/app/sites/[slug]/admin/(workspace)/chart-of-accounts/page.tsx` with category KPI cards, search & category filters, Add/Edit GL modal, and Sync Aircon Defaults.
+
 ## [0.31.0] - 2026-12-14
 ### Added
 - **Person vs. Company Customer Type toggle (`CustomerCrmView.tsx`):** Replaced the combined `Full Name / Company` field with a **Person / Company** button switcher. Selecting **Person** shows `Full Name *`; selecting **Company** shows `Company Name *` and `Contact Person (optional)`, persisted via `customer_type` and `company_name`.

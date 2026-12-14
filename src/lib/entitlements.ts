@@ -13,6 +13,7 @@ export type ModuleKey =
   | "storefront_builder"
   | "ai_storefront_builder"
   | "expense_tracker"
+  | "chart_of_accounts"
   | "financial_reports"
   | "subdomain_routing";
 
@@ -30,6 +31,7 @@ export const MODULE_LABELS: Record<ModuleKey, string> = {
   storefront_builder: "Drag & Drop Storefront Builder",
   ai_storefront_builder: "AI Storefront Builder",
   expense_tracker: "Expense Tracker",
+  chart_of_accounts: "Chart of Accounts (GL)",
   financial_reports: "Financial Reports",
   subdomain_routing: "Subdomain Routing",
 };

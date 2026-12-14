@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  BookOpen,
   ChevronRight,
   CreditCard,
   ExternalLink,
@@ -34,6 +35,7 @@ const ICONS = {
   invoices: FileSpreadsheet,
   payments: CreditCard,
   expenses: Receipt,
+  coa: BookOpen,
   arAging: BarChart3,
   financials: TrendingUp,
   settings: Settings,
