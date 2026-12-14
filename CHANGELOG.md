@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.39.0] - 2026-12-14
+### Added
+- **Customer Payment Terms (`CustomerCrmView.tsx`, `crm.ts`, `crm-actions.ts`):**
+  - Added searchable **Payment Terms** dropdown (`Upon Completion / COD`, `Net 7 Days`, `Net 15 Days`, `Net 30 Days`, `Net 45 Days`, `Net 60 Days`, `50% Downpayment, 50% Upon Completion`) to the Register / Edit Customer modal and displayed each customer's payment terms on their card.
+
 ## [0.38.0] - 2026-12-14
 ### Added
 - **Repair Quotation Template & Inspection/Damage Photo Attachments (`QuotationsView.tsx`, `CustomerUnitsModal.tsx`, `QuotationPrintPreview.tsx`, `/api/quotations/[id]/attachments/[filename]`):**

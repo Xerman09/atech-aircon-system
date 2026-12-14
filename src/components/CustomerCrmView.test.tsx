@@ -221,6 +221,9 @@ describe("CustomerCrmView", () => {
     expect(screen.getByLabelText("Latitude")).toHaveValue("14.5547");
     expect(screen.getByLabelText("Longitude")).toHaveValue("121.0244");
 
+    await user.click(screen.getByRole("button", { name: /Payment Terms/i }));
+    await user.click(screen.getByRole("option", { name: "Net 30 Days" }));
+
     await user.click(screen.getByRole("button", { name: /Create customer/i }));
     expect(saveCustomerMock).toHaveBeenCalledWith(
       "cool-air",
@@ -228,6 +231,7 @@ describe("CustomerCrmView", () => {
         customer_type: "person",
         company_name: null,
         full_name: "New Geotagged Client",
+        payment_terms: "Net 30 Days",
         latitude: 14.5547,
         longitude: 121.0244,
       }),

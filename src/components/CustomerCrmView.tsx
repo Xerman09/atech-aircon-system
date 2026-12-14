@@ -51,6 +51,16 @@ const CustomerLocationMap = dynamic(() => import("@/components/CustomerLocationM
 
 const GEOTAG_FILTER_OPTIONS = ["Geotagged only", "Missing coordinates"];
 
+const PAYMENT_TERM_OPTIONS = [
+  "Upon Completion / COD",
+  "Net 7 Days",
+  "Net 15 Days",
+  "Net 30 Days",
+  "Net 45 Days",
+  "Net 60 Days",
+  "50% Downpayment, 50% Upon Completion",
+];
+
 export interface CustomerCrmViewProps {
   slug: string;
   basePath: string;
@@ -100,6 +110,7 @@ export function CustomerCrmView({
   const [latInput, setLatInput] = useState("");
   const [lngInput, setLngInput] = useState("");
   const [notes, setNotes] = useState("");
+  const [paymentTerms, setPaymentTerms] = useState("");
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState<string | null>(null);
@@ -162,6 +173,7 @@ export function CustomerCrmView({
     setLatInput("");
     setLngInput("");
     setNotes("");
+    setPaymentTerms("Upon Completion / COD");
     setGpsStatus(null);
     setModalError(null);
     setFieldErrors({});
@@ -183,6 +195,7 @@ export function CustomerCrmView({
     setLatInput(c.latitude !== null ? String(c.latitude) : "");
     setLngInput(c.longitude !== null ? String(c.longitude) : "");
     setNotes(c.notes ?? "");
+    setPaymentTerms(c.payment_terms ?? "");
     setGpsStatus(null);
     setModalError(null);
     setFieldErrors({});
@@ -254,6 +267,7 @@ export function CustomerCrmView({
       latitude: parsedLat,
       longitude: parsedLng,
       notes: notes.trim() || null,
+      payment_terms: paymentTerms.trim() || null,
     });
     setSaving(false);
 
@@ -436,6 +450,7 @@ export function CustomerCrmView({
                     <p className="mt-1 caption-5 text-fg-muted tabular-nums">
                       Added {c.created_at ? formatDate(c.created_at, timeZone) : "recently"} &middot;{" "}
                       {c.unit_count} registered AC {c.unit_count === 1 ? "unit" : "units"}
+                      {c.payment_terms ? ` · Terms: ${c.payment_terms}` : ""}
                     </p>
                   </div>
 
@@ -823,6 +838,19 @@ export function CustomerCrmView({
                   )}
                 </div>
               </div>
+
+              <Combobox
+                label="Payment Terms"
+                allLabel="Select payment terms (optional)"
+                options={
+                  paymentTerms && !PAYMENT_TERM_OPTIONS.includes(paymentTerms)
+                    ? [paymentTerms, ...PAYMENT_TERM_OPTIONS]
+                    : PAYMENT_TERM_OPTIONS
+                }
+                value={paymentTerms}
+                onChange={setPaymentTerms}
+                placeholder="Search payment terms (e.g. Net 15, Net 30, COD)..."
+              />
 
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="cust-notes" className="title-4 text-fg">

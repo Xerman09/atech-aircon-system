@@ -43,6 +43,7 @@ export interface TenantCustomer {
   latitude: number | null;
   longitude: number | null;
   notes: string | null;
+  payment_terms?: string | null;
   source_inquiry_id: number | null;
   consent_at: string | null;
   created_at: string | null;

@@ -88,6 +88,7 @@ export interface SaveCustomerInput {
   latitude: number | null;
   longitude: number | null;
   notes: string | null;
+  payment_terms?: string | null;
 }
 
 export async function saveCustomerAction(
@@ -125,6 +126,7 @@ export async function saveCustomerAction(
       latitude: input.latitude,
       longitude: input.longitude,
       notes: input.notes,
+      payment_terms: input.payment_terms ?? null,
     },
   });
 
