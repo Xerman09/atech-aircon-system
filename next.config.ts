@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { assertProductionEnv } from "./src/lib/production-env";
+
+assertProductionEnv();
 
 const nextConfig: NextConfig = {
   /* config options here */

@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.41.0
+**Version:** 0.42.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -12,6 +12,9 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
 - Tailwind CSS 4 + Dark Blue semantic design tokens (`design-system/aircon/MASTER.md`)
 - Lucide Icons (`lucide-react`)
 - Vitest + Testing Library (unit/component tests), Playwright (E2E across 1440px, 768px, 375px)
+
+## Production Deployment
+See `VERCEL.md`. The live API is `https://arc.dm3system.com/v1`.
 
 ## Environment Setup
 1. `npm install`

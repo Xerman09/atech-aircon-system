@@ -4,6 +4,7 @@ import { AlertCircle, CalendarCheck, CheckCircle2, Loader2, Send, ShieldCheck } 
 import { useEffect, useId, useState } from "react";
 import { STOREFRONT_SELECT_EVENT, type StorefrontSelectDetail } from "@/components/StorefrontActionLink";
 import { buttonClasses } from "@/components/ui/ButtonLink";
+import { Turnstile, turnstileSiteKey } from "@/components/Turnstile";
 import { Combobox } from "@/components/ui/Combobox";
 import { PhAddressFields } from "@/components/ui/PhAddressFields";
 import { appConfig } from "@/lib/config";
@@ -54,6 +55,8 @@ export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }
   const [submitting, setSubmitting] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [botToken, setBotToken] = useState<string | null>(null);
+  const [botReset, setBotReset] = useState(0);
   const [submitted, setSubmitted] = useState<SubmittedInquiry | null>(null);
 
   useEffect(() => {
@@ -126,6 +129,10 @@ export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }
     }
 
     setFieldErrors({});
+    if (turnstileSiteKey && !botToken) {
+      setErrorBanner("Please complete the human check above the Submit button, then send your request.");
+      return;
+    }
     setSubmitting(true);
 
     const res = await submitPublicInquiryAction(slug, {
@@ -139,9 +146,13 @@ export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }
       preferred_date: preferredDate || null,
       message: message.trim() || null,
       consent_given: consentGiven,
+      bot_token: botToken,
     });
 
     setSubmitting(false);
+    // Turnstile tokens work once, so a retry always needs a fresh one.
+    setBotToken(null);
+    setBotReset((n) => n + 1);
 
     if (!res.ok || !res.inquiry) {
       setFieldErrors(res.fieldErrors);
@@ -419,6 +430,8 @@ export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }
           </p>
         )}
       </div>
+
+      <Turnstile onToken={setBotToken} resetKey={botReset} />
 
       <div className="flex justify-end">
         <button
