@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ExpenseTrackerView } from "@/components/ExpenseTrackerView";
 import { ModuleLockedNotice } from "@/components/ModuleLockedNotice";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { fetchBankAccounts } from "@/lib/bank-accounts";
 import { fetchChartOfAccounts } from "@/lib/coa";
 import { fetchTenantExpenses, type ExpenseFilters } from "@/lib/expenses";
 import { fetchTenantModules, isModuleEnabled, MODULE_LABELS } from "@/lib/entitlements";
@@ -45,11 +46,12 @@ async function ExpensesContent({
     page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
   };
 
-  const [result, coaRes] = await Promise.all([
+  const [result, coaRes, bankRes] = await Promise.all([
     fetchTenantExpenses(token ?? "", filters),
     isModuleEnabled(modules, "chart_of_accounts")
       ? fetchChartOfAccounts(token ?? "", {})
       : Promise.resolve({ data: null, error: null }),
+    fetchBankAccounts(token ?? ""),
   ]);
   const coaAccounts = (coaRes.data?.accounts ?? []).filter((acc) => acc.is_active);
 
@@ -76,6 +78,8 @@ async function ExpensesContent({
           canDelete={user.role === "business_admin" || user.role === "super_admin"}
           expenses={result.items}
           coaAccounts={coaAccounts}
+          bankAccounts={bankRes.data}
+          bankAccountsUrl={tenantHref(slug, mode, "/admin/bank-accounts")}
           meta={result.meta}
           summary={result.summary}
           filters={filters}

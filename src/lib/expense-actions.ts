@@ -15,6 +15,7 @@ export interface SaveExpenseInput {
   supplier_name: string | null;
   amount: number;
   payment_method: ExpensePaymentMethod | null;
+  bank_account_id: number | null;
   reference_number: string | null;
 }
 

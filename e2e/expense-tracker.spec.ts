@@ -22,7 +22,7 @@ test.beforeAll(async ({ request }) => {
       phone: "09171234567",
       city: "Mandaluyong",
       barangay: "Wack-Wack",
-      subscription_plan: "free",
+      plan: "pro",
       accept_terms: true,
     },
   });

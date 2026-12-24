@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.42.0] - 2026-12-24
+### Added
+- **Bank accounts (`/sites/[slug]/admin/bank-accounts`, `BankAccountsView.tsx`, `bank-accounts.ts`, `bank-account-actions.ts`):**
+  - Admins add, edit, deactivate, and remove the bank accounts and e-wallets the business pays from; staff see them read-only. Only the last 4 digits of the account number are collected.
+  - Part of the expense tracker module, listed under Money in the sidebar.
+- **"Paid from" on expenses (`ExpenseTrackerView.tsx`):** optional searchable picker of active bank accounts, shown in the expense table. An expense keeps its account after that account is deactivated or removed.
+- Requires API `0.41.0` (migration `016`).
+### Fixed
+- `e2e/expense-tracker.spec.ts` registered its shop with an ignored `subscription_plan` field, so it ran on the Free plan, where expenses are locked. It now sends `plan: "pro"`.
+
 ## [0.41.0] - 2026-12-14
 ### Added
 - **Image Upload Dropzone with Live Thumbnail Previews (`ImageUploadPreview.tsx`):**

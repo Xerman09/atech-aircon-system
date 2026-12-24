@@ -49,6 +49,7 @@ describe("TenantAdminShell", () => {
       "Invoices",
       "Payments",
       "Expenses",
+      "Bank accounts",
       "Chart of accounts",
       "Unpaid balances",
       "Sales & net income",

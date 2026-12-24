@@ -1,6 +1,7 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { BankAccount } from "@/lib/bank-accounts";
 import type { CoaAccount } from "@/lib/coa";
 import type { TenantExpense } from "@/lib/expenses";
 import { ExpenseTrackerView } from "./ExpenseTrackerView";
@@ -12,9 +13,10 @@ vi.mock("next/navigation", () => ({
 }));
 
 const createExpenseActionMock = vi.fn();
+const updateExpenseActionMock = vi.fn();
 vi.mock("@/lib/expense-actions", () => ({
   createExpenseAction: (...args: unknown[]) => createExpenseActionMock(...args),
-  updateExpenseAction: vi.fn(),
+  updateExpenseAction: (...args: unknown[]) => updateExpenseActionMock(...args),
   deleteExpenseAction: vi.fn(),
   uploadExpenseReceiptAction: vi.fn(),
 }));
@@ -65,6 +67,9 @@ const SAMPLE_EXPENSE: TenantExpense = {
   amount: 8400,
   currency: "PHP",
   payment_method: "bank_transfer",
+  bank_account_id: null,
+  bank_name: null,
+  bank_account_last4: null,
   reference_number: "SI-4455",
   receipt_path: null,
   receipt_mime: null,
@@ -101,6 +106,8 @@ describe("ExpenseTrackerView", () => {
         canDelete={true}
         expenses={[SAMPLE_EXPENSE]}
         coaAccounts={SAMPLE_COA}
+        bankAccounts={[]}
+        bankAccountsUrl="/sites/cool-air/admin/bank-accounts"
         meta={{ page: 1, per_page: 20, total: 1, total_pages: 1 }}
         summary={{
           total_expenses: 8400,
@@ -143,5 +150,92 @@ describe("ExpenseTrackerView", () => {
         amount: 1800,
       }),
     );
+  });
+
+  const bank = (id: number, over: Partial<BankAccount> = {}): BankAccount => ({
+    id,
+    business_id: 2,
+    bank_name: "BDO",
+    account_name: "Cool Air Services",
+    account_type: "savings",
+    account_last4: "0123",
+    notes: null,
+    is_active: true,
+    created_at: null,
+    updated_at: null,
+    ...over,
+  });
+
+  function renderWithBanks(
+    bankAccounts: BankAccount[] | null,
+    expense: Partial<TenantExpense> = {},
+    canDelete = true,
+  ) {
+    render(
+      <ExpenseTrackerView
+        slug="cool-air"
+        basePath="/sites/cool-air/admin/expenses"
+        timezone="Asia/Manila"
+        currency="PHP"
+        canDelete={canDelete}
+        expenses={[{ ...SAMPLE_EXPENSE, ...expense }]}
+        bankAccounts={bankAccounts}
+        bankAccountsUrl="/sites/cool-air/admin/bank-accounts"
+        meta={{ page: 1, per_page: 20, total: 1, total_pages: 1 }}
+        summary={{
+          total_expenses: 8400,
+          expense_count: 1,
+          cogs_parts_total: 8400,
+          fuel_field_ops_total: 0,
+          overhead_total: 0,
+        }}
+        filters={{}}
+        error={null}
+      />,
+    );
+  }
+
+  it("records which active bank account an expense was paid from", async () => {
+    const user = userEvent.setup();
+    createExpenseActionMock.mockResolvedValue({ ok: true, expense: SAMPLE_EXPENSE, error: null, fieldErrors: {} });
+    renderWithBanks([bank(11), bank(12, { bank_name: "BPI", is_active: false })]);
+
+    await user.click(screen.getByRole("button", { name: /Record Expense/i }));
+    const dialog = screen.getByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: /Paid from/ }));
+    expect(screen.queryByRole("option", { name: /BPI/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "BDO ending 0123 (Cool Air Services)" }));
+    await user.type(within(dialog).getByLabelText(/Description/i), "Shop rent");
+    await user.type(within(dialog).getByLabelText(/Amount \(PHP\)/i), "5000");
+    await user.click(within(dialog).getByRole("button", { name: /Save Expense/i }));
+
+    expect(createExpenseActionMock).toHaveBeenLastCalledWith("cool-air", expect.objectContaining({ bank_account_id: 11 }));
+  });
+
+  it("keeps a removed bank account on an expense that is edited", async () => {
+    const user = userEvent.setup();
+    updateExpenseActionMock.mockResolvedValue({ ok: true, expense: SAMPLE_EXPENSE, error: null, fieldErrors: {} });
+    renderWithBanks([], { bank_account_id: 9, bank_name: "Metrobank", bank_account_last4: "7788" });
+    expect(screen.getByText("Metrobank ending 7788")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: /Paid from/ })).toHaveTextContent("Metrobank ending 7788 (no longer active)");
+    await user.click(within(dialog).getByRole("button", { name: "Save Changes" }));
+
+    expect(updateExpenseActionMock).toHaveBeenCalledWith("cool-air", 5, expect.objectContaining({ bank_account_id: 9 }));
+  });
+
+  it("points admins to the bank accounts page when there are none, and says so when loading failed", async () => {
+    const user = userEvent.setup();
+    renderWithBanks([]);
+    await user.click(screen.getByRole("button", { name: /Record Expense/i }));
+    expect(screen.getByRole("link", { name: "Add a bank account" })).toHaveAttribute("href", "/sites/cool-air/admin/bank-accounts");
+    cleanup();
+
+    renderWithBanks(null);
+    await user.click(screen.getByRole("button", { name: /Record Expense/i }));
+    expect(screen.getByText(/could not be loaded/)).toBeInTheDocument();
+    expect(screen.queryByText(/No bank accounts yet/)).not.toBeInTheDocument();
   });
 });

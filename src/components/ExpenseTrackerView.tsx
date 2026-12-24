@@ -8,6 +8,7 @@ import {
   CreditCard,
   Fuel,
   Image as ImageIcon,
+  Landmark,
   Loader2,
   Package,
   Pencil,
@@ -18,10 +19,12 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
 import { Combobox } from "@/components/ui/Combobox";
 import { ImageUploadPreview } from "@/components/ui/ImageUploadPreview";
+import { type BankAccount, bankAccountName } from "@/lib/bank-accounts";
 import { COA_TYPE_LABELS, type CoaAccount } from "@/lib/coa";
 import type { PaginationMeta } from "@/lib/crm";
 import {
@@ -91,6 +94,9 @@ export interface ExpenseTrackerViewProps {
   canDelete: boolean;
   expenses: TenantExpense[];
   coaAccounts?: CoaAccount[];
+  /** Null when the accounts could not be loaded. */
+  bankAccounts: BankAccount[] | null;
+  bankAccountsUrl: string;
   meta: PaginationMeta;
   summary: ExpenseSummary;
   filters: ExpenseFilters;
@@ -105,6 +111,8 @@ export function ExpenseTrackerView({
   canDelete,
   expenses,
   coaAccounts = [],
+  bankAccounts,
+  bankAccountsUrl,
   meta,
   summary,
   filters,
@@ -159,9 +167,21 @@ export function ExpenseTrackerView({
   const [supplierName, setSupplierName] = useState("");
   const [amount, setAmount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<ExpensePaymentMethod | "">("cash");
+  const [bankAccountId, setBankAccountId] = useState<number | null>(null);
   const [referenceNumber, setReferenceNumber] = useState("");
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Active accounts, plus the one already on the expense being edited even if it was since deactivated or removed.
+  const bankLabels: Record<string, string> = Object.fromEntries(
+    (bankAccounts ?? [])
+      .filter((b) => b.is_active)
+      .map((b) => [String(b.id), `${bankAccountName(b.bank_name, b.account_last4)} (${b.account_name})`]),
+  );
+  if (editing?.bank_account_id && !bankLabels[editing.bank_account_id]) {
+    const name = bankAccountName(editing.bank_name ?? "", editing.bank_account_last4 ?? "");
+    bankLabels[editing.bank_account_id] = bankAccounts ? `${name} (no longer active)` : name;
+  }
 
   // Receipt Preview Modal
   const [previewExpense, setPreviewExpense] = useState<TenantExpense | null>(null);
@@ -233,6 +253,7 @@ export function ExpenseTrackerView({
     setSupplierName("");
     setAmount("");
     setPaymentMethod("cash");
+    setBankAccountId(null);
     setReferenceNumber("");
     setReceiptFile(null);
     setFieldErrors({});
@@ -249,6 +270,7 @@ export function ExpenseTrackerView({
     setSupplierName(exp.supplier_name ?? "");
     setAmount(String(exp.amount));
     setPaymentMethod(exp.payment_method ?? "");
+    setBankAccountId(exp.bank_account_id);
     setReferenceNumber(exp.reference_number ?? "");
     setReceiptFile(null);
     setFieldErrors({});
@@ -269,6 +291,7 @@ export function ExpenseTrackerView({
       supplier_name: supplierName.trim() || null,
       amount: Number(amount) || 0,
       payment_method: paymentMethod || null,
+      bank_account_id: bankAccountId,
       reference_number: referenceNumber.trim() || null,
     };
 
@@ -591,6 +614,12 @@ export function ExpenseTrackerView({
                       ) : (
                         <span className="caption-5 text-fg-muted">—</span>
                       )}
+                      {exp.bank_name && exp.bank_account_last4 && (
+                        <p className="mt-1.5 flex items-start gap-1 caption-5 text-fg-muted">
+                          <Landmark aria-hidden="true" className="size-3.5 shrink-0" />
+                          <span>{bankAccountName(exp.bank_name, exp.bank_account_last4)}</span>
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 align-top">
                       {exp.receipt_path ? (
@@ -826,6 +855,41 @@ export function ExpenseTrackerView({
                   />
                   {fieldErrors.payment_method && (
                     <p className="mt-1 caption-5 text-danger">{fieldErrors.payment_method}</p>
+                  )}
+                </div>
+
+                <div className="sm:col-span-2">
+                  <Combobox
+                    label="Paid from"
+                    allLabel="Select bank account (optional)"
+                    options={Object.keys(bankLabels)}
+                    optionLabels={bankLabels}
+                    value={bankAccountId ? String(bankAccountId) : ""}
+                    onChange={(v) => setBankAccountId(v ? Number(v) : null)}
+                    placeholder="Search bank or account name"
+                  />
+                  {fieldErrors.bank_account_id && (
+                    <p role="alert" className="mt-1.5 body-6 text-destructive">
+                      {fieldErrors.bank_account_id}
+                    </p>
+                  )}
+                  {bankAccounts === null ? (
+                    <p className="mt-1.5 body-6 text-fg-muted">
+                      Bank accounts could not be loaded. Refresh the page to try again.
+                    </p>
+                  ) : (
+                    bankAccounts.length === 0 && (
+                      <p className="mt-1.5 body-6 text-fg-muted">
+                        No bank accounts yet.{" "}
+                        {canDelete ? (
+                          <Link href={bankAccountsUrl} className="text-accent-strong underline underline-offset-4">
+                            Add a bank account
+                          </Link>
+                        ) : (
+                          "Ask your business administrator to add one."
+                        )}
+                      </p>
+                    )
                   )}
                 </div>
 

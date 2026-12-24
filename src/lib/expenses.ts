@@ -26,6 +26,10 @@ export interface TenantExpense {
   amount: number;
   currency: string;
   payment_method: ExpensePaymentMethod | null;
+  /** The account it was paid from; name and digits stay available after the account is removed. */
+  bank_account_id: number | null;
+  bank_name: string | null;
+  bank_account_last4: string | null;
   reference_number: string | null;
   receipt_path: string | null;
   receipt_mime: string | null;
