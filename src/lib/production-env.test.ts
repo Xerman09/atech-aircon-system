@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { assertProductionEnv } from "./production-env";
+import { assertProductionEnv } from "../../next.config";
 
 const good = {
   "VERCEL_ENV": "production",

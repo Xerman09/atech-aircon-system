@@ -5,7 +5,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ## [0.42.0] - 2026-12-24
 ### Added
 - Cloudflare Turnstile human check on the public booking form (`Turnstile.tsx`, `bot_token`), required by the API in production. A failed attempt always asks for a fresh check.
-- Production builds on Vercel stop when required settings are missing, instead of falling back to `localhost` (`src/lib/production-env.ts`).
+- Production builds on Vercel stop when required settings are missing, instead of falling back to `localhost` (`next.config.ts`).
 - `VERCEL.md` setup guide.
 ### Fixed
 - "Use my current location" now passes the visitor address in the header the API trusts (`X-Client-IP`).
