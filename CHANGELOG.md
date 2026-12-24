@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
-## [0.42.0] - 2026-12-24
+## [0.43.0] - 2026-12-25
 ### Added
 - **Bank accounts (`/sites/[slug]/admin/bank-accounts`, `BankAccountsView.tsx`, `bank-accounts.ts`, `bank-account-actions.ts`):**
   - Admins add, edit, deactivate, and remove the bank accounts and e-wallets the business pays from; staff see them read-only. Only the last 4 digits of the account number are collected.
@@ -11,6 +11,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Requires API `0.41.0` (migration `016`).
 ### Fixed
 - `e2e/expense-tracker.spec.ts` registered its shop with an ignored `subscription_plan` field, so it ran on the Free plan, where expenses are locked. It now sends `plan: "pro"`.
+
+## [0.42.0] - 2026-12-24
+### Added
+- Cloudflare Turnstile human check on the public booking form (`Turnstile.tsx`, `bot_token`), required by the API in production. A failed attempt always asks for a fresh check.
+- Production builds on Vercel stop when required settings are missing, instead of falling back to `localhost` (`next.config.ts`).
+- `VERCEL.md` setup guide.
+### Fixed
+- "Use my current location" now passes the visitor address in the header the API trusts (`X-Client-IP`).
 
 ## [0.41.0] - 2026-12-14
 ### Added

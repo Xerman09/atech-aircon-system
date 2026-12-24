@@ -9,10 +9,10 @@ export async function GET(request: NextRequest) {
   const secret = getBffSharedSecret();
   if (secret.length >= 32) {
     headers.set("X-BFF-Secret", secret);
-  }
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    headers.set("X-Forwarded-For", forwarded);
+    const visitorIp = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+    if (visitorIp) {
+      headers.set("X-Client-IP", visitorIp);
+    }
   }
 
   try {

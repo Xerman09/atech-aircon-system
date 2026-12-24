@@ -24,6 +24,8 @@ export interface PublicInquiryPayload {
   preferred_date: string | null;
   message: string | null;
   consent_given: boolean;
+  /** Cloudflare Turnstile token; null when no site key is configured (local development). */
+  bot_token: string | null;
 }
 
 export interface SubmittedInquiry {

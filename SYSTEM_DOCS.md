@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.42.0
+**Version:** 0.43.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -12,6 +12,9 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
 - Tailwind CSS 4 + Dark Blue semantic design tokens (`design-system/aircon/MASTER.md`)
 - Lucide Icons (`lucide-react`)
 - Vitest + Testing Library (unit/component tests), Playwright (E2E across 1440px, 768px, 375px)
+
+## Production Deployment
+See `VERCEL.md`. The live API is `https://arc.dm3system.com/v1`.
 
 ## Environment Setup
 1. `npm install`
@@ -48,7 +51,7 @@ Part of the ATech Aircon Multi-Tenant Sales & Servicing SaaS Platform (`api/`, `
   - `/sites/[slug]/admin/payments` AR Payment Ledger & Posting (`v0.10.0`): collection summary KPI cards (`Total Posted Collections`, `Cash`, `GCash`, `Bank Transfer`), debounced search across OR/AR #, reference #, invoice #, and customer, searchable Payment Method `Combobox` filter, and transactional **Post AR Payment** modal (`src/components/PostPaymentModal.tsx`, `src/components/ArPaymentLedgerView.tsx`, `src/lib/payments.ts`, `src/lib/payment-actions.ts`) sending `Idempotency-Key` headers to record partial or full payments and auto-update AR balances.
   - `/sites/[slug]/admin/expenses` Expense Tracker & Supplier Receipts (`v0.11.0`): category summary KPI cards (`Total Expenses`, `COGS & Parts`, `Fuel & Field Ops`, `Overhead`), debounced search, searchable Category `Combobox` and date-range filters, Create/Edit Expense modal with validated JPEG/PNG/WebP (`<= 5MB`) supplier receipt uploads, receipt preview modal, and admin-only soft delete (`src/components/ExpenseTrackerView.tsx`, `src/lib/expenses.ts`, `src/lib/expense-actions.ts`).
   - `/sites/[slug]/admin/reports/ar-aging` Accounts Receivable Aging Report (`v0.13.0`): date-filtered (`as_of`) unpaid balances categorized into clickable `Current`, `1–30 days`, `31–60 days`, and `60+ days` overdue brackets with visual aging distribution bar, searchable Overdue Bracket `Combobox`, and customer/invoice search (`src/components/ArAgingReportView.tsx`, `src/lib/reports.ts`).
-  - `/sites/[slug]/admin/bank-accounts` Bank accounts (`v0.42.0`): the accounts and e-wallets expenses are paid from, last 4 digits only; admins manage, staff read. Feeds the optional "Paid from" picker in the expense form (`src/components/BankAccountsView.tsx`, `src/lib/bank-accounts.ts`, `src/lib/bank-account-actions.ts`). Gated by `expense_tracker`.
+  - `/sites/[slug]/admin/bank-accounts` Bank accounts (`v0.43.0`): the accounts and e-wallets expenses are paid from, last 4 digits only; admins manage, staff read. Feeds the optional "Paid from" picker in the expense form (`src/components/BankAccountsView.tsx`, `src/lib/bank-accounts.ts`, `src/lib/bank-account-actions.ts`). Gated by `expense_tracker`.
   - `/sites/[slug]/admin/reports/financials` Financial Reports — Sales, Expense & Net Income (`v0.14.0`): date-filtered Sales breakdown (AC Unit Sales vs. Servicing vs. Parts), Expense breakdown by category (`COGS & Parts`, `Fuel & Field Ops`, `Overhead`), and Profit & Loss statement (`Gross Sales - Total Expenses = Net Income`, profit margin %) with an interactive **Accrual Basis (Billed) vs. Cash Basis (Collected)** toggle (`src/components/FinancialReportsView.tsx`, `src/lib/reports.ts`).
   - `/sites/[slug]/admin/login` tenant admin login (with `?registered=1` banner, show/hide password, email preservation on failure)
   - `/sites/[slug]/admin` protected tenant admin command center dashboard (`v0.12.0`): operational & financial KPI cards (`Today's Scheduled Jobs`, `Pending Web Inquiries`, `Due / Overdue PMS (30d)`, `Outstanding AR Balance`, `Month Sales Billed`, `Month Collections`, `Month Expenses`, `Customers & AC Units`), live queues for today's jobs, pending web inquiries, and 30-day due PMS reminders, plus an interactive React-Leaflet + OpenStreetMap multi-pin map of geotagged customers (`src/components/TenantDashboardView.tsx`, `src/components/CustomerPinsMap.tsx`, `src/lib/dashboard.ts`).
