@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.61.0] - 2026-12-25
+### Added
+- "Aircon units" manual: 12 numbered steps on adding, editing and removing a customer's units.
+
 ## [0.60.0] - 2026-12-25
 ### Added
 - "Map pins and directions" manual: 9 numbered steps on pinning a customer and opening directions in Google Maps.
