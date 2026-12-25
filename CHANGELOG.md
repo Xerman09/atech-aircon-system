@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.63.0] - 2026-12-25
+### Added
+- "Maintenance (PMS) due dates" manual: 7 numbered steps on setting the next maintenance date and finding units that are due or late.
+
 ## [0.62.0] - 2026-12-25
 ### Added
 - "Service records" manual: 10 numbered steps on logging a service, from the date to the remarks.

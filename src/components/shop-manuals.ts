@@ -14,6 +14,7 @@ import { customersManual } from "./manuals/customers";
 import { mapPinsManual } from "./manuals/map-pins";
 import { airconUnitsManual } from "./manuals/aircon-units";
 import { serviceRecordsManual } from "./manuals/service-records";
+import { pmsDueManual } from "./manuals/pms-due";
 
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
@@ -31,7 +32,7 @@ export const MANUAL_GROUPS: ManualGroup[] = [
     entries: [businessDetailsManual, coverageRatesManual, logoColorsManual, pageBuilderManual, aiBuilderManual],
   },
   { heading: "Customers", entries: [webInquiriesManual, customersManual, mapPinsManual, airconUnitsManual] },
-  { heading: "Service", entries: [serviceRecordsManual, "Maintenance (PMS) due dates", "Print a Service Report"] },
+  { heading: "Service", entries: [serviceRecordsManual, pmsDueManual, "Print a Service Report"] },
   {
     heading: "Money",
     entries: [
