@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.56.0] - 2026-12-25
+### Added
+- "Page Builder" manual: 11 numbered steps on adding, editing, ordering and publishing blocks.
+
 ## [0.55.0] - 2026-12-25
 ### Added
 - "Logo and brand colors" manual: 6 numbered steps on uploading a logo, choosing two colors and checking the preview.
