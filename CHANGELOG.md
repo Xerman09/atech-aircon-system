@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.73.0] - 2026-12-25
+### Added
+- "Chart of accounts" manual: 10 numbered steps on finding, adding and turning off accounts.
+
 ## [0.72.0] - 2026-12-25
 ### Added
 - "Bank accounts" manual: 9 numbered steps on adding, editing and removing the accounts a shop pays from.

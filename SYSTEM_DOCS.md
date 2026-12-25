@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.72.0
+**Version:** 0.73.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -126,4 +126,5 @@ Super admins have their own list: `super-manuals.ts`, shown on `/super-admin/man
 | Payments | `payments` | `PostPaymentModal`, `ArPaymentLedgerView` |
 | Expenses | `expenses` | the form in `ExpenseTrackerView` |
 | Bank accounts | `bank-accounts` | `BankAccountsView` |
+| Chart of accounts | `chart-of-accounts` | `ChartOfAccountsView` |
 <!-- new manuals go above this line -->
