@@ -12,7 +12,8 @@ const OUT = "public/images/manuals";
 /** Draws a red numbered box after the text of each target, or inside it (true), under it ("below") or before it ("before"). */
 function mark(targets) {
   document.querySelectorAll("[data-manual-mark]").forEach((e) => e.remove());
-  for (const { el, n, inside } of targets) {
+  // Numbers inside a button make it wider, so they go first and the others are placed after.
+  for (const { el, n, inside } of targets.sort((a, b) => (b.inside === true) - (a.inside === true))) {
     const box = document.createElement("span");
     box.dataset.manualMark = "";
     box.textContent = String(n);
@@ -53,23 +54,24 @@ async function capture({ browser, app, marketing, id, manual, phone, theme, size
   page.setDefaultTimeout(20_000);
   /** Opens a page and waits until `ready` shows. */
   const open = async (url, ready) => {
-    await page.goto(url, { waitUntil: "load" });
+    await page.goto(url, { waitUntil: "domcontentloaded", timeout: 40_000 });
     await ready.first().waitFor();
     await page.addStyleTag({ content: "header.sticky{position:static!important} nextjs-portal,a[href='#main'],a[href='#main-content']{display:none!important} *{caret-color:transparent!important}" });
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => {}); // Some pages keep a request open; the picture only needs `ready`.
     await page.waitForTimeout(400);
   };
   const box = (locator) => locator.evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left + scrollX, right: r.right + scrollX, top: r.top + scrollY, bottom: r.bottom + scrollY }; });
   /**
    * Pictures the page from the top of `from` (null for the top of the page) to the bottom of `to`.
-   * `across` limits it to the width of an element, such as an open form; otherwise it is the full page width.
+   * `across` limits it to the width of an element, such as an open form, or from the first to the last of a list, such as cells; otherwise it is the full page width.
    */
   const shot = async (name, marks, { from = null, to = from, across, pad = 16, below = pad } = {}) => {
     await page.evaluate(() => document.activeElement?.blur());
     const targets = await Promise.all(marks.map(async ([n, locator, inside]) => ({ n, inside, el: await locator.elementHandle() })));
     await page.evaluate(mark, targets);
     const top = from ? (await box(from)).top - pad : 0;
-    const side = across ? await box(across) : { left: 0, right: page.viewportSize().width };
+    const edges = across && await Promise.all([across].flat().map(box));
+    const side = across ? { left: edges[0].left, right: edges.at(-1).right } : { left: 0, right: page.viewportSize().width };
     const clip = { x: side.left, y: Math.max(0, top), width: side.right - side.left, height: (await box(to)).bottom + below - Math.max(0, top) };
     const drawn = await page.evaluate(() => [...document.querySelectorAll("[data-manual-mark]")].map((e) => { const r = e.getBoundingClientRect(); return { n: e.textContent, x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; }));
     const where = `${id}-${name}${phone ? "-phone" : ""}${theme === "dark" ? "-dark" : ""}`;
@@ -80,11 +82,14 @@ async function capture({ browser, app, marketing, id, manual, phone, theme, size
     const image = await sharp(await page.screenshot({ fullPage: true, clip })).webp({ quality: 80 }).toFile(`${OUT}/${where}.webp`);
     ((sizes[name] ??= {})[phone ? "phone" : "wide"] ??= {})[theme] = [image.width, image.height];
   };
-  const field = (id) => page.locator(`label[for="${id}"]`);
+  /** The label of a box, by its id. Ids that start with a hyphen are endings, for forms with generated ids. */
+  const field = (id) => page.locator(`label[for${id.startsWith("-") ? "$" : ""}="${id}"]`);
   const pick = (name) => page.locator("span[id$=-label]", { hasText: name });
+  /** The box of the open pop-up form. */
+  const panel = page.locator("[role=dialog] > .rounded-2xl");
   const button = (name) => page.getByRole("button", { name });
   try {
-    await manual.take({ page, context, open, shot, field, pick, button, phone, ids, size: (w, h) => page.setViewportSize({ width: w, height: h }), app, marketing, site: `${app}/sites/${SLUG}`, admin: `${app}/sites/${SLUG}/admin`, root: `${app}/super-admin` });
+    await manual.take({ page, context, open, shot, field, pick, button, panel, phone, ids, size: (w, h) => page.setViewportSize({ width: w, height: h }), app, marketing, site: `${app}/sites/${SLUG}`, admin: `${app}/sites/${SLUG}/admin`, root: `${app}/super-admin` });
   } catch (e) {
     await page.screenshot({ path: `${process.env.TEMP ?? "/tmp"}/manual-failed.png`, fullPage: true }).catch(() => {});
     throw new Error(`${id}${phone ? " (phone)" : ""} ${theme}: ${e.message}`);

@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.53.1] - 2026-12-25
+### Changed
+- Manual pictures: the camera script photographs two manuals at a time, waits longer on a busy computer, and can number parts of pop-ups and tables.
+
 ## [0.53.0] - 2026-12-25
 ### Added
 - **Manual guide** page in the super admin portal, listing its manuals by topic. Each one is marked "Coming soon" until it is written.

@@ -36,7 +36,7 @@ const drop = () => php("-r", `require 'bin/bootstrap.php'; App\\Database\\Connec
 /** Starts the practice API. Call the returned function to stop it. */
 export async function startApi() {
   const server = spawn(PHP, ["-S", `127.0.0.1:${PORT}`, "-t", "public", "public/index.php"], { cwd: API_DIR, env, stdio: "ignore" });
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 160; i++) {
     if (await fetch(`${API}/health`).then((r) => r.ok, () => false)) return () => server.kill();
     if (server.exitCode !== null) break;
     await new Promise((r) => setTimeout(r, 250));

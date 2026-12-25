@@ -366,16 +366,19 @@ try {
     if (i > 40 || app.exitCode !== null) throw new Error("The app did not start. Build it first.");
     await new Promise((r) => setTimeout(r, 500));
   }
-  for (const name of chosen) {
-    practice = !MANUALS[name];
-    if (practice) {
+  practice = true;
+  const queue = chosen.filter((name) => !MANUALS[name]);
+  await Promise.all([1, 2].map(async () => {
+    for (let name = queue.shift(); name; name = queue.shift()) {
       // One wrong button name should not stop the others.
       await takeManual({ browser, app: APP, marketing: MARKETING, id: name, themes: THEMES }).catch((e) => {
         console.error(`FAILED ${e.message}`);
         process.exitCode = 1;
       });
-      continue;
     }
+  }));
+  practice = false;
+  for (const name of chosen.filter((name) => MANUALS[name])) {
     const { height } = MANUALS[name];
     sample = MANUALS[name].sample ?? {};
     await Promise.all(THEMES.flatMap((theme) => [capture(browser, name, "", 700, height, theme), capture(browser, name, "-phone", 390, height, theme)]));
