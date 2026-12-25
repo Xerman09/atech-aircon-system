@@ -25,6 +25,7 @@ import { paymentsManual } from "./manuals/payments";
 import { expensesManual } from "./manuals/expenses";
 import { bankAccountsManual } from "./manuals/bank-accounts";
 import { chartOfAccountsManual } from "./manuals/chart-of-accounts";
+import { unpaidBalancesManual } from "./manuals/unpaid-balances";
 
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
@@ -57,7 +58,7 @@ export const MANUAL_GROUPS: ManualGroup[] = [
       chartOfAccountsManual,
     ],
   },
-  { heading: "Reports", entries: ["Unpaid balances", "Sales and net income"] },
+  { heading: "Reports", entries: [unpaidBalancesManual, "Sales and net income"] },
   { heading: "For your customers", entries: ["Book a service"] },
 ];
 
