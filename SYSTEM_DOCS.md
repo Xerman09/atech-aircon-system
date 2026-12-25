@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.63.0
+**Version:** 0.64.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -117,4 +117,5 @@ Super admins have their own list: `super-manuals.ts`, shown on `/super-admin/man
 | Aircon units | `aircon-units` | `CustomerUnitsModal`, `CustomerUnitsView` |
 | Service records | `service-records` | `UnitServiceLogModal`, editing of saved records |
 | Maintenance (PMS) due dates | `pms-due` | PMS filters and labels in `ServiceHistoryView` |
+| Print a Service Report | `service-report` | `ServiceReportPrintPreview` |
 <!-- new manuals go above this line -->
