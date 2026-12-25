@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.76.0] - 2026-12-25
+### Added
+- "Book a service" manual: 9 numbered steps for customers on sending a booking request. Opens from the new How to book button on the booking form of every shop.
+
 ## [0.75.0] - 2026-12-25
 ### Added
 - "Sales and net income" manual: 10 numbered steps on reading the sales, expense and net income report.

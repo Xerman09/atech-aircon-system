@@ -3,6 +3,8 @@
 import { AlertCircle, CalendarCheck, CheckCircle2, Loader2, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { STOREFRONT_SELECT_EVENT, type StorefrontSelectDetail } from "@/components/StorefrontActionLink";
+import { GuidesMenu } from "@/components/GuidesMenu";
+import { bookServiceManual } from "@/components/manuals/book-service";
 import { buttonClasses } from "@/components/ui/ButtonLink";
 import { Turnstile, turnstileSiteKey } from "@/components/Turnstile";
 import { Combobox } from "@/components/ui/Combobox";
@@ -211,16 +213,19 @@ export function PublicInquiryForm({ slug, businessName, timeZone, ctaBg, ctaFg }
       noValidate
       className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8 dark:shadow-none"
     >
-      <div className="flex items-start gap-3">
-        <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
-          <CalendarCheck aria-hidden="true" className="size-5" />
-        </span>
-        <div>
-          <h2 className="heading-6 text-fg">Request a Service or Quote</h2>
-          <p className="mt-1 body-6 text-fg-muted">
-            Fill out the form below to book aircon cleaning, repair, installation, or unit pricing with {businessName}.
-          </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-72 items-start gap-3">
+          <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-muted text-accent-strong">
+            <CalendarCheck aria-hidden="true" className="size-5" />
+          </span>
+          <div>
+            <h2 className="heading-6 text-fg">Request a Service or Quote</h2>
+            <p className="mt-1 body-6 text-fg-muted">
+              Fill out the form below to book aircon cleaning, repair, installation, or unit pricing with {businessName}.
+            </p>
+          </div>
         </div>
+        <GuidesMenu label="How to book" manuals={[bookServiceManual]} />
       </div>
 
       {errorBanner && (

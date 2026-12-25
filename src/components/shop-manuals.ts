@@ -27,6 +27,7 @@ import { bankAccountsManual } from "./manuals/bank-accounts";
 import { chartOfAccountsManual } from "./manuals/chart-of-accounts";
 import { unpaidBalancesManual } from "./manuals/unpaid-balances";
 import { netIncomeManual } from "./manuals/net-income";
+import { bookServiceManual } from "./manuals/book-service";
 
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
@@ -60,7 +61,7 @@ export const MANUAL_GROUPS: ManualGroup[] = [
     ],
   },
   { heading: "Reports", entries: [unpaidBalancesManual, netIncomeManual] },
-  { heading: "For your customers", entries: ["Book a service"] },
+  { heading: "For your customers", entries: [bookServiceManual] },
 ];
 
 /** The finished manuals, also listed under the Guides button. */

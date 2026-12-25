@@ -26,6 +26,20 @@ describe("PublicInquiryForm", () => {
     expect(screen.getByText(/RA 10173/i, { selector: "p span" })).toBeInTheDocument();
   });
 
+  it("opens the booking guide in place and keeps what was typed", async () => {
+    const user = userEvent.setup();
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    render(<PublicInquiryForm slug="breeze-ph" businessName="Breeze PH" timeZone="Asia/Manila" />);
+    await user.type(screen.getByLabelText(/Full Name/i), "Ana Santos");
+    await user.click(screen.getByRole("button", { name: "How to book" }));
+
+    expect(screen.getByRole("dialog", { name: "How to book an aircon service" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/Full Name/i)).toHaveValue("Ana Santos");
+    expect(submitMock).not.toHaveBeenCalled();
+  });
+
   it("submits valid inquiry with consent and displays reference number", async () => {
     const user = userEvent.setup();
     submitMock.mockResolvedValue({
