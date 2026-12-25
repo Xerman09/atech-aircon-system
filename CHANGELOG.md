@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.82.2] - 2026-12-25
+### Fixed
+- Booking form browser test: no longer types into City, which became a searchable list, and now also opens the How to book guide.
+
 ## [0.82.1] - 2026-12-25
 ### Changed
 - `ISSUES.md`: recorded an occasional React error 418 on a freshly started server.

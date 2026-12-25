@@ -39,8 +39,13 @@ test.describe("Phase 8 — Tenant Public Inquiry Form", () => {
     await page.getByLabel(/Full Name/i).fill("Liza Mendoza");
     await page.getByLabel(/Mobile \/ Phone Number/i).fill("0917 888 4321");
     await page.getByLabel(/Email Address/i).fill("liza@example.ph");
-    await page.getByLabel(/City \/ Municipality/i).fill("Mandaluyong");
     await page.getByLabel(/Unit Details or Notes/i).fill("1.5HP split type needs chemical wash.");
+
+    // The booking guide opens over the form and leaves the typed details alone
+    await page.getByRole("button", { name: "How to book" }).click();
+    await expect(page.getByRole("dialog", { name: "How to book an aircon service" })).toBeVisible();
+    await page.getByRole("button", { name: "Close guide" }).click();
+    await expect(page.getByLabel(/Full Name/i)).toHaveValue("Liza Mendoza");
 
     // Submitting without consent must show validation error
     await page.getByRole("button", { name: /Submit inquiry/i }).click();
