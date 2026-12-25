@@ -4,7 +4,7 @@
  * against it. No database is used. Needs the marketing site on :3000 for the directory picture.
  *
  *   API_URL=http://localhost:8099/v1 NEXT_PUBLIC_API_URL=http://localhost:8099/v1 npm run build
- *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in]
+ *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard]
  */
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -35,6 +35,27 @@ const replies = {
   [`/v1/public/businesses/${SLUG}`]: shop,
 };
 
+/** A busy shop on the Starter plan, for the dashboard tour. All names and numbers are made up. */
+const today = "2026-12-25";
+const job = (id, customer_name, unit_brand, unit_model, service_type, status, technician_name) => ({ id, customer_id: id, customer_unit_id: id, service_date: today, scheduled_time: null, service_type, status, technician_name, customer_name, customer_code: null, customer_phone: null, customer_city: null, unit_brand, unit_model, unit_room_location: null });
+const inquiry = (id, full_name, service_type, phone, city, status) => ({ id, full_name, phone, city, barangay: null, service_type, preferred_date: null, status, created_at: null });
+const pms = (id, customer_name, unit_brand, unit_room_location, next_pms_due_date) => ({ id, customer_id: id, customer_unit_id: id, service_date: "2026-06-25", next_pms_due_date, pms_due_state: next_pms_due_date < today ? "overdue" : "due_soon", service_type: "PMS cleaning", technician_name: null, customer_name, customer_phone: null, unit_brand, unit_model: null, unit_room_location });
+const pin = (id, full_name, barangay, latitude, longitude, unit_count) => ({ id, customer_code: null, full_name, phone: null, city: "City of Marikina", barangay, latitude, longitude, unit_count });
+const starterShop = { ...shop, status: "active", subscription_plan: "starter", subscription_status: "active", modules: { expense_tracker: false, chart_of_accounts: false, financial_reports: false, brand_customizer: false, storefront_builder: false, ai_storefront_builder: false, subdomain_routing: false } };
+const busyShop = {
+  "/v1/auth/me": { ...user, last_login_at: "2026-12-25T08:05:00+08:00", business: starterShop },
+  "/v1/business": starterShop,
+  "/v1/dashboard": {
+    as_of_date: today,
+    kpis: { today_jobs_count: 2, pending_inquiries_count: 2, due_pms_count: 2, total_customers: 24, total_units: 41, month_sales_billed: 48500, month_collections: 36200, month_expenses: 0, outstanding_ar_balance: 18750 },
+    today_jobs: [job(1, "Ana Dela Cruz", "Daikin", "D-Smart", "PMS cleaning", "scheduled", "Jun Ramos"), job(2, "Ben Aquino", "Carrier", "Optima", "Repair", "in_progress", "Leo Cruz")],
+    pending_inquiries: [inquiry(1, "Carla Mendoza", "Installation", "0917 000 0001", "Pasig", "new"), inquiry(2, "Dino Garcia", "PMS cleaning", "0917 000 0002", "Quezon City", "contacted")],
+    due_pms: [pms(1, "Ella Torres", "Panasonic", "Bedroom", "2026-12-18"), pms(2, "Felix Lim", "LG", "Living room", "2027-01-08")],
+    geotagged_customers: [pin(1, "Ana Dela Cruz", "Malanday", 14.6505, 121.0935, 2), pin(2, "Ella Torres", "Concepcion Uno", 14.6498, 121.1035, 1), pin(3, "Felix Lim", "Santo Niño", 14.6385, 121.0965, 3)],
+  },
+};
+let sample = {};
+
 /** Anything not listed answers 404, exactly how the API answers for a suspended shop. */
 const api = createServer((req, res) => {
   const path = new URL(req.url, API).pathname;
@@ -43,13 +64,13 @@ const api = createServer((req, res) => {
     res.end(JSON.stringify({ success: false, error: { code: "unauthorized", message: "Invalid email, password or business." } }));
     return;
   }
-  const data = replies[path];
+  const data = sample[path] ?? replies[path];
   if (!data) console.log("404", req.url);
   res.writeHead(data ? 200 : 404, { "content-type": "application/json" });
   res.end(JSON.stringify(data ? { success: true, data, meta: {}, error: null } : { success: false, error: { code: "not_found", message: "Not found." } }));
 });
 
-/** Draws a red numbered box right after the text of each target, or within it (`inside`) when other text follows closely. */
+/** Draws a red numbered box right after the text of each target, or within it (`inside`) when other text follows closely, or under it ("below"). */
 function mark(targets) {
   document.querySelectorAll("[data-manual-mark]").forEach((e) => e.remove());
   for (const { el, n, inside } of targets) {
@@ -60,7 +81,8 @@ function mark(targets) {
     box.dataset.manualMark = "";
     box.textContent = String(n);
     box.style.cssText = `position:absolute;left:${Math.min(r.right + 6, innerWidth - 34) + scrollX}px;top:${r.top + r.height / 2 - 13 + scrollY}px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 4px;border:3px solid #dc2626;background:#fff;color:#dc2626;font:700 15px/1 Arial,sans-serif;z-index:50;`;
-    if (inside) {
+    if (inside === "below") Object.assign(box.style, { left: `${r.left + r.width / 2 - 13 + scrollX}px`, top: `${r.bottom - 2 + scrollY}px` });
+    if (inside === true) {
       Object.assign(box.style, { position: "static", margin: "-4px 4px", verticalAlign: "middle" });
       el.append(box);
     } else document.body.append(box);
@@ -75,7 +97,7 @@ async function capture(browser, manual, suffix, width, height) {
     localStorage.setItem("atech-cookie-consent", "rejected");
     localStorage.setItem("atech-theme", "light");
   });
-  await context.route(/tile\.openstreetmap\.org/, (route) => route.abort());
+  if (!MANUALS[manual].map) await context.route(/tile\.openstreetmap\.org/, (route) => route.abort());
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
   const open = async (url, ready) => {
@@ -84,13 +106,13 @@ async function capture(browser, manual, suffix, width, height) {
     await page.addStyleTag({ content: "header.sticky{position:static!important} nextjs-portal,a[href='#main'],a[href='#main-content']{display:none!important}" });
     await page.waitForTimeout(400);
   };
-  /** Pictures the full width of the page between two elements (from the very top when `first` is null). */
-  const shot = async (name, first, last, marks) => {
+  /** Pictures the page between two elements (from the very top when `first` is null): its full width, or only `part` of it. */
+  const shot = async (name, first, last, marks, part = { x: 0, width }) => {
     const targets = await Promise.all(marks.map(async ([n, locator, inside]) => ({ n, inside, el: await locator.elementHandle() })));
     await page.evaluate(mark, targets);
     const edge = async (locator, side) => locator.evaluate((e, s) => e.getBoundingClientRect()[s] + scrollY, side);
     const top = first ? (await edge(first, "top")) - 16 : 0;
-    const clip = { x: 0, y: top, width, height: (await edge(last, "bottom")) + 16 - top };
+    const clip = { ...part, y: top, height: (await edge(last, "bottom")) + 16 - top };
     const file = `${OUT}/${manual}-${name}${suffix}.webp`;
     const info = await sharp(await page.screenshot({ fullPage: true, clip })).webp({ quality: 82 }).toFile(file);
     console.log(file, info.width, info.height, `${Math.round(info.size / 1024)} KB`);
@@ -161,10 +183,53 @@ async function signIn({ context, page, open, shot }) {
   ]);
 }
 
+async function dashboard({ page, open, shot }) {
+  const phone = page.viewportSize().width < 640;
+  const url = `${APP}/sites/${SLUG}/admin`;
+  const summary = page.getByRole("region", { name: "Workspace summary" });
+  // Computers show the menu beside the page, so picture these two at computer width.
+  if (!phone) await page.setViewportSize({ width: 1024, height: 1300 });
+  await open(url, summary);
+  await shot("top", null, page.locator("section", { hasText: "Welcome back" }), [
+    [1, page.getByRole("button", { name: phone ? "Open navigation menu" : "Hide sidebar" }), "below"],
+    [2, page.getByRole("button", { name: "Guides", exact: true }), true],
+    [3, page.getByRole("button", { name: /^Profile menu/ }), true],
+  ], phone ? undefined : { x: 256, width: 768 });
+
+  if (phone) {
+    await page.setViewportSize({ width: 390, height: 1300 });
+    await open(url, summary);
+    await page.getByRole("button", { name: "Open navigation menu" }).click();
+  }
+  const menu = page.getByRole("navigation", { name: phone ? "Shop admin menu" : "Shop admin", exact: true });
+  const text = (name) => menu.getByText(name, { exact: true });
+  await shot("menu", null, menu, [[4, text("Customers")], [5, text("Money")], [6, text("Expenses")], [7, text("Reports")], [8, text("Settings")], [9, text("Your shop")]], phone ? undefined : { x: 0, width: 700 });
+
+  if (!phone) await page.setViewportSize({ width: 700, height: 900 });
+  await open(url, summary);
+  const cards = page.getByRole("region", { name: "Operational and financial KPIs" });
+  const card = (name) => cards.getByText(name, { exact: true });
+  await shot("cards", cards, cards, [
+    [10, card("Today's Scheduled Jobs")], [11, card("Pending Web Inquiries")], [12, card("Due / Overdue PMS (30d)")],
+    [13, card("Outstanding AR Balance")], [14, card("Month Sales Billed")], [15, card("Customers & AC Units")],
+  ]);
+  const lists = page.getByRole("region", { name: "Operational queues" });
+  const heading = (name) => lists.getByRole("heading", { name });
+  await shot("lists", lists, lists, [[16, heading("Today's Scheduled Jobs")], [17, heading("Pending Web Inquiries")], [18, heading("Due PMS Reminders")]]);
+
+  const map = page.getByRole("region", { name: "Geotagged customer pins map" });
+  await map.scrollIntoViewIfNeeded();
+  await page.locator(".leaflet-tile-loaded").first().waitFor();
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(500);
+  await shot("map", map, map, [[19, map.getByRole("heading")], [20, map.getByRole("link", { name: "Route" }).first(), true]]);
+}
+
 /** `height` is the window height; a low one stops short pages from being stretched with blank space. */
 const MANUALS = {
   "after-sign-up": { take: afterSignUp, height: 900 },
   "sign-in": { take: signIn, height: 400 },
+  dashboard: { take: dashboard, height: 900, sample: busyShop, map: true },
 };
 const chosen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MANUALS);
 const unknown = chosen.filter((name) => !MANUALS[name]);
@@ -181,6 +246,7 @@ try {
   }
   for (const name of chosen) {
     const { height } = MANUALS[name];
+    sample = MANUALS[name].sample ?? {};
     await Promise.all([capture(browser, name, "", 700, height), capture(browser, name, "-phone", 390, height)]);
   }
 } finally {

@@ -330,7 +330,7 @@ export function TenantDashboardView({
         <CustomerPinsMap pins={data.geotagged_customers} />
 
         {data.geotagged_customers.length > 0 && (
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {data.geotagged_customers.slice(0, 6).map((pin) => (
               <div
                 key={pin.id}

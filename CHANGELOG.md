@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.47.0] - 2026-12-25
+### Added
+- "Menu and dashboard" manual, first in the Guides list: five numbered screenshots covering the menu, number cards, daily lists and customer map.
+### Fixed
+- Overdue labels, error messages and warnings on seven screens now show in red. They used a `danger` color that was never defined, so they looked like plain text.
+- Customer rows under the dashboard map no longer run past the edge of the card on phones.
+
 ## [0.46.1] - 2026-12-25
 ### Fixed
 - The Guides button was hard to notice: it now has an accent colored outline and label, and keeps its label on phones instead of showing only an icon.

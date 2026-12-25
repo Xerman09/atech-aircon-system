@@ -20,6 +20,8 @@
   --success: #15803d;
   --warning: #b45309;
   --destructive: #dc2626;
+  /* A shade darker than destructive, so small text stays readable on its own tint. */
+  --danger: #b91c1c;
   --ring: #0284c7;
   --hero-from: #000000;
   --hero-to: #666666;
@@ -45,6 +47,7 @@
   --success: #4ade80;
   --warning: #fbbf24;
   --destructive: #f87171;
+  --danger: #f87171;
   --ring: #38bdf8;
   --hero-from: #ffffff;
   --hero-to: #9b9b9b;
@@ -68,6 +71,7 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
+  --color-danger: var(--danger);
   --color-ring: var(--ring);
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --ease-base: var(--ease-base);
