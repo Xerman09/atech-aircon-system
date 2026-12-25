@@ -11,6 +11,7 @@ import { pageBuilderManual } from "./manuals/page-builder";
 import { aiBuilderManual } from "./manuals/ai-builder";
 import { webInquiriesManual } from "./manuals/web-inquiries";
 import { customersManual } from "./manuals/customers";
+import { mapPinsManual } from "./manuals/map-pins";
 
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
@@ -27,7 +28,7 @@ export const MANUAL_GROUPS: ManualGroup[] = [
     heading: "Your booking page",
     entries: [businessDetailsManual, coverageRatesManual, logoColorsManual, pageBuilderManual, aiBuilderManual],
   },
-  { heading: "Customers", entries: [webInquiriesManual, customersManual, "Map pins and directions", "Aircon units"] },
+  { heading: "Customers", entries: [webInquiriesManual, customersManual, mapPinsManual, "Aircon units"] },
   { heading: "Service", entries: ["Service records", "Maintenance (PMS) due dates", "Print a Service Report"] },
   {
     heading: "Money",
