@@ -5,6 +5,7 @@ import { firstDayManual } from "./FirstDayManual";
 import type { Manual } from "./ManualDialog";
 import { plansManual } from "./PlansManual";
 import { signInManual } from "./SignInManual";
+import { coverageRatesManual } from "./manuals/coverage-rates";
 
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
@@ -19,7 +20,7 @@ export const MANUAL_GROUPS: ManualGroup[] = [
   { heading: "Getting started", entries: [firstDayManual, dashboardManual, afterSignUpManual, signInManual, plansManual] },
   {
     heading: "Your booking page",
-    entries: [businessDetailsManual, "Coverage areas, rates and aircon catalog", "Logo and brand colors", "Page Builder", "AI page builder and custom code"],
+    entries: [businessDetailsManual, coverageRatesManual, "Logo and brand colors", "Page Builder", "AI page builder and custom code"],
   },
   { heading: "Customers", entries: ["Web inquiries", "Customer records", "Map pins and directions", "Aircon units"] },
   { heading: "Service", entries: ["Service records", "Maintenance (PMS) due dates", "Print a Service Report"] },
