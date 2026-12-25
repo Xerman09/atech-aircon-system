@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { GuidesMenu } from "./GuidesMenu";
 import { signInManual } from "./SignInManual";
 import { SHOP_MANUALS } from "./shop-manuals";
+import { SUPER_MANUALS } from "./super-manuals";
 
 // jsdom does not open native dialogs.
 beforeEach(() => {
@@ -47,7 +48,7 @@ describe("guides menu", () => {
   });
 });
 
-describe.each(SHOP_MANUALS.map((m) => [m.id, m] as const))("%s manual", (_id, manual) => {
+describe.each([...SHOP_MANUALS, ...SUPER_MANUALS].map((m) => [m.id, m] as const))("%s manual", (_id, manual) => {
   it("numbers its steps in order, describes every picture and links nowhere", async () => {
     render(<GuidesMenu label="Guide" manuals={[manual]} />);
     await userEvent.click(screen.getByRole("button", { name: "Guide" }));

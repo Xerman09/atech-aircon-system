@@ -93,3 +93,18 @@ The API's `api/src/Registration/SlugPolicy.php` is the source of truth for shop 
 ## User manuals
 
 One page guides that open over the current screen (`ManualDialog`), never a separate route. Signed-in pages list them under the Guides button in the top bar (`GuidesMenu`) and on the Manual guide page in the sidebar, `/admin/manuals` (`ManualLibrary`), open to every plan and role. Both read `shop-manuals.ts`, which also names the manuals still to be written ("Coming soon"); swap the name for the manual when it is done; the sign in page has its own guide in the same spot. `FirstDayManual` is the setup checklist for a new shop. `PlansManual` lists what each plan adds; update it when the plan modules change. `BusinessDetailsManual` covers name, hours, contact details, address, timezone and currency. `DashboardManual` is a tour of the menu and dashboard, also opened by the "Dashboard guide" button beside the owner's name. `AfterSignUpManual` explains the pending, approved and suspended states. `SignInManual` covers signing in, lockouts, the theme and signing out; update it if the session, lockout or rate limit rules in `api/` change. Each red number in a screenshot matches a numbered step. When those screens change, update it and retake the screenshots (commands at the top of `scripts/capture-manuals.mjs`). Every picture has a dark twin (`-dark.webp`, same size) that shows in dark mode; the scripts take both. Keep `ManualDialog.tsx` in step with the copy in `marketing-site/`.
+
+### Practice system and newer manuals
+
+Manuals from "Coverage areas, rates and aircon catalog" onward live in `src/components/manuals/<id>.tsx`, with picture sizes in `<id>.json` and the picture script in `scripts/manuals/<id>.mjs`. Their pictures come from a practice system with made-up shops:
+
+1. `node scripts/manuals/practice.mjs up` creates the throwaway database `atech_aircon_manuals` and fills it through the real API (needs the `api` folder beside this one, MySQL, and `PHP_BIN` if `php` is not on the path). Passwords are random and only kept in the system temp folder.
+2. Build the app with `API_URL` and `NEXT_PUBLIC_API_URL` set to `http://localhost:8099/v1`.
+3. `node scripts/capture-manuals.mjs <id>` takes the four pictures of each shot and writes the sizes. Lines starting with `CHECK` point at a number that is covered or cut off.
+4. `node scripts/manuals/practice.mjs down` removes the database and files.
+
+Super admins have their own list: `super-manuals.ts`, shown on `/super-admin/manuals` and under the Guides button of that portal.
+
+| Manual | File | Update it when these change |
+| --- | --- | --- |
+<!-- new manuals go above this line -->

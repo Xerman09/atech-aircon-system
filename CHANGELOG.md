@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.53.0] - 2026-12-25
+### Added
+- **Manual guide** page in the super admin portal, listing its manuals by topic. Each one is marked "Coming soon" until it is written.
+- "For your customers" group on the shop Manual guide page.
+- Practice system for manual pictures (`scripts/manuals/`): a throwaway database with made-up shops, so pictures show the real app without real customer data.
+### Changed
+- The Guides list scrolls when it is taller than the screen.
+
 ## [0.52.0] - 2026-12-25
 ### Added
 - "Business details, hours and currency" manual: 10 numbered steps on the shop's name, hours, contact details, address, timezone and currency, and what happens when the currency changes.

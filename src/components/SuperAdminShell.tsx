@@ -2,6 +2,7 @@
 
 import {
   Activity,
+  BookOpen,
   Building2,
   ChevronRight,
   Clock,
@@ -22,7 +23,9 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { GuidesMenu } from "@/components/GuidesMenu";
 import { ProfileMenu, type ProfileMenuItem } from "@/components/ProfileMenu";
+import { SUPER_MANUALS } from "@/components/super-manuals";
 import { formatTimeZoneLabel } from "@/lib/format";
 
 export interface SuperAdminShellProps {
@@ -123,8 +126,18 @@ export function SuperAdminShell({
     },
   ];
 
+  const helpItems = [
+    {
+      label: "Manual guide",
+      href: "/super-admin/manuals",
+      icon: BookOpen,
+      active: pathname === "/super-admin/manuals",
+      badge: null as number | null,
+    },
+  ];
+
   const activeTitle =
-    [...operationsItems, ...platformItems].find((item) => item.active)?.label ??
+    [...operationsItems, ...platformItems, ...helpItems].find((item) => item.active)?.label ??
     (statusFilter ? `Businesses (${statusFilter})` : "Overview");
 
   function renderNavGroup(
@@ -200,6 +213,7 @@ export function SuperAdminShell({
           <nav aria-label={isMobile ? "Super admin mobile navigation" : "Super admin navigation"} className="flex flex-col gap-6 p-4">
             {renderNavGroup("Operations", operationsItems)}
             {renderNavGroup("Platform & Security", platformItems)}
+            {renderNavGroup("Help", helpItems)}
 
             <div>
               <p className="px-3 caption-5 font-semibold tracking-wider text-fg-muted uppercase">
@@ -322,6 +336,7 @@ export function SuperAdminShell({
                 <Clock aria-hidden="true" className="size-3.5 text-accent-strong" />
                 <span>{formatTimeZoneLabel(timeZone)}</span>
               </span>
+              {SUPER_MANUALS.length > 0 && <GuidesMenu label="Guides" manuals={SUPER_MANUALS} />}
               <ProfileMenu
                 userName={userName}
                 userEmail={userEmail}

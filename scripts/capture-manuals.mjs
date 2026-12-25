@@ -1,16 +1,21 @@
 /**
  * Retakes the numbered screenshots of the shop manuals (public/images/manuals/*.webp): all of them, or only the ones named,
  * in light and dark (THEMES=dark takes only the dark ones).
- * This app loads its data on the server, so the script serves made-up data on :8099 and starts its own copy of the app
- * against it. No database is used. Needs the marketing site on :3000 for the directory picture.
+ * This app loads its data on the server, so the script answers on :8099 and starts its own copy of the app against it.
+ * The manuals listed below use the made-up replies in this file. The ones in scripts/manuals use the practice system
+ * (scripts/manuals/practice.mjs), which has its own database. Needs the marketing site on :3000 for the directory picture.
  *
  *   API_URL=http://localhost:8099/v1 NEXT_PUBLIC_API_URL=http://localhost:8099/v1 npm run build
- *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard] [first-day] [plans] [business-details]
+ *   node scripts/manuals/practice.mjs up
+ *   node scripts/capture-manuals.mjs [name of a file in scripts/manuals] [after-sign-up] [sign-in] [dashboard] [first-day] [plans] [business-details]
  */
 import { spawn } from "node:child_process";
-import { createServer } from "node:http";
+import { existsSync, readdirSync } from "node:fs";
+import { createServer, request } from "node:http";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
+import { takeManual } from "./manuals/camera.mjs";
+import { startApi } from "./manuals/practice.mjs";
 
 const API_PORT = 8099;
 const APP_PORT = 3099;
@@ -66,9 +71,20 @@ const newShop = {
 const detailedShop = { ...starterShop, address_line: "12 Rizal Street", business_hours: "Mon-Sat, 8:00 AM - 6:00 PM" };
 const filledIn = { "/v1/auth/me": { ...user, business: detailedShop }, "/v1/business": detailedShop, [`/v1/public/businesses/${SLUG}`]: detailedShop };
 let sample = {};
+/** True while the pictures come from the practice system: every request is passed on to its API. */
+let practice = false;
 
 /** Anything not listed answers 404, exactly how the API answers for a suspended shop. */
 const api = createServer((req, res) => {
+  if (practice) {
+    const onward = request({ host: "127.0.0.1", port: 8098, path: req.url, method: req.method, headers: req.headers }, (reply) => {
+      res.writeHead(reply.statusCode, reply.headers);
+      reply.pipe(res);
+    });
+    onward.on("error", () => res.destroy());
+    req.pipe(onward);
+    return;
+  }
   const path = new URL(req.url, API).pathname;
   if (path === "/v1/auth/login") {
     res.writeHead(401, { "content-type": "application/json" });
@@ -335,12 +351,14 @@ const MANUALS = {
   plans: { take: plans, height: 500, sample: busyShop },
   "business-details": { take: businessDetails, height: 900, sample: filledIn },
 };
-const chosen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MANUALS);
-const unknown = chosen.filter((name) => !MANUALS[name]);
+const LIVE = readdirSync("scripts/manuals").filter((f) => !["camera.mjs", "practice.mjs"].includes(f)).map((f) => f.replace(/\.mjs$/, ""));
+const chosen = process.argv.slice(2).length ? process.argv.slice(2) : [...Object.keys(MANUALS), ...LIVE];
+const unknown = chosen.filter((name) => !MANUALS[name] && !existsSync(`scripts/manuals/${name}.mjs`));
 if (unknown.length) throw new Error(`Unknown manual: ${unknown.join(", ")}`);
 
 await new Promise((resolve, reject) => api.once("error", reject).listen(API_PORT, resolve));
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(APP_PORT)], { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, API_URL: API, NEXT_PUBLIC_API_URL: API } });
+const stopPractice = chosen.some((name) => !MANUALS[name]) ? await startApi() : () => {};
 const browser = await chromium.launch();
 try {
   for (let i = 0; ; i++) {
@@ -349,6 +367,15 @@ try {
     await new Promise((r) => setTimeout(r, 500));
   }
   for (const name of chosen) {
+    practice = !MANUALS[name];
+    if (practice) {
+      // One wrong button name should not stop the others.
+      await takeManual({ browser, app: APP, marketing: MARKETING, id: name, themes: THEMES }).catch((e) => {
+        console.error(`FAILED ${e.message}`);
+        process.exitCode = 1;
+      });
+      continue;
+    }
     const { height } = MANUALS[name];
     sample = MANUALS[name].sample ?? {};
     await Promise.all(THEMES.flatMap((theme) => [capture(browser, name, "", 700, height, theme), capture(browser, name, "-phone", 390, height, theme)]));
@@ -356,6 +383,7 @@ try {
 } finally {
   await browser.close();
   app.kill();
+  stopPractice();
   api.close();
   api.closeAllConnections();
 }

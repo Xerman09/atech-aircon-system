@@ -9,8 +9,13 @@ import { signInManual } from "./SignInManual";
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
 
+export interface ManualGroup {
+  heading: string;
+  entries: ManualEntry[];
+}
+
 /** Every manual for shops, in the order of the Manual guide page. Swap a name for its manual once it is written. */
-export const MANUAL_GROUPS: { heading: string; entries: ManualEntry[] }[] = [
+export const MANUAL_GROUPS: ManualGroup[] = [
   { heading: "Getting started", entries: [firstDayManual, dashboardManual, afterSignUpManual, signInManual, plansManual] },
   {
     heading: "Your booking page",
@@ -33,6 +38,7 @@ export const MANUAL_GROUPS: { heading: string; entries: ManualEntry[] }[] = [
     ],
   },
   { heading: "Reports", entries: ["Unpaid balances", "Sales and net income"] },
+  { heading: "For your customers", entries: ["Book a service"] },
 ];
 
 /** The finished manuals, also listed under the Guides button. */

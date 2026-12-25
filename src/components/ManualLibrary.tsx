@@ -3,15 +3,15 @@
 import { BookOpen, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { type Manual, ManualDialog } from "./ManualDialog";
-import { MANUAL_GROUPS } from "./shop-manuals";
+import { MANUAL_GROUPS, type ManualGroup } from "./shop-manuals";
 
-/** Every shop manual by topic. Finished ones open in place; the rest show that they are on the way. */
-export function ManualLibrary() {
+/** Every manual by topic, the shop ones unless told otherwise. Finished ones open in place; the rest show that they are on the way. */
+export function ManualLibrary({ groups = MANUAL_GROUPS }: { groups?: ManualGroup[] }) {
   const [current, setCurrent] = useState<Manual | null>(null);
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
-      {MANUAL_GROUPS.map((group) => (
+      {groups.map((group) => (
         <section key={group.heading} aria-label={group.heading} className="rounded-xl border border-border bg-surface p-3 shadow-sm dark:shadow-none">
           <h2 className="px-3 py-2 title-2 text-fg">{group.heading}</h2>
           <ul className="flex flex-col gap-1">

@@ -50,7 +50,7 @@ export function GuidesMenu({ label, shortLabel = label, manuals }: { label: stri
 
       {/* On phones the list reaches over the profile button beside this one, or it would run off the left edge. */}
       {listOpen && (
-        <div id={listId} className="absolute -right-20 z-40 mt-2 w-64 rounded-xl border border-border bg-surface p-1.5 shadow-lg sm:right-0 dark:shadow-none">
+        <div id={listId} className="absolute -right-20 z-40 mt-2 max-h-[calc(100dvh-6rem)] w-64 overflow-y-auto overscroll-contain rounded-xl border border-border bg-surface p-1.5 shadow-lg sm:right-0 dark:shadow-none">
           <p className="px-3 py-2 caption-5 font-semibold text-fg-muted">User guides</p>
           <ul className="flex flex-col gap-0.5">
             {manuals.map((manual) => (
