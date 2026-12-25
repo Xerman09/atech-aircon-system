@@ -1,9 +1,10 @@
 import { ArrowLeft, Snowflake } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
+import { GuidesMenu } from "@/components/GuidesMenu";
 import { LoginForm } from "@/components/LoginForm";
 import { PageSkeleton } from "@/components/PageSkeleton";
-import { SignInManual } from "@/components/SignInManual";
+import { signInManual } from "@/components/SignInManual";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchPublicBusiness } from "@/lib/api";
@@ -54,10 +55,11 @@ async function TenantLoginContent({
             <span className="truncate title-2 font-semibold text-fg">{businessName}</span>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <ButtonLink href={storefrontUrl} variant="ghost" size="sm">
+            <ButtonLink href={storefrontUrl} variant="ghost" size="sm" className="min-w-11">
               <ArrowLeft aria-hidden="true" className="size-4" />
-              <span>Storefront</span>
+              <span className="max-sm:sr-only">Storefront</span>
             </ButtonLink>
+            <GuidesMenu label="Sign in guide" manuals={[signInManual]} />
             <ThemeToggle />
           </div>
         </div>
@@ -78,9 +80,6 @@ async function TenantLoginContent({
               nextPath={query.next}
               showRegisteredBanner={query.registered === "1"}
             />
-          </div>
-          <div className="mt-4 flex justify-center">
-            <SignInManual />
           </div>
         </div>
       </div>

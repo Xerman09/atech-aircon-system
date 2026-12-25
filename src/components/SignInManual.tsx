@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ManualDialog, type ManualItem, type ManualSection } from "./ManualDialog";
+import type { Manual, ManualItem, ManualSection } from "./ManualDialog";
 
 const list = "flex list-disc flex-col gap-1 pl-5";
 const B = ({ children }: { children: ReactNode }) => <strong className="font-semibold text-fg">{children}</strong>;
@@ -12,7 +12,7 @@ const shot = (name: string, height: number, phoneHeight: number) => ({
 
 const sections: ManualSection[] = [
   {
-    ...shot("form", 1350, 1382),
+    ...shot("form", 1230, 1262),
     alt: "Shop sign in page, numbered 1 to 4: email address, password, Remember me for 30 days and the Sign in to workspace button.",
     items: [
       { heading: "Email address", body: "Type the email your account was registered with. Each shop has its own sign in page, so check that the name at the top is yours." },
@@ -82,7 +82,12 @@ const notes: ManualItem[] = [
   },
 ];
 
-/** One page manual for signing in, signing out and the theme, opened from the shop sign in page. */
-export function SignInManual() {
-  return <ManualDialog trigger="Sign in guide" title="How to sign in, sign out and change the theme" intro="Match the red numbers in each picture to the steps below it." sections={sections} notes={notes} />;
-}
+/** One page manual for signing in, signing out and the theme. */
+export const signInManual: Manual = {
+  id: "sign-in",
+  label: "Sign in, sign out and theme",
+  title: "How to sign in, sign out and change the theme",
+  intro: "Match the red numbers in each picture to the steps below it.",
+  sections,
+  notes,
+};

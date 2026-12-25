@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ManualDialog, type ManualItem, type ManualSection } from "./ManualDialog";
+import type { Manual, ManualItem, ManualSection } from "./ManualDialog";
 
 const list = "flex list-disc flex-col gap-1 pl-5";
 const B = ({ children }: { children: ReactNode }) => <strong className="font-semibold text-fg">{children}</strong>;
@@ -12,7 +12,7 @@ const shot = (name: string, height: number, phoneHeight: number) => ({
 
 const sections: ManualSection[] = [
   {
-    ...shot("pending", 762, 890),
+    ...shot("pending", 658, 786),
     alt: "Shop dashboard with the Account pending platform approval notice, numbered 1.",
     items: [{ heading: "Pending: ATech is reviewing your shop", body: "Every new shop starts here. While you see this notice, you can already sign in and use everything in your plan." }],
   },
@@ -80,7 +80,12 @@ const notes: ManualItem[] = [
   },
 ];
 
-/** One page manual on the pending, approved and suspended states, opened from the shop dashboard. */
-export function AfterSignUpManual() {
-  return <ManualDialog trigger="After sign-up guide" title="What happens after you sign up" intro="Match the red numbers in each picture to the steps below it." sections={sections} notes={notes} />;
-}
+/** One page manual on the pending, approved and suspended states. */
+export const afterSignUpManual: Manual = {
+  id: "after-sign-up",
+  label: "After you sign up",
+  title: "What happens after you sign up",
+  intro: "Match the red numbers in each picture to the steps below it.",
+  sections,
+  notes,
+};

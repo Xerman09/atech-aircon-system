@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.46.0] - 2026-12-25
+### Changed
+- Manuals moved to one "Guides" button in the shop admin top bar, on every page, instead of a button under the dashboard welcome message. The sign in page shows its guide in the same top right spot.
+
 ## [0.45.0] - 2026-12-25
 ### Added
 - "Sign in guide" on the shop sign in page: a one page manual with numbered screenshots for signing in, lockouts, the profile menu, the theme and signing out (8 steps).

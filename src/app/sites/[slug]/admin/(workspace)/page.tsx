@@ -17,7 +17,6 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { AfterSignUpManual } from "@/components/AfterSignUpManual";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { TenantDashboardView } from "@/components/TenantDashboardView";
 import { fetchTenantDashboard } from "@/lib/dashboard";
@@ -138,7 +137,6 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
           <p className="body-3 text-fg-muted">
             Signed in as <span className="font-medium text-fg">{user.email}</span> ({user.role.replace("_", " ")}).
           </p>
-          <AfterSignUpManual />
         </section>
 
         <section aria-label="Workspace summary" className="grid gap-4 sm:grid-cols-3">

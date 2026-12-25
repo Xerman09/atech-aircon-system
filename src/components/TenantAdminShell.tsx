@@ -27,7 +27,13 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
+import { afterSignUpManual } from "@/components/AfterSignUpManual";
+import { GuidesMenu } from "@/components/GuidesMenu";
 import { ProfileMenu, type ProfileMenuItem } from "@/components/ProfileMenu";
+import { signInManual } from "@/components/SignInManual";
+
+/** Every shop manual, in reading order. Add new ones here to list them under Guides. */
+export const SHOP_MANUALS = [afterSignUpManual, signInManual];
 
 const ICONS = {
   dashboard: LayoutDashboard,
@@ -258,6 +264,7 @@ export function TenantAdminShell({ businessName, userName, userEmail, roleLabel,
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-2">
+              <GuidesMenu label="Guides" manuals={SHOP_MANUALS} />
               <ProfileMenu
                 userName={userName}
                 userEmail={userEmail}
