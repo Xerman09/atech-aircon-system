@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.82.0] - 2026-12-25
+### Added
+- "Activity log" manual: 5 numbered steps for the ATech team on finding who did what.
+
 ## [0.81.0] - 2026-12-25
 ### Added
 - "Edit a plan" manual: 8 numbered steps for the ATech team on changing the price, limits and features of a plan.
