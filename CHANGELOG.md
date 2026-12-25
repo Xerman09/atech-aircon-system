@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.75.0] - 2026-12-25
+### Added
+- "Sales and net income" manual: 10 numbered steps on reading the sales, expense and net income report.
+
 ## [0.74.0] - 2026-12-25
 ### Added
 - "Unpaid balances" manual: 7 numbered steps on reading the aging report.
