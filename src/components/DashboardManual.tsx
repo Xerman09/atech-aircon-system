@@ -12,11 +12,11 @@ const shot = (name: string, width: number, height: number, phoneHeight: number) 
 
 const sections: ManualSection[] = [
   {
-    ...shot("top", 1536, 410, 450),
+    ...shot("top", 1536, 426, 474),
     alt: "Top of the dashboard, numbered 1 to 3: the menu button, the Guides button and the profile button.",
     items: [
       { heading: "Menu button", body: "On a computer, the menu is on the left and this button hides or shows it. On a phone or tablet, select it to open the menu." },
-      { heading: "Guides", body: "Opens the list of user guides from any page." },
+      { heading: "Guides", body: "Opens the list of user guides from any page. The Dashboard guide button beside your name opens this one." },
       { heading: "Your profile", body: "Change the theme, open your booking page or sign out." },
     ],
   },

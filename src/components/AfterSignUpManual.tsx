@@ -12,7 +12,7 @@ const shot = (name: string, height: number, phoneHeight: number) => ({
 
 const sections: ManualSection[] = [
   {
-    ...shot("pending", 658, 786),
+    ...shot("pending", 682, 810),
     alt: "Shop dashboard with the Account pending platform approval notice, numbered 1.",
     items: [{ heading: "Pending: ATech is reviewing your shop", body: "Every new shop starts here. While you see this notice, you can already sign in and use everything in your plan." }],
   },

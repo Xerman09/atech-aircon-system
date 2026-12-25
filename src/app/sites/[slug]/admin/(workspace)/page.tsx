@@ -17,6 +17,8 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { dashboardManual } from "@/components/DashboardManual";
+import { GuidesMenu } from "@/components/GuidesMenu";
 import { PageSkeleton } from "@/components/PageSkeleton";
 import { TenantDashboardView } from "@/components/TenantDashboardView";
 import { fetchTenantDashboard } from "@/lib/dashboard";
@@ -133,7 +135,10 @@ async function TenantAdminContent({ params }: { params: Promise<{ slug: string }
 
         <section className="flex flex-col gap-2">
           <p className="caption-3 text-accent-strong">Welcome back</p>
-          <h1 className="heading-4 text-fg">{user.full_name}</h1>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h1 className="heading-4 min-w-0 break-words text-fg">{user.full_name}</h1>
+            <GuidesMenu label="Dashboard guide" manuals={[dashboardManual]} />
+          </div>
           <p className="body-3 text-fg-muted">
             Signed in as <span className="font-medium text-fg">{user.email}</span> ({user.role.replace("_", " ")}).
           </p>

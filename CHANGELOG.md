@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.48.0] - 2026-12-25
+### Added
+- "Dashboard guide" button beside the name on the dashboard, which opens the menu and dashboard manual directly.
+
 ## [0.47.0] - 2026-12-25
 ### Added
 - "Menu and dashboard" manual, first in the Guides list: five numbered screenshots covering the menu, number cards, daily lists and customer map.
