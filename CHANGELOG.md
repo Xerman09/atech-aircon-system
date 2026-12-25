@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.78.0] - 2026-12-25
+### Added
+- "Approve or suspend a business" manual: 8 numbered steps for the ATech team on checking, approving, suspending and reactivating a shop.
+
 ## [0.77.0] - 2026-12-25
 ### Added
 - "Overview and System Health" manual: 10 numbered steps for the ATech team on the daily platform check.
