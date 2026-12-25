@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.52.0] - 2026-12-25
+### Added
+- "Business details, hours and currency" manual: 10 numbered steps on the shop's name, hours, contact details, address, timezone and currency, and what happens when the currency changes.
+
 ## [0.51.0] - 2026-12-25
 ### Added
 - "Plans and locked pages" manual: 9 numbered notes on padlocks, locked pages and the plan-only parts of Storefront settings, plus what each plan adds and how to change plans.

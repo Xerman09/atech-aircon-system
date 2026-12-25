@@ -5,7 +5,7 @@
  * against it. No database is used. Needs the marketing site on :3000 for the directory picture.
  *
  *   API_URL=http://localhost:8099/v1 NEXT_PUBLIC_API_URL=http://localhost:8099/v1 npm run build
- *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard] [first-day] [plans]
+ *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard] [first-day] [plans] [business-details]
  */
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -62,6 +62,9 @@ const newShop = {
   "/v1/inquiries": [{ ...person, id: 1, full_name: "Maria Santos (test)", phone: "0917 123 4567", barangay: "Malanday", city: "City of Marikina", service_type: "cleaning", preferred_date: "2026-12-28", message: "Test booking", status: "new", converted_customer_id: null, converted_at: null, consent_given: true, consent_version: null, source: "web" }],
   "/v1/customers": [{ ...person, id: 1, customer_code: "CUST-0001", customer_type: "person", full_name: "Ana Dela Cruz", phone: "0917 000 0003", barangay: "Malanday", city: "City of Marikina", province: "Metro Manila", latitude: 14.6505, longitude: 121.0935, notes: null, source_inquiry_id: null, unit_count: 0 }],
 };
+/** A shop with its details filled in. */
+const detailedShop = { ...starterShop, address_line: "12 Rizal Street", business_hours: "Mon-Sat, 8:00 AM - 6:00 PM" };
+const filledIn = { "/v1/auth/me": { ...user, business: detailedShop }, "/v1/business": detailedShop, [`/v1/public/businesses/${SLUG}`]: detailedShop };
 let sample = {};
 
 /** Anything not listed answers 404, exactly how the API answers for a suspended shop. */
@@ -301,6 +304,28 @@ async function plans({ page, open, shot }) {
   ]);
 }
 
+async function businessDetails({ page, open, shot }) {
+  const save = page.getByRole("button", { name: "Save storefront settings" });
+  await open(`${APP}/sites/${SLUG}/admin/settings`, save);
+  await page.waitForLoadState("networkidle");
+  const label = (id) => page.locator(`label[for=${id}]`);
+  const list = (name) => page.locator("span[id$=-label]", { hasText: name });
+  const locate = page.getByRole("button", { name: "Use my current location" });
+  await shot("name", label("biz-name"), page.locator("#biz-hours"), [[1, label("biz-name")], [2, label("biz-hours")]]);
+  await shot("contact", page.getByRole("heading", { name: "Contact, Location & Localization" }), page.locator("#ph-postal-code"), [
+    [3, label("biz-phone")], [3, label("biz-email")], [4, label("biz-address")], [5, locate, true],
+    [6, list("Province / Metro Manila")], [6, list("City / Municipality")], [6, list(/^Barangay$/)],
+  ]);
+  const zone = list("Timezone");
+  await shot("local", zone, list(/^Currency$/).locator("xpath=.."), [[7, zone], [8, list(/^Currency$/)]]);
+  await shot("save", page.getByRole("link", { name: "View Storefront" }), save, [[9, save, true]]);
+
+  const phone = page.locator("#inquire a[href^='tel:']").last();
+  await open(`${APP}/sites/${SLUG}`, phone);
+  const details = phone.locator("xpath=..");
+  await shot("result", details, details, [[10, phone.locator("span").last(), true]]);
+}
+
 /** `height` is the window height; a low one stops short pages from being stretched with blank space. */
 const MANUALS = {
   "after-sign-up": { take: afterSignUp, height: 900 },
@@ -308,6 +333,7 @@ const MANUALS = {
   dashboard: { take: dashboard, height: 900, sample: busyShop, map: true },
   "first-day": { take: firstDay, height: 900, sample: newShop },
   plans: { take: plans, height: 500, sample: busyShop },
+  "business-details": { take: businessDetails, height: 900, sample: filledIn },
 };
 const chosen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MANUALS);
 const unknown = chosen.filter((name) => !MANUALS[name]);
