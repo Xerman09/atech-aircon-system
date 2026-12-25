@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.79.0] - 2026-12-25
+### Added
+- "Subscriptions and reminders" manual: 11 numbered steps for the ATech team on changing a plan and reminding shops of bills almost due.
+
 ## [0.78.0] - 2026-12-25
 ### Added
 - "Approve or suspend a business" manual: 8 numbered steps for the ATech team on checking, approving, suspending and reactivating a shop.

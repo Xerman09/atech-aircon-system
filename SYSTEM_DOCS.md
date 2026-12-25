@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.78.0
+**Version:** 0.79.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -132,4 +132,5 @@ Super admins have their own list: `super-manuals.ts`, shown on `/super-admin/man
 | Book a service | `book-service` | `PublicInquiryForm`, the services block of the booking page |
 | Overview and System Health | `overview-health` | `/super-admin`, `/super-admin/settings` |
 | Approve or suspend a business | `approve-suspend` | the actions and pop-ups in the business list |
+| Subscriptions and reminders | `subscriptions-reminders` | `/super-admin/subscriptions`, the Due Soon tab |
 <!-- new manuals go above this line -->
