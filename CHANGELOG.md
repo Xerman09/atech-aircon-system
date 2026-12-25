@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.69.0] - 2026-12-25
+### Added
+- "Print or void an invoice" manual: 5 numbered steps on printing, issuing and voiding a bill.
+
 ## [0.68.0] - 2026-12-25
 ### Added
 - "Job orders and invoices" manual: 12 numbered steps on billing aircon sales, servicing and parts.
