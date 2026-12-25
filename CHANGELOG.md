@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.65.0] - 2026-12-25
+### Added
+- "Maintenance quotations" manual: 12 numbered steps on making a cleaning or maintenance quotation from the ready-made form.
+
 ## [0.64.0] - 2026-12-25
 ### Added
 - "Print a Service Report" manual: 8 numbered steps on checking, printing and signing the report.
