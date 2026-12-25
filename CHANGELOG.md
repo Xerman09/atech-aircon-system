@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.80.0] - 2026-12-25
+### Added
+- "Subscription bills, payments and revenue" manual: 15 numbered steps for the ATech team on issuing bills, recording payments and reading the totals.
+
 ## [0.79.0] - 2026-12-25
 ### Added
 - "Subscriptions and reminders" manual: 11 numbered steps for the ATech team on changing a plan and reminding shops of bills almost due.
