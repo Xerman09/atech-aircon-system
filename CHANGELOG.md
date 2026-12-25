@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.55.0] - 2026-12-25
+### Added
+- "Logo and brand colors" manual: 6 numbered steps on uploading a logo, choosing two colors and checking the preview.
+
 ## [0.54.0] - 2026-12-25
 ### Added
 - "Coverage areas, rates and aircon catalog" manual: 13 numbered steps on cities and barangays, service prices and the units for sale.
