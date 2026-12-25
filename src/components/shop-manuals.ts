@@ -2,6 +2,7 @@ import { afterSignUpManual } from "./AfterSignUpManual";
 import { dashboardManual } from "./DashboardManual";
 import { firstDayManual } from "./FirstDayManual";
 import type { Manual } from "./ManualDialog";
+import { plansManual } from "./PlansManual";
 import { signInManual } from "./SignInManual";
 
 /** A finished manual, or the name of one still to be written. */
@@ -9,7 +10,7 @@ export type ManualEntry = Manual | string;
 
 /** Every manual for shops, in the order of the Manual guide page. Swap a name for its manual once it is written. */
 export const MANUAL_GROUPS: { heading: string; entries: ManualEntry[] }[] = [
-  { heading: "Getting started", entries: [firstDayManual, dashboardManual, afterSignUpManual, signInManual, "Plans and locked pages"] },
+  { heading: "Getting started", entries: [firstDayManual, dashboardManual, afterSignUpManual, signInManual, plansManual] },
   {
     heading: "Your booking page",
     entries: ["Business details, hours and currency", "Coverage areas, rates and aircon catalog", "Logo and brand colors", "Page Builder", "AI page builder and custom code"],

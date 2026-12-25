@@ -5,7 +5,7 @@
  * against it. No database is used. Needs the marketing site on :3000 for the directory picture.
  *
  *   API_URL=http://localhost:8099/v1 NEXT_PUBLIC_API_URL=http://localhost:8099/v1 npm run build
- *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard] [first-day]
+ *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard] [first-day] [plans]
  */
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -267,12 +267,47 @@ async function firstDay({ page, open, shot }) {
   await shot("customers", page.getByRole("region", { name: "Filter customers" }), page.locator("article"), [[11, add, true], [12, units, true]]);
 }
 
+async function plans({ page, open, shot }) {
+  const phone = page.viewportSize().width < 640;
+  const url = `${APP}/sites/${SLUG}/admin`;
+  await page.setViewportSize({ width: phone ? 390 : 1024, height: 1300 });
+  await open(url, page.getByRole("region", { name: "Workspace summary" }));
+  if (phone) await page.getByRole("button", { name: "Open navigation menu" }).click();
+  const menu = phone ? page.getByRole("navigation", { name: "Shop admin menu" }) : page.getByRole("navigation", { name: "Shop admin", exact: true });
+  await menu.waitFor();
+  await page.waitForTimeout(400);
+  const text = (name) => menu.getByText(name, { exact: true });
+  await shot("menu", text("Money"), menu.getByRole("link", { name: /^Chart of accounts/ }), [[1, text("Payments")], [2, text("Expenses")]], phone ? undefined : { x: 0, width: 700 });
+
+  if (!phone) await page.setViewportSize({ width: 700, height: 500 });
+  const back = page.getByRole("link", { name: "Back to admin home" });
+  await open(`${url}/expenses`, back);
+  await shot("locked", page.locator("main span.size-12"), back, [[3, page.getByRole("heading", { level: 1 })], [4, back, true]]);
+
+  const modules = page.getByRole("region", { name: "Workspace modules" });
+  await open(url, modules);
+  const card = (name) => modules.locator("a, div.items-start", { has: page.getByRole("heading", { name: new RegExp(`^${name}`) }) });
+  await shot("cards", card("AR Payment Ledger"), card("Expense Tracker"), [
+    [5, card("AR Payment Ledger").getByRole("heading"), true],
+    [6, card("Expense Tracker").getByRole("heading"), true],
+  ]);
+
+  const builder = page.getByRole("tab", { name: /^Page Builder/ });
+  await open(`${url}/settings`, builder);
+  const accent = page.locator("#accent-color").locator("xpath=../..");
+  await shot("branding", page.getByRole("tablist"), accent, [
+    [7, builder, true], [8, page.locator("label", { hasText: "Upload logo" }), true],
+    [9, page.locator("label[for=primary-color]")], [9, page.locator("label[for=accent-color]")],
+  ]);
+}
+
 /** `height` is the window height; a low one stops short pages from being stretched with blank space. */
 const MANUALS = {
   "after-sign-up": { take: afterSignUp, height: 900 },
   "sign-in": { take: signIn, height: 400 },
   dashboard: { take: dashboard, height: 900, sample: busyShop, map: true },
   "first-day": { take: firstDay, height: 900, sample: newShop },
+  plans: { take: plans, height: 500, sample: busyShop },
 };
 const chosen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MANUALS);
 const unknown = chosen.filter((name) => !MANUALS[name]);

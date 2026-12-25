@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.51.0] - 2026-12-25
+### Added
+- "Plans and locked pages" manual: 9 numbered notes on padlocks, locked pages and the plan-only parts of Storefront settings, plus what each plan adds and how to change plans.
+
 ## [0.50.0] - 2026-12-25
 ### Added
 - **Manual guide** page in the sidebar, for every plan and role. It lists all shop manuals by topic, opens the finished ones in place and marks the rest "Coming soon".
