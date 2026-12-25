@@ -1,9 +1,10 @@
 import type { Manual } from "./ManualDialog";
 import type { ManualGroup } from "./shop-manuals";
+import { overviewHealthManual } from "./manuals/overview-health";
 
 /** Every manual for the ATech team, in the order of the Manual guide page of the super admin portal. */
 export const SUPER_MANUAL_GROUPS: ManualGroup[] = [
-  { heading: "Platform", entries: ["Overview and System Health", "Activity log"] },
+  { heading: "Platform", entries: [overviewHealthManual, "Activity log"] },
   { heading: "Businesses and plans", entries: ["Approve or suspend a business", "Subscriptions and reminders", "Subscription bills, payments and revenue", "Edit a plan"] },
 ];
 

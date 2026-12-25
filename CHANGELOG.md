@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.77.0] - 2026-12-25
+### Added
+- "Overview and System Health" manual: 10 numbered steps for the ATech team on the daily platform check.
+
 ## [0.76.0] - 2026-12-25
 ### Added
 - "Book a service" manual: 9 numbered steps for customers on sending a booking request. Opens from the new How to book button on the booking form of every shop.
