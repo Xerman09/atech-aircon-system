@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.46.1] - 2026-12-25
+### Fixed
+- The Guides button was hard to notice: it now has an accent colored outline and label, and keeps its label on phones instead of showing only an icon.
+
 ## [0.46.0] - 2026-12-25
 ### Changed
 - Manuals moved to one "Guides" button in the shop admin top bar, on every page, instead of a button under the dashboard welcome message. The sign in page shows its guide in the same top right spot.

@@ -5,7 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { type Manual, ManualDialog } from "./ManualDialog";
 
 /** Top bar button for the user manuals: a list when there are several, or straight to the manual when there is one. */
-export function GuidesMenu({ label, manuals }: { label: string; manuals: Manual[] }) {
+export function GuidesMenu({ label, shortLabel = label, manuals }: { label: string; /** Used on phones. */ shortLabel?: string; manuals: Manual[] }) {
   const [listOpen, setListOpen] = useState(false);
   const [current, setCurrent] = useState<Manual | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -41,9 +41,10 @@ export function GuidesMenu({ label, manuals }: { label: string; manuals: Manual[
         aria-expanded={only ? undefined : listOpen}
         aria-controls={listOpen ? listId : undefined}
         onClick={() => (only ? setCurrent(only) : setListOpen((prev) => !prev))}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 title-4 text-fg transition-colors duration-200 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl border border-accent-strong bg-surface px-3 title-4 text-accent-strong transition-colors duration-200 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        <BookOpen aria-hidden="true" className="size-4 shrink-0 text-accent-strong" />
+        <BookOpen aria-hidden="true" className="size-4 shrink-0" />
+        <span className="max-[359px]:hidden sm:hidden">{shortLabel}</span>
         <span className="hidden sm:inline">{label}</span>
       </button>
 

@@ -59,7 +59,7 @@ async function TenantLoginContent({
               <ArrowLeft aria-hidden="true" className="size-4" />
               <span className="max-sm:sr-only">Storefront</span>
             </ButtonLink>
-            <GuidesMenu label="Sign in guide" manuals={[signInManual]} />
+            <GuidesMenu label="Sign in guide" shortLabel="Guide" manuals={[signInManual]} />
             <ThemeToggle />
           </div>
         </div>
