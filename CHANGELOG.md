@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.59.0] - 2026-12-25
+### Added
+- "Customer records" manual: 12 numbered steps on adding, finding and editing customers.
+
 ## [0.58.0] - 2026-12-25
 ### Added
 - "Web inquiries" manual: 8 numbered steps on answering requests from the booking page and turning them into customers.
