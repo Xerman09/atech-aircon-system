@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.81.0] - 2026-12-25
+### Added
+- "Edit a plan" manual: 8 numbered steps for the ATech team on changing the price, limits and features of a plan.
+
 ## [0.80.0] - 2026-12-25
 ### Added
 - "Subscription bills, payments and revenue" manual: 15 numbered steps for the ATech team on issuing bills, recording payments and reading the totals.
