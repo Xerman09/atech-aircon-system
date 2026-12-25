@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import { GuidesMenu } from "./GuidesMenu";
 import { signInManual } from "./SignInManual";
-import { SHOP_MANUALS } from "./TenantAdminShell";
+import { SHOP_MANUALS } from "./shop-manuals";
 
 // jsdom does not open native dialogs.
 beforeEach(() => {

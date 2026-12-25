@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.50.0] - 2026-12-25
+### Added
+- **Manual guide** page in the sidebar, for every plan and role. It lists all shop manuals by topic, opens the finished ones in place and marks the rest "Coming soon".
+- "First-day checklist" manual: 12 numbered steps to fill in the booking page, test it and add the first customers.
+### Fixed
+- Shops on the Free and Starter plans could not save Storefront settings at all. The form always sent the default brand colors, which those plans are not allowed to change. Colors are now sent only when the owner changes them.
+
 ## [0.49.0] - 2026-12-25
 ### Added
 - User manual pictures now match the theme: dark screenshots in dark mode, light ones in light mode.

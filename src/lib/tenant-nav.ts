@@ -33,6 +33,7 @@ const NAV: readonly { heading: string; items: readonly NavSpec[] }[] = [
     ],
   },
   { heading: "Settings", items: [{ label: "Storefront settings", path: "/admin/settings", icon: "settings", adminOnly: true }] },
+  { heading: "Help", items: [{ label: "Manual guide", path: "/admin/manuals", icon: "manuals" }] },
 ];
 
 /** The menu for this shop: every section, with plan-locked ones marked and admin-only ones hidden from staff. */

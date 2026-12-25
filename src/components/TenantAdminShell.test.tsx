@@ -54,6 +54,7 @@ describe("TenantAdminShell", () => {
       "Unpaid balances",
       "Sales & net income",
       "Storefront settings",
+      "Manual guide",
       "View booking page",
     ]);
     expect(within(nav).getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");

@@ -1,0 +1,37 @@
+import { afterSignUpManual } from "./AfterSignUpManual";
+import { dashboardManual } from "./DashboardManual";
+import { firstDayManual } from "./FirstDayManual";
+import type { Manual } from "./ManualDialog";
+import { signInManual } from "./SignInManual";
+
+/** A finished manual, or the name of one still to be written. */
+export type ManualEntry = Manual | string;
+
+/** Every manual for shops, in the order of the Manual guide page. Swap a name for its manual once it is written. */
+export const MANUAL_GROUPS: { heading: string; entries: ManualEntry[] }[] = [
+  { heading: "Getting started", entries: [firstDayManual, dashboardManual, afterSignUpManual, signInManual, "Plans and locked pages"] },
+  {
+    heading: "Your booking page",
+    entries: ["Business details, hours and currency", "Coverage areas, rates and aircon catalog", "Logo and brand colors", "Page Builder", "AI page builder and custom code"],
+  },
+  { heading: "Customers", entries: ["Web inquiries", "Customer records", "Map pins and directions", "Aircon units"] },
+  { heading: "Service", entries: ["Service records", "Maintenance (PMS) due dates", "Print a Service Report"] },
+  {
+    heading: "Money",
+    entries: [
+      "Maintenance quotations",
+      "Repair quotations with photos",
+      "Print a quotation or turn it into an invoice",
+      "Job orders and invoices",
+      "Print or void an invoice",
+      "Payments",
+      "Expenses",
+      "Bank accounts",
+      "Chart of accounts",
+    ],
+  },
+  { heading: "Reports", entries: ["Unpaid balances", "Sales and net income"] },
+];
+
+/** The finished manuals, also listed under the Guides button. */
+export const SHOP_MANUALS: Manual[] = MANUAL_GROUPS.flatMap((g) => g.entries).filter((e) => typeof e !== "string");

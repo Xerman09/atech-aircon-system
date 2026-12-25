@@ -21,20 +21,21 @@ const sections: ManualSection[] = [
     ],
   },
   {
-    ...shot("menu", 1400, 2048, 2048),
-    alt: "Shop menu, numbered 4 to 9: Customers, Money, a page with a padlock, Reports, Settings and Your shop.",
+    ...shot("menu", 1400, 2232, 2232),
+    alt: "Shop menu, numbered 4 to 10: Customers, Money, a page with a padlock, Reports, Settings, Help and Your shop.",
     items: [
       { heading: "Customers", body: "Booking requests from your website, your customers and their aircon units, and service records." },
       { heading: "Money", body: "Quotations, invoices, payments and expenses." },
       { heading: "Padlock", body: "This page is not in your plan yet. Contact ATech to upgrade." },
       { heading: "Reports", body: "Who still owes you, and your sales and net income." },
       { heading: "Settings", body: "Your shop details, services and prices. Only a business admin sees this, not staff." },
+      { heading: "Help", body: "The Manual guide lists every user manual in one place." },
       { heading: "Your shop", body: "Opens the booking page your customers see, in a new tab." },
     ],
   },
   {
     ...shot("cards", 1400, 1120, 2208),
-    alt: "Dashboard number cards, numbered 10 to 15: today's jobs, web inquiries, due PMS, outstanding balance, this month's sales, and customers and units.",
+    alt: "Dashboard number cards, numbered 11 to 16: today's jobs, web inquiries, due PMS, outstanding balance, this month's sales, and customers and units.",
     items: [
       { heading: "Today's Scheduled Jobs", body: "Service records dated today, except cancelled ones. Select any card to open its page." },
       { heading: "Pending Web Inquiries", body: "Booking requests you have not turned into a customer or closed yet." },
@@ -46,7 +47,7 @@ const sections: ManualSection[] = [
   },
   {
     ...shot("lists", 1400, 1360, 1360),
-    alt: "Dashboard lists, numbered 16 to 18: today's scheduled jobs, pending web inquiries and due PMS reminders.",
+    alt: "Dashboard lists, numbered 17 to 19: today's scheduled jobs, pending web inquiries and due PMS reminders.",
     items: [
       { heading: "Jobs for today", body: "The customer, the unit, the service and the technician. Shows up to 10." },
       { heading: "People waiting for your reply", body: "The newest 8 booking requests, with their phone numbers." },
@@ -55,7 +56,7 @@ const sections: ManualSection[] = [
   },
   {
     ...shot("map", 1400, 1108, 1320),
-    alt: "Customer service map, numbered 19 and 20: the map with customer pins and the Route button.",
+    alt: "Customer service map, numbered 20 and 21: the map with customer pins and the Route button.",
     items: [
       { heading: "Customer map", body: "Each blue pin is a customer whose location you saved. Select a pin for the name, area and number of units." },
       { heading: "Route", body: "Opens Google Maps with directions to that customer, in a new tab." },

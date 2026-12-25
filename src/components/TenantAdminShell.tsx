@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  BookMarked,
   BookOpen,
   ChevronRight,
   CreditCard,
@@ -27,14 +28,9 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { afterSignUpManual } from "@/components/AfterSignUpManual";
-import { dashboardManual } from "@/components/DashboardManual";
 import { GuidesMenu } from "@/components/GuidesMenu";
 import { ProfileMenu, type ProfileMenuItem } from "@/components/ProfileMenu";
-import { signInManual } from "@/components/SignInManual";
-
-/** Every shop manual, most used first. Add new ones here to list them under Guides. */
-export const SHOP_MANUALS = [dashboardManual, afterSignUpManual, signInManual];
+import { SHOP_MANUALS } from "@/components/shop-manuals";
 
 const ICONS = {
   dashboard: LayoutDashboard,
@@ -50,6 +46,7 @@ const ICONS = {
   arAging: BarChart3,
   financials: TrendingUp,
   settings: Settings,
+  manuals: BookMarked,
 } as const;
 
 export type TenantNavIcon = keyof typeof ICONS;

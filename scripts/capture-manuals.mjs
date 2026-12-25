@@ -5,7 +5,7 @@
  * against it. No database is used. Needs the marketing site on :3000 for the directory picture.
  *
  *   API_URL=http://localhost:8099/v1 NEXT_PUBLIC_API_URL=http://localhost:8099/v1 npm run build
- *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard]
+ *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in] [dashboard] [first-day]
  */
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -56,6 +56,12 @@ const busyShop = {
     geotagged_customers: [pin(1, "Ana Dela Cruz", "Malanday", 14.6505, 121.0935, 2), pin(2, "Ella Torres", "Concepcion Uno", 14.6498, 121.1035, 1), pin(3, "Felix Lim", "Santo Niño", 14.6385, 121.0965, 3)],
   },
 };
+/** A new shop's first test booking and first customer. */
+const person = { business_id: 1, email: null, address_line: null, consent_at: null, created_at: "2026-12-25T09:30:00+08:00" };
+const newShop = {
+  "/v1/inquiries": [{ ...person, id: 1, full_name: "Maria Santos (test)", phone: "0917 123 4567", barangay: "Malanday", city: "City of Marikina", service_type: "cleaning", preferred_date: "2026-12-28", message: "Test booking", status: "new", converted_customer_id: null, converted_at: null, consent_given: true, consent_version: null, source: "web" }],
+  "/v1/customers": [{ ...person, id: 1, customer_code: "CUST-0001", customer_type: "person", full_name: "Ana Dela Cruz", phone: "0917 000 0003", barangay: "Malanday", city: "City of Marikina", province: "Metro Manila", latitude: 14.6505, longitude: 121.0935, notes: null, source_inquiry_id: null, unit_count: 0 }],
+};
 let sample = {};
 
 /** Anything not listed answers 404, exactly how the API answers for a suspended shop. */
@@ -69,7 +75,7 @@ const api = createServer((req, res) => {
   const data = sample[path] ?? replies[path];
   if (!data) console.log("404", req.url);
   res.writeHead(data ? 200 : 404, { "content-type": "application/json" });
-  res.end(JSON.stringify(data ? { success: true, data, meta: {}, error: null } : { success: false, error: { code: "not_found", message: "Not found." } }));
+  res.end(JSON.stringify(data ? { success: true, data, meta: Array.isArray(data) ? { total: data.length } : {}, error: null } : { success: false, error: { code: "not_found", message: "Not found." } }));
 });
 
 /** Draws a red numbered box right after the text of each target, or within it (`inside`) when other text follows closely, or under it ("below"). */
@@ -205,26 +211,60 @@ async function dashboard({ page, open, shot }) {
   }
   const menu = page.getByRole("navigation", { name: phone ? "Shop admin menu" : "Shop admin", exact: true });
   const text = (name) => menu.getByText(name, { exact: true });
-  await shot("menu", null, menu, [[4, text("Customers")], [5, text("Money")], [6, text("Expenses")], [7, text("Reports")], [8, text("Settings")], [9, text("Your shop")]], phone ? undefined : { x: 0, width: 700 });
+  await shot("menu", null, menu, [[4, text("Customers")], [5, text("Money")], [6, text("Expenses")], [7, text("Reports")], [8, text("Settings")], [9, text("Help")], [10, text("Your shop")]], phone ? undefined : { x: 0, width: 700 });
 
   if (!phone) await page.setViewportSize({ width: 700, height: 900 });
   await open(url, summary);
   const cards = page.getByRole("region", { name: "Operational and financial KPIs" });
   const card = (name) => cards.getByText(name, { exact: true });
   await shot("cards", cards, cards, [
-    [10, card("Today's Scheduled Jobs")], [11, card("Pending Web Inquiries")], [12, card("Due / Overdue PMS (30d)")],
-    [13, card("Outstanding AR Balance")], [14, card("Month Sales Billed")], [15, card("Customers & AC Units")],
+    [11, card("Today's Scheduled Jobs")], [12, card("Pending Web Inquiries")], [13, card("Due / Overdue PMS (30d)")],
+    [14, card("Outstanding AR Balance")], [15, card("Month Sales Billed")], [16, card("Customers & AC Units")],
   ]);
   const lists = page.getByRole("region", { name: "Operational queues" });
   const heading = (name) => lists.getByRole("heading", { name });
-  await shot("lists", lists, lists, [[16, heading("Today's Scheduled Jobs")], [17, heading("Pending Web Inquiries")], [18, heading("Due PMS Reminders")]]);
+  await shot("lists", lists, lists, [[17, heading("Today's Scheduled Jobs")], [18, heading("Pending Web Inquiries")], [19, heading("Due PMS Reminders")]]);
 
   const map = page.getByRole("region", { name: "Geotagged customer pins map" });
   await map.scrollIntoViewIfNeeded();
   await page.locator(".leaflet-tile-loaded").first().waitFor();
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(500);
-  await shot("map", map, map, [[19, map.getByRole("heading")], [20, map.getByRole("link", { name: "Route" }).first(), true]]);
+  await shot("map", map, map, [[20, map.getByRole("heading")], [21, map.getByRole("link", { name: "Route" }).first(), true]]);
+}
+
+async function firstDay({ page, open, shot }) {
+  const url = `${APP}/sites/${SLUG}/admin`;
+  const save = page.getByRole("button", { name: "Save storefront settings" });
+  await open(`${url}/settings`, save);
+  const label = (name) => page.locator("label", { hasText: name });
+  await page.getByLabel("Business Hours").fill("Mon-Sat, 8:00 AM - 6:00 PM");
+  await page.getByLabel("Storefront Tagline").fill("Same-day aircon cleaning and repair in Marikina");
+  await page.getByLabel("About Your Business").fill("Family-run shop with 8 years of experience in split-type and window-type aircon.");
+  await page.getByRole("button", { name: "Add city" }).click();
+  await page.locator("#cov-city-0").fill("City of Marikina");
+  await page.locator("#cov-brgy-0").fill("Malanday, Concepcion Uno, Santo Niño");
+  await page.getByRole("button", { name: "Add service rate" }).click();
+  await page.locator("#rate-name-0").fill("Split-type cleaning");
+  await page.locator("#rate-price-0").fill("1200");
+  await page.locator("#rate-unit-0").fill("per unit");
+  await page.locator("#rate-desc-0").fill("Indoor and outdoor unit");
+  await page.evaluate(() => document.activeElement?.blur());
+  const section = (name) => page.locator("section", { has: page.getByRole("heading", { name, exact: true }) }).last();
+  await shot("details", label("Business Hours"), page.locator("#biz-about"), [[1, label("Business Hours")], [2, label("Storefront Tagline")], [2, label("About Your Business")]]);
+  await shot("areas", section("Service Coverage Areas"), section("Service Coverage Areas"), [[3, page.getByRole("button", { name: "Add city" }), true], [4, page.locator("label[for=cov-brgy-0]")]]);
+  await shot("rates", section("Service Rates"), section("Service Rates"), [[5, page.getByRole("button", { name: "Add service rate" }), true], [6, page.locator("label[for=rate-price-0]")]]);
+  await shot("save", page.getByRole("link", { name: "View Storefront" }), save, [[7, save, true], [8, page.getByRole("link", { name: "View Storefront" }), true]]);
+
+  const close = page.getByRole("button", { name: "Close", exact: true });
+  await open(`${url}/inquiries`, close);
+  const booking = page.locator("article");
+  await shot("booking", booking, booking, [[9, booking.getByRole("heading"), true], [10, close, true]]);
+
+  const add = page.getByRole("button", { name: "Add Customer" });
+  await open(`${url}/customers`, add);
+  const units = page.getByRole("button", { name: /^Manage AC Units/ });
+  await shot("customers", page.getByRole("region", { name: "Filter customers" }), page.locator("article"), [[11, add, true], [12, units, true]]);
 }
 
 /** `height` is the window height; a low one stops short pages from being stretched with blank space. */
@@ -232,6 +272,7 @@ const MANUALS = {
   "after-sign-up": { take: afterSignUp, height: 900 },
   "sign-in": { take: signIn, height: 400 },
   dashboard: { take: dashboard, height: 900, sample: busyShop, map: true },
+  "first-day": { take: firstDay, height: 900, sample: newShop },
 };
 const chosen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MANUALS);
 const unknown = chosen.filter((name) => !MANUALS[name]);

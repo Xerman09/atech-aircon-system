@@ -71,6 +71,12 @@ export interface StorefrontSettingsFormProps {
   initial: TenantBusiness;
 }
 
+const DEFAULT_PRIMARY = "#0F294A";
+const DEFAULT_ACCENT = "#0284C7";
+
+/** The saved color, unless the owner picked another. Plans without brand colors refuse any change, even from none to the default shown. */
+const colorToSave = (picked: string, saved: string | null, fallback: string) => (picked.trim() === (saved ?? fallback) ? saved : picked.trim() || null);
+
 export function StorefrontSettingsForm({
   slug,
   storefrontUrl,
@@ -84,8 +90,8 @@ export function StorefrontSettingsForm({
   const [tagline, setTagline] = useState(initial.tagline ?? "");
   const [about, setAbout] = useState(initial.about ?? "");
   const [businessHours, setBusinessHours] = useState(initial.business_hours ?? "");
-  const [primaryColor, setPrimaryColor] = useState(initial.primary_color ?? "#0F294A");
-  const [accentColor, setAccentColor] = useState(initial.accent_color ?? "#0284C7");
+  const [primaryColor, setPrimaryColor] = useState(initial.primary_color ?? DEFAULT_PRIMARY);
+  const [accentColor, setAccentColor] = useState(initial.accent_color ?? DEFAULT_ACCENT);
   const [logoPath, setLogoPath] = useState(initial.logo_path);
 
   // Contact & Localization
@@ -180,8 +186,8 @@ export function StorefrontSettingsForm({
       city: city.trim() || null,
       province: province.trim() || null,
       postal_code: postalCode.trim() || null,
-      primary_color: primaryColor.trim() || null,
-      accent_color: accentColor.trim() || null,
+      primary_color: colorToSave(primaryColor, initial.primary_color, DEFAULT_PRIMARY),
+      accent_color: colorToSave(accentColor, initial.accent_color, DEFAULT_ACCENT),
       timezone,
       currency,
       tagline: tagline.trim() || null,

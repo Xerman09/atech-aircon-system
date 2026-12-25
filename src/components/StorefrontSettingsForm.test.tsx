@@ -85,4 +85,18 @@ describe("StorefrontSettingsForm", () => {
     expect(payload.ac_catalog[0].brand).toBe("Carrier");
     expect(await screen.findByRole("status")).toHaveTextContent(/Storefront settings saved/i);
   });
+
+  it("leaves unset brand colors unset, so plans without them can still save", async () => {
+    const user = userEvent.setup();
+    updateStorefrontMock.mockReset().mockResolvedValue({ ok: true, business: INITIAL_BIZ, error: null, fieldErrors: {} });
+    render(<StorefrontSettingsForm slug="polar-air" storefrontUrl="/sites/polar-air" initial={{ ...INITIAL_BIZ, primary_color: null, accent_color: null }} />);
+
+    await user.click(screen.getByRole("button", { name: /Save storefront settings/i }));
+    expect(updateStorefrontMock.mock.calls[0][1]).toMatchObject({ primary_color: null, accent_color: null });
+
+    await user.clear(screen.getByLabelText("Accent Color"));
+    await user.type(screen.getByLabelText("Accent Color"), "#FF0000");
+    await user.click(screen.getByRole("button", { name: /Save storefront settings/i }));
+    expect(updateStorefrontMock.mock.calls[1][1]).toMatchObject({ primary_color: null, accent_color: "#FF0000" });
+  });
 });
