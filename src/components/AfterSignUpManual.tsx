@@ -4,7 +4,7 @@ import { ManualDialog, type ManualItem, type ManualSection } from "./ManualDialo
 const list = "flex list-disc flex-col gap-1 pl-5";
 const B = ({ children }: { children: ReactNode }) => <strong className="font-semibold text-fg">{children}</strong>;
 
-/** Screenshots come from `scripts/capture-after-sign-up-manual.mjs`; the red numbers in them match the items below. */
+/** Screenshots come from `scripts/capture-manuals.mjs`; the red numbers in them match the items below. */
 const shot = (name: string, height: number, phoneHeight: number) => ({
   image: { src: `/images/manuals/after-sign-up-${name}.webp`, width: 1400, height },
   phoneImage: { src: `/images/manuals/after-sign-up-${name}-phone.webp`, width: 780, height: phoneHeight },

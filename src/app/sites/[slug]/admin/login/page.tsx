@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/LoginForm";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { SignInManual } from "@/components/SignInManual";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { fetchPublicBusiness } from "@/lib/api";
@@ -77,6 +78,9 @@ async function TenantLoginContent({
               nextPath={query.next}
               showRegisteredBanner={query.registered === "1"}
             />
+          </div>
+          <div className="mt-4 flex justify-center">
+            <SignInManual />
           </div>
         </div>
       </div>

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.45.0] - 2026-12-25
+### Added
+- "Sign in guide" on the shop sign in page: a one page manual with numbered screenshots for signing in, lockouts, the profile menu, the theme and signing out (8 steps).
+### Changed
+- `scripts/capture-manuals.mjs` (was `capture-after-sign-up-manual.mjs`) retakes the pictures for every shop manual, or only the ones named.
+
 ## [0.44.0] - 2026-12-25
 ### Added
 - "After sign-up guide" on the shop dashboard: a one page manual with numbered screenshots covering the pending, approved and suspended states (7 steps, phone width pictures on phones).

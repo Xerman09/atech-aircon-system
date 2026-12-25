@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.44.0
+**Version:** 0.45.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -92,4 +92,4 @@ The API's `api/src/Registration/SlugPolicy.php` is the source of truth for shop 
 
 ## User manuals
 
-One page guides that open over the current screen (`ManualDialog`), never a separate route. `AfterSignUpManual` opens from the shop dashboard and explains the pending, approved and suspended states; each red number in a screenshot matches a numbered step. When those screens change, update it and retake the screenshots (commands at the top of `scripts/capture-after-sign-up-manual.mjs`). Keep `ManualDialog.tsx` in step with the copy in `marketing-site/`.
+One page guides that open over the current screen (`ManualDialog`), never a separate route. `AfterSignUpManual` opens from the shop dashboard and explains the pending, approved and suspended states. `SignInManual` opens from the shop sign in page and covers signing in, lockouts, the theme and signing out; update it if the session, lockout or rate limit rules in `api/` change. Each red number in a screenshot matches a numbered step. When those screens change, update it and retake the screenshots (commands at the top of `scripts/capture-manuals.mjs`). Keep `ManualDialog.tsx` in step with the copy in `marketing-site/`.

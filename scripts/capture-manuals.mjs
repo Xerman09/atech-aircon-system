@@ -1,10 +1,10 @@
 /**
- * Retakes the numbered screenshots of the after sign-up manual (public/images/manuals/after-sign-up-*.webp).
+ * Retakes the numbered screenshots of the shop manuals (public/images/manuals/*.webp): all of them, or only the ones named.
  * This app loads its data on the server, so the script serves made-up data on :8099 and starts its own copy of the app
  * against it. No database is used. Needs the marketing site on :3000 for the directory picture.
  *
  *   API_URL=http://localhost:8099/v1 NEXT_PUBLIC_API_URL=http://localhost:8099/v1 npm run build
- *   node scripts/capture-after-sign-up-manual.mjs
+ *   node scripts/capture-manuals.mjs [after-sign-up] [sign-in]
  */
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
@@ -37,7 +37,13 @@ const replies = {
 
 /** Anything not listed answers 404, exactly how the API answers for a suspended shop. */
 const api = createServer((req, res) => {
-  const data = replies[new URL(req.url, API).pathname];
+  const path = new URL(req.url, API).pathname;
+  if (path === "/v1/auth/login") {
+    res.writeHead(401, { "content-type": "application/json" });
+    res.end(JSON.stringify({ success: false, error: { code: "unauthorized", message: "Invalid email, password or business." } }));
+    return;
+  }
+  const data = replies[path];
   if (!data) console.log("404", req.url);
   res.writeHead(data ? 200 : 404, { "content-type": "application/json" });
   res.end(JSON.stringify(data ? { success: true, data, meta: {}, error: null } : { success: false, error: { code: "not_found", message: "Not found." } }));
@@ -61,8 +67,9 @@ function mark(targets) {
   }
 }
 
-async function capture(browser, suffix, width) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 2, colorScheme: "light" });
+/** Opens a browser at one width and hands the manual its helpers. */
+async function capture(browser, manual, suffix, width, height) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: "light" });
   await context.addCookies([{ name: "atech_session", value: "sample", url: APP }]);
   await context.addInitScript(() => {
     localStorage.setItem("atech-cookie-consent", "rejected");
@@ -74,7 +81,7 @@ async function capture(browser, suffix, width) {
   const open = async (url, ready) => {
     await page.goto(url, { waitUntil: "load" });
     await ready.waitFor();
-    await page.addStyleTag({ content: "header.sticky{position:static!important} nextjs-portal{display:none!important}" });
+    await page.addStyleTag({ content: "header.sticky{position:static!important} nextjs-portal,a[href='#main'],a[href='#main-content']{display:none!important}" });
     await page.waitForTimeout(400);
   };
   /** Pictures the full width of the page between two elements (from the very top when `first` is null). */
@@ -84,11 +91,16 @@ async function capture(browser, suffix, width) {
     const edge = async (locator, side) => locator.evaluate((e, s) => e.getBoundingClientRect()[s] + scrollY, side);
     const top = first ? (await edge(first, "top")) - 16 : 0;
     const clip = { x: 0, y: top, width, height: (await edge(last, "bottom")) + 16 - top };
-    const file = `${OUT}/after-sign-up-${name}${suffix}.webp`;
+    const file = `${OUT}/${manual}-${name}${suffix}.webp`;
     const info = await sharp(await page.screenshot({ fullPage: true, clip })).webp({ quality: 82 }).toFile(file);
     console.log(file, info.width, info.height, `${Math.round(info.size / 1024)} KB`);
   };
 
+  await MANUALS[manual].take({ context, page, open, shot });
+  await context.close();
+}
+
+async function afterSignUp({ page, open, shot }) {
   const notice = page.getByText("Account pending platform approval");
   await open(`${APP}/sites/${SLUG}/admin`, notice);
   await shot("pending", null, page.locator("section", { hasText: "Welcome back" }), [[1, notice]]);
@@ -111,8 +123,52 @@ async function capture(browser, suffix, width) {
   const gone = page.getByRole("heading", { name: "Business storefront not found" });
   await open(`${APP}/sites/suspended-shop/admin/login`, gone);
   await shot("suspended", page.locator("span.size-14"), page.getByRole("link", { name: "Register your business" }), [[7, page.getByText("Workspace unavailable")]]);
-  await context.close();
 }
+
+async function signIn({ context, page, open, shot }) {
+  // The sign in page sends signed-in visitors to the dashboard, so start signed out.
+  const session = await context.cookies(APP);
+  await context.clearCookies();
+  const button = page.getByRole("button", { name: "Sign in to workspace" });
+  await open(`${APP}/sites/${SLUG}/admin/login`, button);
+  await page.getByLabel("Email address").fill("maria@example.com");
+  await page.locator("input[name=password]").fill("Sample-Only-2026!");
+  await page.getByText("Remember me for 30 days").click();
+  await page.evaluate(() => document.activeElement?.blur());
+  const card = page.locator("div.rounded-2xl", { has: page.locator("form") });
+  await shot("form", null, card, [
+    [1, page.getByText("Email address", { exact: true })],
+    [2, page.getByText("Password", { exact: true })],
+    [3, page.getByText("Remember me for 30 days")],
+    [4, button, true],
+  ]);
+  await button.click();
+  const error = page.getByText("Invalid email, password or business.");
+  await error.waitFor();
+  await page.waitForTimeout(300);
+  await shot("error", card, page.getByLabel("Email address"), [[5, error, true]]);
+
+  await context.addCookies(session);
+  const profile = page.getByRole("button", { name: /^Profile menu/ });
+  await open(`${APP}/sites/${SLUG}/admin`, profile);
+  await profile.click();
+  const signOut = page.getByRole("menuitem", { name: "Sign out" });
+  await page.waitForTimeout(400);
+  await shot("menu", null, page.getByRole("menu"), [
+    [6, profile, true],
+    [7, page.getByRole("menuitem", { name: "Switch to dark theme" }), true],
+    [8, signOut, true],
+  ]);
+}
+
+/** `height` is the window height; a low one stops short pages from being stretched with blank space. */
+const MANUALS = {
+  "after-sign-up": { take: afterSignUp, height: 900 },
+  "sign-in": { take: signIn, height: 400 },
+};
+const chosen = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(MANUALS);
+const unknown = chosen.filter((name) => !MANUALS[name]);
+if (unknown.length) throw new Error(`Unknown manual: ${unknown.join(", ")}`);
 
 await new Promise((resolve, reject) => api.once("error", reject).listen(API_PORT, resolve));
 const app = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(APP_PORT)], { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, API_URL: API, NEXT_PUBLIC_API_URL: API } });
@@ -123,7 +179,10 @@ try {
     if (i > 40 || app.exitCode !== null) throw new Error("The app did not start. Build it first.");
     await new Promise((r) => setTimeout(r, 500));
   }
-  await Promise.all([capture(browser, "", 700), capture(browser, "-phone", 390)]);
+  for (const name of chosen) {
+    const { height } = MANUALS[name];
+    await Promise.all([capture(browser, name, "", 700, height), capture(browser, name, "-phone", 390, height)]);
+  }
 } finally {
   await browser.close();
   app.kill();
