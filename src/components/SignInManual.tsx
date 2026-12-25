@@ -37,7 +37,7 @@ const sections: ManualSection[] = [
   },
   {
     ...shot("menu", 822, 822),
-    alt: "Profile menu open on the dashboard, numbered 6 to 8: the profile button, Switch to dark theme and Sign out.",
+    alt: "Profile menu open on the dashboard, numbered 6 to 8: the profile button, the theme switch and Sign out.",
     items: [
       { heading: "Open your profile menu", body: "Once you are signed in, select your initials at the top right of any page." },
       {

@@ -57,7 +57,7 @@ describe.each(SHOP_MANUALS.map((m) => [m.id, m] as const))("%s manual", (_id, ma
     expect(numbers).toEqual(Array.from({ length: steps }, (_, i) => String(i + 1)));
 
     const images = within(dialog).getAllByRole("img");
-    expect(images).toHaveLength(manual.sections.length * 2);
+    expect(images).toHaveLength(manual.sections.length * 4);
     for (const img of images) {
       expect(img.getAttribute("alt")?.length).toBeGreaterThan(20);
       const file = decodeURIComponent(img.getAttribute("src") as string).match(/\/images\/manuals\/[\w-]+\.webp/)?.[0];

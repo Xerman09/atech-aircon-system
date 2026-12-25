@@ -1,5 +1,6 @@
 /**
- * Retakes the numbered screenshots of the shop manuals (public/images/manuals/*.webp): all of them, or only the ones named.
+ * Retakes the numbered screenshots of the shop manuals (public/images/manuals/*.webp): all of them, or only the ones named,
+ * in light and dark (THEMES=dark takes only the dark ones).
  * This app loads its data on the server, so the script serves made-up data on :8099 and starts its own copy of the app
  * against it. No database is used. Needs the marketing site on :3000 for the directory picture.
  *
@@ -18,6 +19,7 @@ const APP = `http://localhost:${APP_PORT}`;
 const MARKETING = process.env.MARKETING_URL ?? "http://localhost:3000";
 const OUT = "public/images/manuals";
 const SLUG = "cool-breeze-aircon";
+const THEMES = (process.env.THEMES ?? "light,dark").split(",");
 
 const shop = {
   id: 1, slug: SLUG, name: "Cool Breeze Aircon", status: "pending", phone: "0917 123 4567", email: "maria@example.com",
@@ -89,14 +91,14 @@ function mark(targets) {
   }
 }
 
-/** Opens a browser at one width and hands the manual its helpers. */
-async function capture(browser, manual, suffix, width, height) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: "light" });
+/** Opens a browser at one width and theme and hands the manual its helpers. */
+async function capture(browser, manual, suffix, width, height, theme) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, colorScheme: theme });
   await context.addCookies([{ name: "atech_session", value: "sample", url: APP }]);
-  await context.addInitScript(() => {
+  await context.addInitScript((theme) => {
     localStorage.setItem("atech-cookie-consent", "rejected");
-    localStorage.setItem("atech-theme", "light");
-  });
+    localStorage.setItem("atech-theme", theme);
+  }, theme);
   if (!MANUALS[manual].map) await context.route(/tile\.openstreetmap\.org/, (route) => route.abort());
   const page = await context.newPage();
   page.setDefaultTimeout(20_000);
@@ -113,7 +115,7 @@ async function capture(browser, manual, suffix, width, height) {
     const edge = async (locator, side) => locator.evaluate((e, s) => e.getBoundingClientRect()[s] + scrollY, side);
     const top = first ? (await edge(first, "top")) - 16 : 0;
     const clip = { ...part, y: top, height: (await edge(last, "bottom")) + 16 - top };
-    const file = `${OUT}/${manual}-${name}${suffix}.webp`;
+    const file = `${OUT}/${manual}-${name}${suffix}${theme === "dark" ? "-dark" : ""}.webp`;
     const info = await sharp(await page.screenshot({ fullPage: true, clip })).webp({ quality: 82 }).toFile(file);
     console.log(file, info.width, info.height, `${Math.round(info.size / 1024)} KB`);
   };
@@ -178,7 +180,7 @@ async function signIn({ context, page, open, shot }) {
   await page.waitForTimeout(400);
   await shot("menu", null, page.getByRole("menu"), [
     [6, profile, true],
-    [7, page.getByRole("menuitem", { name: "Switch to dark theme" }), true],
+    [7, page.getByRole("menuitem", { name: /^Switch to (dark|light) theme$/ }), true],
     [8, signOut, true],
   ]);
 }
@@ -247,7 +249,7 @@ try {
   for (const name of chosen) {
     const { height } = MANUALS[name];
     sample = MANUALS[name].sample ?? {};
-    await Promise.all([capture(browser, name, "", 700, height), capture(browser, name, "-phone", 390, height)]);
+    await Promise.all(THEMES.flatMap((theme) => [capture(browser, name, "", 700, height, theme), capture(browser, name, "-phone", 390, height, theme)]));
   }
 } finally {
   await browser.close();

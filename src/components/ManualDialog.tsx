@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
 export interface ManualImage {
+  /** The light theme picture. Its dark twin sits beside it, named `-dark.webp`, at the same size. */
   src: string;
   width: number;
   height: number;
@@ -103,10 +104,13 @@ export function ManualDialog({ manual, onClose }: { manual: Manual; onClose: () 
   );
 }
 
+/** Shows the picture that matches the theme. The other one is hidden, so the browser never downloads it. */
 function Screenshot({ image, alt, className }: { image: ManualImage; alt: string; className: string }) {
+  const picture = { width: image.width, height: image.height, sizes: "(min-width: 672px) 39rem, 100vw" };
   return (
-    <div className={`overflow-hidden rounded-xl border border-border-strong bg-white ${className}`}>
-      <Image src={image.src} alt={alt} width={image.width} height={image.height} sizes="(min-width: 672px) 39rem, 100vw" className="h-auto w-full" />
+    <div className={`overflow-hidden rounded-xl border border-border-strong bg-surface ${className}`}>
+      <Image {...picture} src={image.src} alt={alt} className="h-auto w-full dark:hidden" />
+      <Image {...picture} src={image.src.replace(/\.webp$/, "-dark.webp")} alt={alt} className="hidden h-auto w-full dark:block" />
     </div>
   );
 }
