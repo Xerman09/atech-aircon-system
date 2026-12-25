@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.66.0] - 2026-12-25
+### Added
+- "Repair quotations with photos" manual: 8 numbered steps on quoting a repair with photos of the damage.
+
 ## [0.65.0] - 2026-12-25
 ### Added
 - "Maintenance quotations" manual: 12 numbered steps on making a cleaning or maintenance quotation from the ready-made form.
