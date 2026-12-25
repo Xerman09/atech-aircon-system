@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.43.0
+**Version:** 0.44.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -89,3 +89,7 @@ See `VERCEL.md`. The live API is `https://arc.dm3system.com/v1`.
 ## Shop address rules sync
 
 The API's `api/src/Registration/SlugPolicy.php` is the source of truth for shop addresses (3-40 characters, lowercase letters, numbers and single hyphens, 34 reserved names). This app keeps its own copy; `src/lib/slug-policy-sync.test.ts` fails if the copy drifts. Run it with the api repo checked out next to this one, or set `SLUG_POLICY_PATH`.
+
+## User manuals
+
+One page guides that open over the current screen (`ManualDialog`), never a separate route. `AfterSignUpManual` opens from the shop dashboard and explains the pending, approved and suspended states; each red number in a screenshot matches a numbered step. When those screens change, update it and retake the screenshots (commands at the top of `scripts/capture-after-sign-up-manual.mjs`). Keep `ManualDialog.tsx` in step with the copy in `marketing-site/`.

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.44.0] - 2026-12-25
+### Added
+- "After sign-up guide" on the shop dashboard: a one page manual with numbered screenshots covering the pending, approved and suspended states (7 steps, phone width pictures on phones).
+- `ManualDialog`, the same in-place manual window the marketing site uses.
+- `scripts/capture-after-sign-up-manual.mjs` retakes the screenshots with made-up data and no database.
+
 ## [0.43.0] - 2026-12-25
 ### Added
 - **Bank accounts (`/sites/[slug]/admin/bank-accounts`, `BankAccountsView.tsx`, `bank-accounts.ts`, `bank-account-actions.ts`):**
