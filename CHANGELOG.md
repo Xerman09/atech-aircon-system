@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.71.0] - 2026-12-25
+### Added
+- "Expenses" manual: 11 numbered steps on recording an expense with its receipt.
+
 ## [0.70.0] - 2026-12-25
 ### Added
 - "Payments" manual: 10 numbered steps on posting full and partial payments.
