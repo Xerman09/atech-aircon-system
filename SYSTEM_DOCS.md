@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.67.0
+**Version:** 0.68.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -121,4 +121,5 @@ Super admins have their own list: `super-manuals.ts`, shown on `/super-admin/man
 | Maintenance quotations | `maintenance-quotes` | `QuotationsView`, the maintenance template |
 | Repair quotations with photos | `repair-quotes` | `QuotationsView`, the repair template, photo limits |
 | Print a quotation or turn it into an invoice | `quote-to-invoice` | `QuotationPrintPreview`, the To Invoice action |
+| Job orders and invoices | `invoices` | the create form in `SalesInvoicingView` |
 <!-- new manuals go above this line -->
