@@ -23,6 +23,7 @@ import { invoicesManual } from "./manuals/invoices";
 import { printVoidInvoiceManual } from "./manuals/print-void-invoice";
 import { paymentsManual } from "./manuals/payments";
 import { expensesManual } from "./manuals/expenses";
+import { bankAccountsManual } from "./manuals/bank-accounts";
 
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
@@ -51,7 +52,7 @@ export const MANUAL_GROUPS: ManualGroup[] = [
       printVoidInvoiceManual,
       paymentsManual,
       expensesManual,
-      "Bank accounts",
+      bankAccountsManual,
       "Chart of accounts",
     ],
   },

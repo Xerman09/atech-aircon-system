@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.72.0] - 2026-12-25
+### Added
+- "Bank accounts" manual: 9 numbered steps on adding, editing and removing the accounts a shop pays from.
+
 ## [0.71.0] - 2026-12-25
 ### Added
 - "Expenses" manual: 11 numbered steps on recording an expense with its receipt.
