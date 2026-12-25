@@ -1,6 +1,6 @@
 # ATech Aircon — Tenant App — System Documentation
 
-**Version:** 0.57.0
+**Version:** 0.58.0
 
 ## Overview
 Multi-tenant application: tenant storefronts (`/sites/[slug]` or `{slug}.aircon.atech.com`), tenant admin (`/sites/[slug]/admin` or `{slug}.aircon.atech.com/admin`), and ATech super admin (`/super-admin`). Deployed to Vercel (`https://aircon-atech-app.vercel.app`, later `https://*.aircon.atech.com`).
@@ -111,4 +111,5 @@ Super admins have their own list: `super-manuals.ts`, shown on `/super-admin/man
 | Logo and brand colors | `logo-colors` | Branding fields, which plans have them |
 | Page Builder | `page-builder` | `StorefrontBuilder` panels and buttons |
 | AI page builder and custom code | `ai-builder` | AI and Code panels, AI limits |
+| Web inquiries | `web-inquiries` | `InquiryQueueView`, inquiry statuses |
 <!-- new manuals go above this line -->

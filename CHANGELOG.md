@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.58.0] - 2026-12-25
+### Added
+- "Web inquiries" manual: 8 numbered steps on answering requests from the booking page and turning them into customers.
+
 ## [0.57.0] - 2026-12-25
 ### Added
 - "AI page builder and custom code" manual: 11 numbered steps on describing a page, checking what AI made, publishing it and adding CSS.
