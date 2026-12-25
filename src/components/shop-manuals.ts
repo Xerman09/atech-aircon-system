@@ -21,6 +21,7 @@ import { repairQuotesManual } from "./manuals/repair-quotes";
 import { quoteToInvoiceManual } from "./manuals/quote-to-invoice";
 import { invoicesManual } from "./manuals/invoices";
 import { printVoidInvoiceManual } from "./manuals/print-void-invoice";
+import { paymentsManual } from "./manuals/payments";
 
 /** A finished manual, or the name of one still to be written. */
 export type ManualEntry = Manual | string;
@@ -47,7 +48,7 @@ export const MANUAL_GROUPS: ManualGroup[] = [
       quoteToInvoiceManual,
       invoicesManual,
       printVoidInvoiceManual,
-      "Payments",
+      paymentsManual,
       "Expenses",
       "Bank accounts",
       "Chart of accounts",
