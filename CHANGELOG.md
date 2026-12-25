@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows [SemVer](https://semver.org/).
 
+## [0.62.0] - 2026-12-25
+### Added
+- "Service records" manual: 10 numbered steps on logging a service, from the date to the remarks.
+
 ## [0.61.0] - 2026-12-25
 ### Added
 - "Aircon units" manual: 12 numbered steps on adding, editing and removing a customer's units.
